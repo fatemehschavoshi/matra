@@ -4,6 +4,10 @@
    sas-guest-only / sas-auth-only classes as _UserMenu so a guest never sees
    profile/settings/logout even before JS runs. *@
 @{
+    // FR-02 / BR-43: derive both dashboard links from the nullable demo session.
+    var headerSession = Context?.Session;
+    var dashboardHref = headerSession?.GetString("UserRole") == "Administrator"
+        ? "/admin/dashboard" : "/researcher/dashboard";
     var savedHeaderLang = Context?.Request?.Cookies["sas_lang"] ?? "fa";
     var headerLang = (savedHeaderLang == "en") ? "en" : "fa";
 }
@@ -50,7 +54,7 @@
             <a href="/account/login" class="btn btn-primary btn-sm sas-guest-only" data-i18n="btn.login">ورود</a>
 
             <!-- Dashboard shortcut: logged-in users only -->
-            <a href="/researcher/dashboard" class="btn btn-outline-primary btn-sm d-none d-sm-inline-flex sas-auth-only" id="sasHeaderDashBtn" data-i18n="nav.dashboard">داشبورد</a>
+            <a href="@dashboardHref" class="btn btn-outline-primary btn-sm d-none d-sm-inline-flex sas-auth-only" id="sasHeaderDashBtn" data-i18n="nav.dashboard">داشبورد</a>
 
             @await Html.PartialAsync("~/Pages/Shared/Partials/_UserMenu.cshtml")
         </div>
@@ -75,7 +79,7 @@
             <div class="dropdown-divider my-2"></div>
             <a href="/account/login" class="sas-guest-only"><i class="bi bi-box-arrow-in-right me-2"></i><span data-i18n="btn.login">ورود</span></a>
             
-            <a href="@(Context.Session.GetString("UserRole") == "Administrator" ? "/admin/dashboard" : "/researcher/dashboard")" class="sas-auth-only"><i class="bi bi-speedometer2 me-2"></i><span data-i18n="nav.dashboard">داشبورد</span></a>
+            <a href="@dashboardHref" class="sas-auth-only"><i class="bi bi-speedometer2 me-2"></i><span data-i18n="nav.dashboard">داشبورد</span></a>
             <a href="/account/profile" class="sas-auth-only"><i class="bi bi-person me-2"></i><span data-i18n="nav.profile">پروفایل</span></a>
             <a href="#" data-sas-open-settings="1" class="sas-auth-only"><i class="bi bi-gear me-2"></i><span data-i18n="nav.settings">تنظیمات</span></a>
             <form method="post" asp-page="/Account/Logout" class="sas-auth-only d-inline">
