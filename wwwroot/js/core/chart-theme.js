@@ -31,20 +31,21 @@
 
     function theme() {
         return {
-            primary: cssVar('--brand-primary', '#5546D9'),
+            primary: cssVar('--ui-primary', '#5546D9'),
             primaryRgb: cssVar('--brand-primary-rgb', '85, 70, 217'),
-            secondary: cssVar('--brand-secondary', '#159F9C'),
-            accent: cssVar('--brand-accent', '#D96389'),
-            success: cssVar('--brand-success', '#299B69'),
-            warning: cssVar('--brand-warning', '#D5A43C'),
-            info: cssVar('--brand-info', '#429FC8'),
-            danger: cssVar('--brand-danger', '#E5484D'),
+            secondary: cssVar('--ui-teal', '#159F9C'),
+            accent: cssVar('--ui-rose', '#D96389'),
+            success: cssVar('--ui-success', '#299B69'),
+            warning: cssVar('--ui-warning', '#D5A43C'),
+            info: cssVar('--ui-info', '#429FC8'),
+            danger: cssVar('--ui-danger', '#E5484D'),
             muted: cssVar('--border-color', '#DFE5EF'),        // "empty" donut slice
-            tick: cssVar('--text-tertiary', '#7C8FAC'),
+            tick: cssVar('--text-secondary', '#526B7A'),
             legend: cssVar('--text-secondary', '#526B7A'),
             grid: hexToRgba(cssVar('--border-color', '#DFE5EF'), 0.65),
             tooltipBg: 'rgba(20, 26, 33, 0.92)',
-            pointBorder: '#FFFFFF'
+            pointBorder: cssVar('--bg-card', '#FFFFFF'),
+            borderColor: cssVar('--bg-card', '#FFFFFF')
         };
     }
 
@@ -57,7 +58,16 @@
         if (typeof cb === 'function') listeners.push(cb);
     }
 
+    function applyDefaults() {
+        if (!global.Chart) return;
+        var T = theme();
+        global.Chart.defaults.color = T.tick;
+        global.Chart.defaults.borderColor = T.grid;
+        global.Chart.defaults.font.family = font();
+    }
+
     function fire(reason) {
+        applyDefaults();
         for (var i = 0; i < listeners.length; i++) {
             try { listeners[i](reason); } catch (e) { console.error('chart-theme listener error', e); }
         }
@@ -67,6 +77,7 @@
     }
 
     function init() {
+        applyDefaults();
         // Theme attribute observer (settings.js swaps data-theme at runtime)
         try {
             var observer = new MutationObserver(function (mutations) {

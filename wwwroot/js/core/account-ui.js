@@ -31,12 +31,12 @@
    window.addEventListener("storage",e=>{if(e.key?.startsWith("matra_avatar_"))paint();});
    document.querySelectorAll('[data-avatar-choice]').forEach(b=>b.addEventListener('click',()=>{try{localStorage.setItem(key,b.dataset.avatarChoice);localStorage.removeItem(photoKey);}catch(e){}paint();}));
    const input=document.getElementById('matraAvatarUpload'),status=document.getElementById('matraAvatarStatus');
-   input?.addEventListener('change',async()=>{const f=input.files[0];if(!f)return;input.disabled=true;status.textContent=bi('در حال آماده‌سازی تصویر…','Preparing image…');try{
+   const filename=document.getElementById('matraAvatarFileName');if(filename)filename.textContent=bi('فایلی انتخاب نشده','No file selected');input?.addEventListener('change',async()=>{const f=input.files[0];if(!f)return;if(filename)filename.textContent=f.name;input.disabled=true;status.textContent=bi('در حال آماده‌سازی تصویر…','Preparing image…');try{
        if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>5*1024*1024)throw Error('file');
        let image; if(typeof createImageBitmap==='function'){try{image=await createImageBitmap(f);}catch(e){console.warn('Bitmap decoder fallback',e);}}if(!image){const url=URL.createObjectURL(f);try{image=new Image();image.src=url;await image.decode();}finally{URL.revokeObjectURL(url);}}if(image.width*image.height>30000000||!image.width||!image.height){image.close?.();throw Error('dimensions');}
        const c=document.createElement('canvas');c.width=c.height=256;const side=Math.min(image.width,image.height);c.getContext('2d').drawImage(image,(image.width-side)/2,(image.height-side)/2,side,side,0,0,256,256);image.close?.();
        try{localStorage.setItem(photoKey,c.toDataURL('image/jpeg',.86));}catch(e){throw Object.assign(new Error('storage'),{storage:true});}paint();status.textContent=bi('تصویر ذخیره شد.','Image saved.');
-   }catch(e){console.error('Avatar upload',e);status.textContent=e.storage?bi('فضای ذخیره‌سازی کافی نیست.','Storage is unavailable or full.'):bi('تصویر معتبر JPG، PNG یا WebP تا ۵ مگابایت انتخاب کنید.','Choose a valid JPG, PNG or WebP up to 5 MB.');}finally{input.value='';input.disabled=false;}});
+   }catch(e){console.error('Avatar upload',e);status.textContent=e.storage?bi('فضای ذخیره‌سازی کافی نیست.','Storage is unavailable or full.'):bi('تصویر معتبر JPG، PNG یا WebP تا ۵ مگابایت انتخاب کنید.','Choose a valid JPG, PNG or WebP up to 5 MB.');}finally{input.value='';input.disabled=false;if(filename)filename.textContent=bi('فایلی انتخاب نشده','No file selected');}});
    document.getElementById('matraAvatarRemove')?.addEventListener('click',()=>{localStorage.removeItem(photoKey);paint();status.textContent=bi('تصویر حذف شد.','Image removed.');});
  });
  // Keep authentication views consistent across tabs. The server still controls the session.

@@ -17,8 +17,9 @@ function initAdminDashboard() {
     if(cc&&window.Chart){
         Chart.getChart(cc)?.destroy();
         const ids=new Set(data.articles.filter(a=>!a.isDeleted).map(a=>a.id));
-        const colors=['#635aff','#24bdb9','#ff6692','#d5a43c','#299b69','#a9a4e9','#429fc8'];
-        new Chart(cc,{type:'bar',data:{labels:data.categories.map(c=>window.sasCategoryLabel(c)),datasets:[{label:adminTr('dashboard.category_count','Articles by category'),data:data.categories.map(c=>data.articleCategories.filter(a=>a.categoryId===c.id&&ids.has(a.articleId)).length),backgroundColor:data.categories.map((_,i)=>colors[i%colors.length]),borderRadius:7,maxBarThickness:36}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:window.sasChartExtras.tooltip()},scales:{y:{beginAtZero:true,ticks:{precision:0}},x:{ticks:{maxRotation:40}}}}});
+        const C=window.sasCharts.theme();
+        const colors=[C.primary,C.secondary,C.accent,C.warning,C.success,C.info,C.danger];
+        new Chart(cc,{type:'bar',data:{labels:data.categories.map(c=>window.sasCategoryLabel(c)),datasets:[{label:adminTr('dashboard.category_count','Articles by category'),data:data.categories.map(c=>data.articleCategories.filter(a=>a.categoryId===c.id&&ids.has(a.articleId)).length),backgroundColor:data.categories.map((_,i)=>colors[i%colors.length]),borderRadius:7,maxBarThickness:36}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:window.sasChartExtras.tooltip()},scales:{y:{beginAtZero:true,ticks:{precision:0,color:C.tick},grid:{color:C.grid}},x:{ticks:{maxRotation:40,color:C.tick},grid:{display:false}}}}});
     }
     // Count-up animation for KPI numbers
     animateCount(document.getElementById('totalUsers'), stats.activeUsers);
@@ -43,7 +44,7 @@ function initAdminDashboard() {
                 data: [stats.queuedStudies, stats.readingStudies, stats.completedStudies],
                 backgroundColor: [T ? T.warning : '#D5A43C', T ? T.secondary : '#159F9C', T ? T.success : '#299B69'],
                 borderWidth: 2,
-                borderColor: '#FFFFFF',
+                borderColor: T ? T.pointBorder : '#FFFFFF',
                 hoverOffset: 16,
                 hoverBorderColor: '#FFFFFF',
                 hoverBorderWidth: 3,

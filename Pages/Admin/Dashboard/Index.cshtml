@@ -59,9 +59,10 @@
     </div>
 
 
-        <div class="app-card kpi-compact"><span data-i18n="role.Student">پژوهشگران</span><strong id="adminStudentCount">—</strong></div>
-        <div class="app-card kpi-compact"><span data-i18n="role.Supervisor">استادان</span><strong id="adminSupervisorCount">—</strong></div>
-        <div class="app-card kpi-compact"><span data-i18n="dashboard.share_active_count">اشتراک‌های فعال</span><strong id="adminShareCount">—</strong></div>
+    <div class="sas-extra-kpis admin-overview-kpis">
+        <div class="app-card kpi-compact"><i class="bi bi-mortarboard" aria-hidden="true"></i><span data-i18n="role.Student">پژوهشگران</span><strong id="adminStudentCount">—</strong></div>
+        <div class="app-card kpi-compact"><i class="bi bi-person-workspace" aria-hidden="true"></i><span data-i18n="role.Supervisor">استادان</span><strong id="adminSupervisorCount">—</strong></div>
+        <div class="app-card kpi-compact"><i class="bi bi-share" aria-hidden="true"></i><span data-i18n="dashboard.share_active_count">اشتراک‌های فعال</span><strong id="adminShareCount">—</strong></div>
     </div>
     <!-- Quick Access -->
     <div class="quick-access">
@@ -105,8 +106,10 @@
     </div>
 <details class="matra-advanced-panel" id="advancedAnalytics" open>
     <summary><i class="bi bi-bar-chart-line" aria-hidden="true"></i><span data-i18n="dashboard.advanced_analytics">تحلیل پیشرفته فعالیت‌ها</span><i class="bi bi-chevron-down matra-disclosure-chevron" aria-hidden="true"></i></summary>
-    <div class="matra-advanced-content">    <div class="sas-extra-kpis">
-        <div class="app-card kpi-compact"><span data-i18n="dashboard.user_active_rate">نرخ کاربران فعال</span><strong id="adminActiveRate">—</strong></div><section id="matraActivityAnalytics" class="matra-analysis mt-4" data-role="admin" aria-label="Activity analytics"></section></div>
+    <div class="matra-advanced-content">
+    <div class="sas-extra-kpis admin-active-kpi">
+        <div class="app-card kpi-compact"><span data-i18n="dashboard.user_active_rate">نرخ کاربران فعال</span><strong id="adminActiveRate">—</strong></div></div>
+    <section id="matraActivityAnalytics" class="matra-analysis mt-4" data-role="admin" aria-label="Activity analytics"></section></div>
 </details>
 </div>
 

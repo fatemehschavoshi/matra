@@ -1,0 +1,8 @@
+{
+  "source_files": 66,
+  "route_files": 41,
+  "structural_tag_issues": [],
+  "data_tree_unchanged": true,
+  "data_files": 24,
+  "limitations": "Static structural check of selected tags; not rendered Razor or comprehensive HTML validation."
+}

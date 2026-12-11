@@ -1,0 +1,66 @@
+{
+  "scope": "Chromium offline fixture with actual markup and inlined local assets; mock storage and data transport; not full Razor/HTTP",
+  "tests": [
+    {
+      "test": "JSON Schema original",
+      "passed": true,
+      "detail": "16 collections"
+    },
+    {
+      "test": "All sample PDFs open and render",
+      "passed": true,
+      "detail": "16"
+    },
+    {
+      "test": "v1.0.3 annotations, export, bookmarks, comment anchors and timer reset",
+      "passed": true,
+      "detail": "native marks, pointer drawing, real annotated PDF, original text retained"
+    },
+    {
+      "test": "Compact full-height layout, eight themes and zoom anchor",
+      "passed": true,
+      "detail": "{'toolbarHeight': 90, 'workspaceHeight': 810, 'contrast': [['classic', 12.71], ['lavender', 14.27], ['ivory', 13.03], ['midnight', 8.42], ['graphite', 13.91], ['ocean', 13.12], ['violet', 14.59], ['amoled', 17.68]], 'zoomBefore': {'page': 4, 'y': 0.46258287730712505}, 'zoomAfter': {'page': 4, 'y': 0.4626565958514935}}"
+    },
+    {
+      "test": "Persian RTL mobile and reset visibility",
+      "passed": true,
+      "detail": "{'workspaceHeight': 682, 'resetLabel': 'شروع جلسه جدید (ریست)'}"
+    },
+    {
+      "test": "Five homepage cards: hover only and reduced motion",
+      "passed": true,
+      "detail": "{'hoverLiftPx': 6.92, 'hoverWidthIncreasePx': 5.9}"
+    },
+    {
+      "test": "Dashboard v1.0.3 analytics",
+      "passed": true,
+      "detail": "default open, lazy chart, 7 distinct tabs, discard recomputes analysis, mobile calendar"
+    },
+    {
+      "test": "Reset timer: preserve and discard modes",
+      "passed": true,
+      "detail": "keep then discard only current timer session"
+    },
+    {
+      "test": "Reader text position and actual comment interaction",
+      "passed": true,
+      "detail": "actual click position, drag, select all, synthetic clipboard event, compact real comment and pin"
+    },
+    {
+      "test": "Exact search, selected text mark drag and per-mark style",
+      "passed": true,
+      "detail": {
+        "matches": 12,
+        "wordWidth": 56.28125,
+        "lineWidth": 417.9411,
+        "dragPx": 45.0
+      }
+    },
+    {
+      "test": "Admin dashboard grid at seven viewport widths",
+      "passed": true,
+      "detail": "[320, 390, 768, 1024, 1366, 1920, 2560]"
+    }
+  ],
+  "note": "Focused results are combined from separate runs; the combined final run timed out during the last test, which passed when rerun independently."
+}
