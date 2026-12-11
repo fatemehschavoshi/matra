@@ -56,11 +56,11 @@
     <div class="reader-body">
         <!-- PDF canvas -->
         <div id="pdfContainer" class="reader-canvas-wrap">
-            <canvas id="pdfCanvas"></canvas>
+            <div id="pdfStage" class="pdf-stage"><canvas id="pdfCanvas" aria-label="PDF"></canvas>
             <div class="reader-selection-tip" id="selectionTip" style="display:none;">
                 <button type="button" class="btn btn-sm btn-warning" id="highlightSelBtn" data-i18n-attrs="title=reader.highlight_sel" title="هایلایت متن انتخابی"><i class="bi bi-highlighter"></i></button>
                 <button type="button" class="btn btn-sm btn-primary" id="commentSelBtn" data-i18n-attrs="title=reader.comment_sel" title="نظر روی همین بخش"><i class="bi bi-chat-left-text"></i></button>
-            </div>
+            </div></div>
         </div>
 
         <!-- Side tool panel -->
@@ -127,7 +127,11 @@
         /* Reader body: canvas + collapsible side panel (spec: compact Reader layout) */
         .reader-root { --reader-panel-w: 320px; }
         .reader-body { display: flex; position: relative; min-height: calc(100vh - 96px); }
-        .reader-canvas-wrap { flex: 1 1 auto; overflow: auto; padding: var(--space-3); display: flex; justify-content: center; align-items: flex-start; }
+        .reader-canvas-wrap { flex: 1 1 0; min-width:0; max-height:calc(100dvh - 140px); min-height:320px; overflow:auto; padding:var(--space-3); display:block; direction:ltr; }
+        .pdf-stage { position:relative; width:max-content; margin-inline:auto; }
+        .pdf-stage #pdfCanvas { display:block; max-width:none; flex:none; }
+        .reader-root,.reader-body { min-width:0; }
+        .reader-toolbar > .min-w-0 { max-width:100%; }
         .reader-panel { width: var(--reader-panel-w); flex: 0 0 var(--reader-panel-w); border-inline-start: 1px solid var(--border-color); background: var(--bg-card); }
         .reader-panel-head { padding: var(--space-3) var(--space-3) 0; }
         .reader-panel .tab-content { overflow: visible; }
@@ -155,9 +159,7 @@
     </script>
     <!-- PDF.js 6.5.438 — local, ESM build -->
     <script type="module">
-        import * as pdfjsLib from '/lib/pdfjs/reader.mjs';
-        window.pdfjsLib = pdfjsLib;
-        document.dispatchEvent(new Event('pdfjs-ready'));
+        import('/lib/pdfjs/reader.mjs').then(lib=>{window.pdfjsLib=lib;document.dispatchEvent(new Event('pdfjs-ready'));}).catch(error=>console.error('[MATRA PDF] Module import',error));
     </script>
     <script>
         // Reading tone + focus mode (issue 16) — persisted per user, applied on <html>.

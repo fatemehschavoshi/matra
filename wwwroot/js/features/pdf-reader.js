@@ -28,6 +28,12 @@
     const canvas = document.getElementById('pdfCanvas');
     const ctx = canvas.getContext('2d');
     const container = document.getElementById('pdfContainer');
+    const stage = document.getElementById('pdfStage') || container;
+    let selectionAnchor = null;
+    let readyForActions = false;
+    function allowed(){return !failed && currentArticle && window.db._canViewArticle(window.db.data.articles.find(a=>a.id===currentArticle.id));}
+    function setControls(enabled){readyForActions=enabled;document.querySelectorAll('#prevPage,#nextPage,#currentPage,#zoomIn,#zoomOut,#fitWidth,#fitPage,#bookmarkBtn,#searchText,#searchGo,#searchNext,#searchPrev').forEach(el=>el.disabled=!enabled);}
+    setControls(false);
 
     function tr(k, fb) { return window.i18n ? window.i18n.t(k, fb) : (fb || k); }
     function fn(n) { return window.i18n && window.i18n.formatNumber ? window.i18n.formatNumber(n) : String(n); }
@@ -37,12 +43,11 @@
     }
     function toast(type, msg) { if (window.sasToast) window.sasToast({ type: type, message: msg }); }
 
-    // wait for the ESM module to expose window.pdfjsLib
-    function whenPdfJsReady(cb) {
-        if (window.pdfjsLib) { Promise.resolve(cb()).catch(e=>{console.error(e);showError(tr('reader.load_error','PDF could not be loaded.'));});return; }
-        const ready=()=>{clearTimeout(timeout);Promise.resolve(cb()).catch(e=>{console.error(e);showError(tr('reader.load_error','PDF could not be loaded.'));});};
-        const timeout=setTimeout(()=>{document.removeEventListener('pdfjs-ready',ready);showError(tr('reader.load_error','PDF could not be loaded.'));},10000);
-        document.addEventListener('pdfjs-ready', ready, { once: true });
+    // FR-33: module failures remain visible in Console; the UI receives a localized error.
+    async function getPdfModule(){
+        if(window.pdfjsLib)return window.pdfjsLib;
+        const lib=await import('/lib/pdfjs/reader.mjs');
+        window.pdfjsLib=lib;return lib;
     }
 
     async function boot() {
@@ -97,7 +102,9 @@
                 : tr('reader.no_pdf', 'این مقاله فایل PDF ندارد.'));
             return;
         }
-        whenPdfJsReady(async () => {
+        try {
+            await getPdfModule();
+            if(!allowed()){showError(tr('error.forbidden','Access denied'));return;}
             let url = null;
             if (window.sasFiles) {
                 const resolved = await window.sasFiles.resolvePdfUrl(currentArticle, storedFile);
@@ -108,14 +115,14 @@
                 return;
             }
             if(url.startsWith("blob:")) window.addEventListener("pagehide",()=>URL.revokeObjectURL(url),{once:true});
+            bindToolbar();
+            renderPanel();
             await loadPdf(url);
-        });
-        bindToolbar();
-        renderPanel();
+        } catch(error){console.error('[MATRA PDF] module or file resolution',error);showError(tr('reader.load_error','PDF could not be loaded.'));}
     }
 
     function showError(html) {
-        failed=true; pendingRender=null;
+        failed=true; pendingRender=null;setControls(false);
         document.dispatchEvent(new Event('sas-pdf-error'));
         container.innerHTML = '<div class="text-center p-5 w-100"><i class="bi bi-file-earmark-x display-4 text-secondary d-block mb-3"></i><h5>' + esc(html) + '</h5></div>';
         document.getElementById('readerPanel').style.display = 'none';
@@ -135,13 +142,24 @@
 
     async function loadPdf(url) {
         try {
-            const response=await fetch(url,{signal:AbortSignal.timeout(15000)});
-            if(!response.ok)throw Error('PDF HTTP '+response.status);
-            const bytes=await response.arrayBuffer();
+            if(!allowed()){showError(tr('error.forbidden','Access denied'));return;}
+            const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),15000);
+            let bytes;
+            try{const response=await fetch(url,{signal:controller.signal});if(!response.ok)throw Error('PDF HTTP '+response.status);bytes=await response.arrayBuffer();}
+            catch(error){console.error('[MATRA PDF] Fetch',error);throw error;}finally{clearTimeout(timeout);}
+            if(!allowed()){showError(tr('error.forbidden','Access denied'));return;}
             const loadingTask=await pdfjsLib.openMatraPdf(bytes);
             pdfDoc=loadingTask.doc;
             window.addEventListener('pagehide',()=>loadingTask.destroy().catch(()=>{}),{once:true});
-            window.addEventListener('storage',e=>{if(e.key===window.db.storageKey){try{const d=JSON.parse(e.newValue||'null');if(!d)throw Error('reset');const a=d.articles.find(x=>x.id===currentArticle.id), uid=window.db.getCurrentUserId();if(!a||a.isDeleted||a.pdfFileId!==currentArticle.pdfFileId||!d.users.some(u=>u.id===uid&&u.isActive)||!d.users.some(u=>u.id===a.ownerUserId&&u.isActive)||(a.ownerUserId!==uid&&!d.articleShares.some(s=>s.articleId===a.id&&s.recipientUserId===uid&&!s.revokedAt)))throw Error('access');}catch(err){showError(tr('error.forbidden','Access denied'));loadingTask.destroy().catch(()=>{});}}});
+            window.addEventListener('storage',e=>{if(e.key!==window.db.storageKey)return;try{
+                const d=JSON.parse(e.newValue||'null');if(!d)throw Error('reset');
+                const a=d.articles.find(x=>x.id===currentArticle.id),uid=window.db.getCurrentUserId();
+                const u=d.users.find(x=>x.id===uid),owner=d.users.find(x=>x.id===a?.ownerUserId);
+                const share=d.articleShares.find(x=>x.articleId===a?.id&&x.recipientUserId===uid&&!x.revokedAt);
+                if(!a||a.isDeleted||a.pdfFileId!==currentArticle.pdfFileId||!u?.isActive||!u.roles.includes('Student')||!owner?.isActive||(a.ownerUserId!==uid&&!share))throw Error('access');
+                window.db.data=d;window.db._lastStored=e.newValue;
+                myShareId=share?.permission==='ViewComment'?share.id:null;renderPanel();drawHighlightsForPage(currentPageNum);
+            }catch(err){showError(tr('error.forbidden','Access denied'));loadingTask.destroy().catch(()=>{});}});
             document.getElementById('totalPages').textContent = fn(pdfDoc.numPages);
             pageTextCache = {}; // new document → drop the old search cache
 
@@ -180,9 +198,14 @@
         if (failed || seq !== renderSeq) return; // a newer navigation superseded this render
         baseViewport = page.getViewport({ scale: 1 });
         const viewport = page.getViewport({ scale: scale });
-        canvas.height = viewport.height;
-        canvas.width = viewport.width;
-        await page.render({ canvas: canvas, canvasContext: ctx, viewport: viewport }).promise;
+        selectionAnchor=null;document.getElementById('selectionTip')?.style.setProperty('display','none');
+        removeOverlay('searchLayer');
+        canvas.height = Math.ceil(viewport.height);
+        canvas.width = Math.ceil(viewport.width);
+        const renderTask=page.render({ canvas: canvas, canvasContext: ctx, viewport: viewport });
+        let deadline;
+        try{await Promise.race([renderTask.promise,new Promise((_,reject)=>{deadline=setTimeout(()=>{renderTask.cancel();reject(new Error('PDF render timed out'));},20000);})]);}
+        finally{clearTimeout(deadline);}
         if (failed || seq !== renderSeq) return;
 
         // BUG-09/11: the CURRENT page state is committed HERE, once, so every
@@ -190,7 +213,7 @@
         currentPageNum = num;
         document.getElementById('currentPage').value = num;
         document.getElementById('currentPage').max = pdfDoc.numPages;
-        updateNavButtons();
+        setControls(true);updateNavButtons();
 
         // BUG-10: draw the real PDF.js text layer so text is selectable,
         // copyable, screen-reader reachable and highlight-anchored to glyphs.
@@ -281,7 +304,7 @@
             return;
         }
         positionLayer(layer);
-        container.appendChild(layer);
+        stage.appendChild(layer);
     }
 
     // ---- BUG-12: normalized, page-level full-text search ----
@@ -351,10 +374,7 @@
                 window.db.removePdfAnnotation(existing.id);
                 toast('info', tr('reader.bookmark_removed', 'نشانک این صفحه حذف شد.'));
             } else {
-                window.db.addPdfAnnotation({
-                    articleId: currentArticle.id, userStudyId: currentStudy.id,
-                    page: currentPageNum, type: 'Bookmark'
-                });
+                if(!window.db.addPdfAnnotation({articleId:currentArticle.id,userStudyId:currentStudy.id,page:currentPageNum,type:'Bookmark'})){toast('danger',tr('error.forbidden','Access denied'));return;}
                 toast('success', tr('reader.bookmark_added', 'نشانک ثبت شد.'));
             }
             renderPanel();
@@ -366,7 +386,7 @@
         document.getElementById('panelToggle')?.addEventListener('click', () => body.classList.remove('panel-closed'));
 
         // search
-        const doSearch = () => runSearch(document.getElementById('searchText').value);
+        const doSearch = () => runSearch(document.getElementById('searchText').value).catch(error=>{console.error('[MATRA PDF] Search',error);document.getElementById('searchResults').textContent=tr('reader.load_error','Search failed.');});
         document.getElementById('searchGo')?.addEventListener('click', doSearch);
         document.getElementById('searchText')?.addEventListener('keypress', (e) => { if (e.key === 'Enter') doSearch(); });
         document.getElementById('searchNext')?.addEventListener('click', () => stepSearch(1));
@@ -380,7 +400,7 @@
     async function runSearch(query) {
         const q = normalizeText(query);
         const box = document.getElementById('searchResults');
-        if (!q || !pdfDoc) { box.innerHTML = ''; updateSearchCount(); return; }
+        if (!q || !pdfDoc || !allowed()) { searchHits=[];searchHitIndex=-1;box.innerHTML = ''; updateSearchCount();removeOverlay('searchLayer');return; }
         box.innerHTML = '<div class="text-secondary small py-2">' + esc(tr('common.loading', 'در حال بارگذاری...')) + '</div>';
         searchHits = []; searchHitIndex = -1;
         const hasAnyText = [];
@@ -478,15 +498,15 @@
             });
         });
         positionLayer(layer);
-        container.appendChild(layer);
+        stage.appendChild(layer);
     }
 
     function removeOverlay(id) { document.getElementById(id)?.remove(); }
 
     function positionLayer(layer) {
         // align the overlay exactly on top of the canvas
-        layer.style.left = (canvas.offsetLeft) + 'px';
-        layer.style.top = (canvas.offsetTop) + 'px';
+        layer.style.left = stage===container ? canvas.offsetLeft+'px' : '0px';
+        layer.style.top = stage===container ? canvas.offsetTop+'px' : '0px';
         layer.style.width = canvas.width + 'px';
         layer.style.height = canvas.height + 'px';
     }
@@ -494,9 +514,7 @@
     // ===================== FR-36 highlights =====================
     function drawHighlightsForPage(pageNum) {
         removeOverlay('hlLayer');
-        if (!currentStudy) return;
-        const hls = window.db.getStudyAnnotations(currentStudy.id)
-            .filter(a => a.type === 'Highlight' && a.page === pageNum);
+        const hls = (currentStudy ? window.db.getStudyAnnotations(currentStudy.id).filter(a=>a.type==='Highlight'&&a.page===pageNum) : []).concat(window.db.getSharedPdfComments(currentArticle.id,window.db.getCurrentUserId()).filter(a=>a.page===pageNum));
         if (hls.length === 0) return;
         const layer = document.createElement('div');
         layer.className = 'pdf-highlight-layer';
@@ -510,6 +528,7 @@
                 rect.style.top = (r.y * canvas.height) + 'px';
                 rect.style.width = (r.width * canvas.width) + 'px';
                 rect.style.height = (r.height * canvas.height) + 'px';
+                if(h.type==='CommentAnchor'){rect.style.background='rgba(66,159,200,.24)';rect.style.borderBottom='2px solid #429fc8';layer.appendChild(rect);return;}
                 const del = document.createElement('button');
                 del.className = 'hl-del';
                 del.innerHTML = '&times;';
@@ -529,7 +548,7 @@
             });
         });
         positionLayer(layer);
-        container.appendChild(layer);
+        stage.appendChild(layer);
     }
 
     // text selection → normalized rect + selectedText (BUG-10: selections now
@@ -544,44 +563,38 @@
         if (!el || !container.contains(el)) return null;
         const layer = document.getElementById('pdfTextLayer');
         if (!layer || !layer.contains(el)) return null; // not a PDF text pick
-        const r = range.getBoundingClientRect();
-        // relative to canvas, in normalized 0..1 page space (zoom independent)
-        const x = (r.left - canvas.getBoundingClientRect().left) / canvas.width;
-        const y = (r.top - canvas.getBoundingClientRect().top) / canvas.height;
-        const w = r.width / canvas.width;
-        const h = r.height / canvas.height;
-        const text = sel.toString();
-        if (!(w > 0 && h > 0) || !text.trim()) return null;
-        return {
-            selectedText: text,
-            rects: [{ x: Math.max(0, x), y: Math.max(0, y), width: Math.min(1, w), height: Math.min(1, h) }],
-            coordinateSystem: 'page-normalized-top-left-v1'
-        };
+        const bounds=canvas.getBoundingClientRect();
+        const rects=Array.from(range.getClientRects()).map(r=>{
+            const x=Math.max(0,(r.left-bounds.left)/bounds.width),y=Math.max(0,(r.top-bounds.top)/bounds.height);
+            return {x,y,width:Math.min(1-x,r.width/bounds.width),height:Math.min(1-y,r.height/bounds.height)};
+        }).filter(r=>r.width>0&&r.height>0);
+        const text=sel.toString();if(!rects.length||!text.trim())return null;
+        return {selectedText:text,rects,coordinateSystem:'page-normalized-top-left-v1'};
     }
 
     function bindSelectionTools() {
         const tip = document.getElementById('selectionTip');
         document.addEventListener('selectionchange', () => {
             const sel = window.getSelection();
-            if (sel && !sel.isCollapsed && sel.toString().trim()) {
+            selectionAnchor = allowed() && readyForActions ? captureSelection() : null;
+            if (selectionAnchor) {
                 const r = sel.getRangeAt(0).getBoundingClientRect();
-                const containerRect = container.getBoundingClientRect();
+                const containerRect = stage.getBoundingClientRect();
                 tip.style.display = 'flex';
-                tip.style.top = (r.top - containerRect.top + container.scrollTop - 44) + 'px';
-                tip.style.left = (r.left - containerRect.left + container.scrollLeft) + 'px';
+                tip.style.top = Math.max(0,r.top-containerRect.top-44)+'px';
+                tip.style.left = Math.max(0,r.left-containerRect.left)+'px';
             } else {
                 tip.style.display = 'none';
             }
         });
 
+        tip?.addEventListener('pointerdown',e=>e.preventDefault());
         document.getElementById('highlightSelBtn')?.addEventListener('click', () => {
-            const anchor = captureSelection();
+            const anchor = selectionAnchor || captureSelection();
             if (!anchor) { toast('warning', tr('reader.select_first', 'ابتدا متنی را انتخاب کنید.')); return; }
             if (!currentStudy) { toast('warning', tr('reader.need_study', 'ابتدا مطالعه را شروع کنید.')); return; }
-            window.db.addPdfAnnotation({
-                articleId: currentArticle.id, userStudyId: currentStudy.id,
-                page: currentPageNum, type: 'Highlight', anchorJson: anchor
-            });
+            const record=window.db.addPdfAnnotation({articleId:currentArticle.id,userStudyId:currentStudy.id,page:currentPageNum,type:'Highlight',anchorJson:anchor});
+            if(!record){toast('danger',tr('error.forbidden','Access denied'));return;}
             window.getSelection().removeAllRanges();
             tip.style.display = 'none';
             drawHighlightsForPage(currentPageNum);
@@ -590,7 +603,7 @@
         });
 
         document.getElementById('commentSelBtn')?.addEventListener('click', () => {
-            const anchor = captureSelection();
+            const anchor = selectionAnchor || captureSelection();
             if (!anchor) { toast('warning', tr('reader.select_first', 'ابتدا متنی را انتخاب کنید.')); return; }
             openAnchoredComment(anchor);
         });
@@ -604,6 +617,7 @@
         }
         // Owners comment privately (OwnerOnly scope), recipients comment in
         // their own share period — both through the SAME comment service.
+        const targetPage=currentPageNum;
         window.sasPrompt({
             title: tr('reader.anchor_comment_title', 'نظر روی متن انتخابی'),
             placeholder: tr('discussion.composer_ph', 'متن نظر خود را وارد کنید...'),
@@ -612,17 +626,12 @@
             if (!text || !text.trim()) return;
             const comment = window.db.addComment(currentArticle.id, myShareId, text, null);
             if (!comment) { toast('danger', tr('discussion.post_failed', 'ثبت نظر انجام نشد.')); return; }
-            window.db.addPdfAnnotation({
-                articleId: currentArticle.id,
-                userStudyId: myShareId ? null : currentStudy ? currentStudy.id : null,
-                articleShareId: myShareId,
-                page: currentPageNum, type: 'CommentAnchor',
-                anchorJson: anchor, articleCommentId: comment.id,
-                visibility: myShareId ? 'Shared' : 'Private'
-            });
+            const annotation=window.db.addPdfAnnotation({articleId:currentArticle.id,userStudyId:myShareId?null:currentStudy?.id||null,articleShareId:myShareId,page:targetPage,type:'CommentAnchor',anchorJson:anchor,articleCommentId:comment.id,visibility:myShareId?'Shared':'Private'});
+            if(!annotation){window.db.deleteComment(comment.id);toast('danger',tr('discussion.post_failed','Comment could not be saved.'));return;}
             window.getSelection().removeAllRanges();
             document.getElementById('selectionTip').style.display = 'none';
             renderPanel();
+            drawHighlightsForPage(currentPageNum);
             toast('success', tr('reader.anchor_comment_saved', 'نظر روی متن ثبت شد.'));
         });
     }
@@ -677,8 +686,7 @@
         // anchored comments (own private + shared of visible periods)
         const uid = window.db.getCurrentUserId();
         const shared = window.db.getSharedPdfComments(currentArticle.id, uid);
-        const ownPrivate = anns.filter(a => a.type === 'CommentAnchor');
-        const all = ownPrivate.concat(shared.filter(s => s.authorId === uid ? false : true));
+        const all = shared;
         if (all.length === 0) {
             cmList.innerHTML = '<p class="text-secondary small text-center py-3 mb-0">' + esc(tr('reader.no_anchor_comments', 'نظری روی متن ثبت نشده است.')) + '</p>';
         }
