@@ -1210,7 +1210,11 @@
     "common.continue": "ادامه",
     "common.total": "مجموع",
     "rc3.reading_trend": "زمان فعال مطالعه",
-    "rc3.reading_trend_sub": "دقیقه مطالعه در ۳۰ روز اخیر"
+    "rc3.reading_trend_sub": "دقیقه مطالعه در ۳۰ روز اخیر",
+    "reader.bookmarks": "نشانک‌ها",
+    "reader.highlights": "نشانه‌گذاری‌ها",
+    "reader.comments": "نظرها",
+    "reader.remove_bookmark": "حذف نشانک این صفحه"
   },
   "en": {
     "dashboard.trend_added": "Studies added",
@@ -2423,6 +2427,10 @@
     "common.continue": "Continue",
     "common.total": "Total",
     "rc3.reading_trend": "Active reading time",
-    "rc3.reading_trend_sub": "Minutes of reading over the last 30 days"
+    "rc3.reading_trend_sub": "Minutes of reading over the last 30 days",
+    "reader.bookmarks": "Bookmarks",
+    "reader.highlights": "Annotations",
+    "reader.comments": "Comments",
+    "reader.remove_bookmark": "Remove bookmark for this page"
   }
 }

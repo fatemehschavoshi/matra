@@ -12,11 +12,11 @@
 <div class="container-fluid p-0 reader-root">
     <!-- Toolbar -->
     <div class="reader-toolbar">
-        <div class="min-w-0">
-            <h5 class="fw-bold mb-0 text-truncate" id="articleTitle" data-i18n="reader.title_default">عنوان مقاله</h5>
-            <small class="text-secondary" id="articleInfo"></small>
+        <div class="reader-identity min-w-0">
+            <a href="#" id="backLink" class="btn btn-sm reader-back" data-i18n-attrs="title=common.back;aria-label=common.back" title="بازگشت" aria-label="بازگشت"><i class="bi bi-arrow-return-left" aria-hidden="true"></i></a><div class="reader-article-info min-w-0"><h5 class="fw-bold mb-0 text-truncate" id="articleTitle" data-i18n="reader.title_default">عنوان مقاله</h5>
+            <small class="text-secondary" id="articleInfo"></small></div>
         </div>
-        <div class="d-flex gap-2 align-items-center flex-wrap">
+        <div class="reader-navigation d-flex gap-2 align-items-center flex-wrap">
             <button class="btn btn-sm btn-outline-secondary" id="prevPage" data-i18n-attrs="aria-label=reader.prev" aria-label="صفحه قبلی"><i class="bi bi-chevron-right"></i> <span data-i18n="common.previous">قبلی</span></button>
             <span class="text-nowrap" data-i18n-attrs="title=reader.page" title="شماره صفحه">
                 <span data-i18n="reader.page_word">صفحه</span>
@@ -48,12 +48,13 @@
 
             <!-- Focus mode (issue 16): hide chrome, keep only the page -->
             <button class="btn btn-sm btn-outline-secondary" id="focusModeBtn" data-i18n-attrs="title=reader.focus_mode;aria-label=reader.focus_mode" title="حالت مطالعه متمرکز"><i class="bi bi-binoculars"></i></button>
-            <a href="#" id="backLink" class="btn btn-sm btn-outline-primary" data-i18n="common.back">بازگشت</a>
+            
         </div>
+        <div id="readerTimerSlot"></div>
     </div>
     <button type="button" class="btn btn-sm reader-exit-focus" id="exitFocusBtn" data-i18n="reader.exit_focus">خروج از حالت متمرکز</button>
 
-    <div class="reader-body">
+    <div class="reader-body panel-closed">
         <!-- PDF canvas -->
         <div id="pdfContainer" class="reader-canvas-wrap" aria-busy="true">
             <div id="readerLoading" class="reader-loading" role="status"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span><span data-i18n="common.loading">در حال بارگذاری...</span></div>
@@ -72,10 +73,10 @@
             </div>
 
             <ul class="nav nav-pills nav-fill mx-2 mt-2" id="panelTabs" role="tablist">
-                <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#panel-search" type="button"><i class="bi bi-search"></i></button></li>
-                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#panel-bookmarks" type="button"><i class="bi bi-bookmarks"></i></button></li>
-                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#panel-highlights" type="button"><i class="bi bi-highlighter"></i></button></li>
-                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#panel-comments" type="button"><i class="bi bi-chat-left-text"></i></button></li>
+                <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#panel-search" type="button" aria-label="جستجو" title="جستجو" data-i18n-attrs="aria-label=common.search;title=common.search"><i class="bi bi-search"></i></button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#panel-bookmarks" type="button" aria-label="نشانک‌ها" title="نشانک‌ها" data-i18n-attrs="aria-label=reader.bookmarks;title=reader.bookmarks"><i class="bi bi-bookmarks"></i></button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#panel-highlights" type="button" aria-label="هایلایت‌ها" title="هایلایت‌ها" data-i18n-attrs="aria-label=reader.highlights;title=reader.highlights"><i class="bi bi-highlighter"></i></button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#panel-comments" type="button" aria-label="نظرها" title="نظرها" data-i18n-attrs="aria-label=reader.comments;title=reader.comments"><i class="bi bi-chat-left-text"></i></button></li>
             </ul>
 
             <div class="tab-content p-2" id="panelTabsContent">

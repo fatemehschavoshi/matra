@@ -1,7 +1,7 @@
 {
   "contractVersion": "1.0.0",
   "phase": 2,
-  "status": "release-candidate-for-freeze",
+  "status": "frozen-for-phase2",
   "components": [
     {
       "name": "domain",

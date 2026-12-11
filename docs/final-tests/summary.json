@@ -1,0 +1,63 @@
+{
+  "pages_with_page_directive": 41,
+  "duplicate_literal_ids": [],
+  "missing_literal_local_assets": [],
+  "schema_hashes_match": {
+    "dataset.schema.json": true,
+    "reading-ledger.schema.json": true,
+    "annotation-export.schema.json": true
+  },
+  "node_suites": [
+    {
+      "suite": "test-fix-regressions.js.log",
+      "passed": 27,
+      "failed": 0
+    },
+    {
+      "suite": "test-fix7-flows.js.log",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "suite": "test-fix8-flows.js.log",
+      "passed": 8,
+      "failed": 0
+    },
+    {
+      "suite": "test-fixed10-file-access.js.log",
+      "passed": 4,
+      "failed": 0
+    },
+    {
+      "suite": "test-fixed12-transport.js.log",
+      "passed": 12,
+      "failed": 0
+    },
+    {
+      "suite": "test-fixed9-permissions.js.log",
+      "passed": 12,
+      "failed": 0
+    },
+    {
+      "suite": "test-phase2-flows.js.log",
+      "passed": 52,
+      "failed": 0
+    },
+    {
+      "suite": "test-phase3-flows.js.log",
+      "passed": 54,
+      "failed": 0
+    },
+    {
+      "suite": "test-rc3-ledger.js.log",
+      "passed": 5,
+      "failed": 0
+    }
+  ],
+  "node_passed": 184,
+  "node_failed": 0,
+  "component_checks_passed": 23,
+  "component_checks_failed": 0,
+  "reader_export_and_interaction": "passed (offline Chromium fixture; 6 exported annotations)",
+  "dotnet_build": "not run: SDK unavailable"
+}

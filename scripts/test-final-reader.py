@@ -1,0 +1,105 @@
+import base64,json,re,threading,http.server,functools, pathlib, traceback,tempfile
+from playwright.sync_api import sync_playwright
+from jsonschema import Draft202012Validator,FormatChecker
+import fitz
+r=pathlib.Path(__file__).resolve().parents[1]; www=r/'wwwroot'; data=json.loads((www/'data/dataset.json').read_text(encoding='utf-8')); schema=json.loads((www/'data/dataset.schema.json').read_text(encoding='utf-8'))
+results=[]
+def check(name,fn):
+ try: result=fn();results.append({'test':name,'passed':True,'detail':str(result)[:1000]});print('PASS',name,result,flush=True)
+ except Exception as e:results.append({'test':name,'passed':False,'detail':str(e)[:2000]});print('FAIL',name,str(e)[:400],flush=True)
+def body(path):
+ s=(r/path).read_text(encoding='utf-8');s=re.sub(r'@\*.*?\*@','',s,flags=re.S);return s[s.index('<div'):s.index('@section')]
+def scripts(paths):return ''.join(f'<script src="/{p}"></script>' for p in paths)
+core=['js/core/translations.js','js/core/language-state.js','js/core/i18n.js','lib/bootstrap/js/bootstrap.bundle.min.js','js/core/routes.js','js/core/file-provider.js','js/core/mock-data-service.js','js/core/activity-ledger.js','js/core/category-labels.js']
+chart=['lib/chartjs/chart.umd.min.js','lib/chartjs/chartjs-helpers-shim.js','js/core/chart-theme.js','lib/chartjs/hammer.min.js','lib/chartjs/chartjs-plugin-zoom.min.js','js/core/chart-extras.js','js/features/admin-report-core.js']
+def fixture(content,uid,extra,inline='',lang='en'):
+ return f'<!doctype html><html lang="{lang}" data-animations="off"><head><meta charset="utf-8"><link rel="stylesheet" href="/lib/bootstrap/css/bootstrap.min.css"><link rel="stylesheet" href="/css/design-tokens.css"><link rel="stylesheet" href="/css/site.bundle.css"><script>window.SAS_BOOT={{uid:{json.dumps(uid)},role:"Student"}};</script></head><body>{scripts(core)}{content}{inline}{scripts(extra)}</body></html>'
+art=next(a for a in data['articles'] if a['id']==101); owner=art['ownerUserId']; print('article',art['id'],owner,art['pdfFileId'])
+pdfLib=www/'lib/pdfjs'
+pdfSource={k:(pdfLib/v).read_text() for k,v in {'compat':'compat.mjs','main':'pdf.min.mjs','worker':'pdf.worker.min.mjs','wrap':'reader.mjs'}.items()}
+module="""window.matraPdfModule=(async()=>{const s=SOURCE;const url=s=>URL.createObjectURL(new Blob([s],{type:'text/javascript'}));const main=url(s.compat+'\\n'+s.main),worker=url(s.compat+'\\n'+s.worker);await import(worker);const wrap=s.wrap.replace("import './compat.mjs?v=6.5.438-f11';",'').replaceAll("'./pdf.min.mjs?v=6.5.438-f11'",JSON.stringify(main)).replace("new URL('./worker.mjs?v=6.5.438-f11',import.meta.url).href",JSON.stringify(worker)).replace("'./worker.mjs?v=6.5.438-f11'",JSON.stringify(worker));window.pdfjsLib=await import(url(wrap));document.dispatchEvent(new Event('pdfjs-ready'));return window.pdfjsLib;})();""".replace('SOURCE',json.dumps(pdfSource)).replace('</script>','<\\/script>')
+fixtures={
+ '/fixture-reader-compat':fixture(body('Pages/Reader/Index.cshtml'),owner,['js/features/pdf-reader.js','js/features/reader-session.js'],f'<script>window.articleId={art["id"]}</script><script>delete Promise.try;delete Promise.withResolvers;delete Uint8Array.prototype.toHex;delete Uint8Array.fromBase64;delete Math.sumPrecise;delete globalThis.Iterator;delete Set.prototype.intersection;delete Map.prototype.getOrInsertComputed;{module}</script>'),
+ '/fixture-reader':fixture(body('Pages/Reader/Index.cshtml'),owner,['js/features/pdf-reader.js','js/features/reader-session.js'],f'<script>window.articleId={art["id"]}</script><script>{module}</script>'),
+ **{f'/analytics-{role}':fixture(f'<div id="matraActivityAnalytics" data-role="{role}"></div>',uid,chart+['js/features/activity-dashboard.js']) for role,uid in [('researcher','u-01'),('supervisor','u-04'),('admin',next(u['id'] for u in data['users'] if 'Administrator' in u['roles']))]},
+ '/fixture-dashboard':fixture(body('Pages/Researcher/Dashboard/Index.cshtml'),owner,chart+['js/features/researcher-dashboard.js','js/features/activity-dashboard.js']),
+ '/fixture-dashboard-time':fixture(body('Pages/Researcher/Dashboard/Index.cshtml'),owner,chart+['js/features/researcher-dashboard.js','js/features/activity-dashboard.js'],"<script>sasActivity.add('u-01',101,120,new Date(),'real-demo');sasActivity.add('u-02',101,600,new Date(),'other-user');</script>"),
+ '/fixture-dashboard-fa':fixture(body('Pages/Researcher/Dashboard/Index.cshtml'),owner,chart+['js/features/researcher-dashboard.js','js/features/activity-dashboard.js'],lang='fa'),
+ '/fixture-glow':fixture('<div class="feature-card feature-primary" data-home-glow>Home</div><div class="stat-card">Dashboard</div>',owner,['js/core/interactions.js']),
+ **{f'/fixture-report-{name}':fixture(body(f'Pages/Admin/Reports/{name.title()}.cshtml'),'u-06',chart+[f'js/features/admin-report-{name}.js']) for name in ['articles','studies','collaboration']},
+ '/fixture-users':fixture(body('Pages/Admin/Reports/Users.cshtml'),'u-06',chart+['js/features/admin-report-users.js']),
+ '/fixture-library':fixture(body('Pages/Researcher/Articles/Index.cshtml'),owner,['js/features/article-library.js']),
+ '/fixture-modal':fixture((r/'Pages/Shared/Partials/_ConfirmationModal.cshtml').read_text(encoding='utf-8').split('*@',1)[1],owner,[]),
+}
+check('JSON Schema original',lambda: (Draft202012Validator(schema,format_checker=FormatChecker()).validate(data) or '16 collections'))
+def pdfs():
+ paths=list((www/'samples').glob('*.pdf'))
+ for p in paths:
+  with fitz.open(p) as d: assert d.page_count and d[0].get_pixmap().width
+ return len(paths)
+check('All sample PDFs open and render',pdfs)
+with sync_playwright() as p:
+ import shutil
+ executable=shutil.which('chromium') or shutil.which('chromium-browser')
+ b=p.chromium.launch(**({'executable_path':executable} if executable else {}),args=['--no-sandbox','--disable-dev-shm-usage'])
+ def get(path):
+  c=b.new_context(accept_downloads=True); page=c.new_page(); errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+  # Offline fixture: no browser network navigation; in-memory stubs for browser storage and HTTP data.
+  html=fixtures[path]
+  boot="<script>"+"""function mem(){const m=new Map();return {getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k),clear:()=>m.clear()}};Object.defineProperty(window,'localStorage',{value:mem()});Object.defineProperty(window,'sessionStorage',{value:mem()});"""+"const SEED="+json.dumps(data,ensure_ascii=False)+";const PDFS="+json.dumps({p.name:base64.b64encode(p.read_bytes()).decode() for p in (www/'samples').glob('*.pdf')})+";const SAMPLE_JSON="+json.dumps({p.stem:json.loads(p.read_text()) for p in (www/'data/sample-files').glob('*.json')})+";window.fetch=async u=>{u=String(u);if(u.includes('/data/sample-files/')){const a=SAMPLE_JSON[u.split('/').pop().split('.')[0]];return new Response(JSON.stringify(a),{status:a?200:404,headers:{'Content-Type':'application/json'}});}if(u.includes('/samples/')){return new Response(null,{status:204});}return new Response(JSON.stringify(u.includes('registered-users')?SEED.users:u.includes('seed-file-ids')?SEED.storedFiles.map(f=>f.id):SEED),{status:200,headers:{'Content-Type':'application/json'}});};</script>"
+  html=html.replace('<head>','<head>'+boot,1)
+  icons=(www/'lib/bootstrap-icons/bootstrap-icons.min.css').read_text();font64=base64.b64encode((www/'lib/bootstrap-icons/fonts/bootstrap-icons.woff2').read_bytes()).decode();icons=re.sub(r'url\(\"fonts/bootstrap-icons\.woff2?[^\"]*\"\)',lambda m:'url(data:font/woff2;base64,'+font64+')',icons);html=html.replace('</head>','<style>'+icons+'</style></head>',1)
+  def inline(m):
+   f=www/m[1];return '<script>'+f.read_text(encoding='utf-8').replace('</script>','<\\/script>')+'</script>'
+  html=re.sub(r'<script src="/([^"]+)"></script>',inline,html)
+  html=re.sub(r'<link rel="stylesheet" href="/([^"]+)">',lambda m:'<style>'+ (www/m[1]).read_text(encoding='utf-8')+'</style>',html)
+  page.set_content(html,wait_until='domcontentloaded');return c,page,errors
+
+ def rc4():
+  c,page,errs=get('/fixture-reader')
+  try:
+   page.wait_for_function('document.querySelector(".reader-session-time button")?.disabled===false',timeout=15000)
+   page.locator('.rc4-more > summary').click();page.get_by_label('Page layout').select_option('single');page.locator('.rc4-more > summary').click()
+   page.locator('#pdfCanvas').scroll_into_view_if_needed()
+   page.wait_for_timeout(300)
+   print('canvas',page.locator('#pdfCanvas').bounding_box(),flush=True)
+   # Select actual text, show quick actions, copy using fallback or Clipboard API.
+   page.evaluate('''()=>{const s=[...document.querySelectorAll('#pdfTextLayer span')].find(x=>x.textContent.trim().length>10);const r=document.createRange();r.selectNodeContents(s);getSelection().removeAllRanges();getSelection().addRange(r)}''')
+   page.locator('#copySelBtn').wait_for(state='visible',timeout=3000)
+   # Clipboard API path: capture the exact selected string using a fixture clipboard.
+   selected=page.evaluate('getSelection().toString()');page.evaluate('''()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>window.__copied=t}})''')
+   page.locator('#copySelBtn').click();page.wait_for_function('window.__copied!==undefined');assert page.evaluate('window.__copied')==selected
+   # Real pointer-drag selection, not only a programmatic Range.
+   r=page.locator('#pdfTextLayer span').filter(has_text='MATRA | Synthetic research sample').first.bounding_box();page.mouse.move(r['x']+2,r['y']+r['height']/2);page.mouse.down();page.mouse.move(r['x']+r['width']-2,r['y']+r['height']/2,steps=15);page.mouse.up();assert 'MATRA' in page.evaluate('getSelection().toString()');page.locator('#copySelBtn').wait_for(state='visible')
+   page.locator('.rc4-quick-palette button').nth(1).click()
+   assert page.evaluate('db.data.pdfAnnotations.some(a=>a.anchorJson?.style?.color==="#87DF75")')
+   # draw via pointer on actual canvas
+   page.locator('[data-tool=ink]').click();rect=page.locator('#pdfCanvas').bounding_box();x=rect['x']+80;y=max(rect['y']+80,220)
+   page.mouse.move(x,y);page.mouse.down();page.mouse.move(x+65,y+40,steps=10);page.mouse.up()
+   assert page.evaluate('db.data.pdfAnnotations.some(a=>a.anchorJson?.style?.tool==="ink")')
+   # Add text and anchored comment directly through permission-checked DB to verify export types.
+   page.evaluate('''()=>{const study=db.data.userStudies.find(s=>s.userId===db.getCurrentUserId()&&s.articleId===101);const mk=(tool,more={})=>db.addPdfAnnotation({articleId:101,userStudyId:study.id,page:4,type:'Highlight',anchorJson:{selectedText:more.text||'test',rects:[{x:.2,y:.25,width:.25,height:.1}],coordinateSystem:'page-normalized-top-left-v1',style:{tool,color:'#1D4ED8',opacity:1,width:.008,...more}}});mk('text',{text:'یادداشت فارسی'});mk('underline');mk('strike');const cm=db.addComment(101,null,'نظر آزمایشی',null);if(!cm)throw Error('comment');const a=db.addPdfAnnotation({articleId:101,page:4,type:'CommentAnchor',articleCommentId:cm.id,anchorJson:{selectedText:'test',rects:[{x:.2,y:.4,width:.25,height:.04}],coordinateSystem:'page-normalized-top-left-v1'}});if(!a)throw Error('anchor');}''')
+   page.on('console',lambda m:print('BROWSER',m.type,m.text[:250],flush=True) if m.type=='error' else None)
+   with page.expect_download(timeout=35000) as dl:page.locator('#rc4SavePdf').click()
+   path=pathlib.Path(dl.value.path());out=pathlib.Path(tempfile.gettempdir())/'rc4-annotated.pdf';out.write_bytes(path.read_bytes())
+   with fitz.open(out) as pdf:
+    ann=[(i,a.type[1],a.info.get('content')) for i,pg in enumerate(pdf) for a in pg.annots() or []];print('EXPORTED',ann,flush=True);assert len(ann)>=6,ann;assert pdf[0].get_text().strip();assert any('نظر آزمایشی' in str(a) for a in ann),ann
+   assert not errs,errs
+   # Final version: panel is opt-in, thumbnails and exact anchors, timer reset preserving history.
+   page.locator('#bookmarkBtn').click();assert page.locator('#bookmarkBtn').get_attribute('aria-pressed')=='true' or page.locator('#bookmarkBtn').get_attribute('aria-pressed')=='false'
+   old=page.locator('#bookmarkBtn').get_attribute('aria-pressed');page.locator('#bookmarkBtn').click();assert page.locator('#bookmarkBtn').get_attribute('aria-pressed')!=old
+   page.locator('.rc4-more > summary').click();page.get_by_role('button',name='Show pages',exact=True).click();page.locator('.rc4-more > summary').click();assert page.locator('#rc3Thumbnails button').count()==4
+   page.locator('#rc3Thumbnails button[data-page="4"]').click();page.wait_for_function('document.querySelector("#currentPage").value==="4"');page.wait_for_function('document.querySelector("#bookmarkBtn").disabled===false');assert page.locator('#rc3Thumbnails [aria-current=page]').get_attribute('data-page')=='4'
+   page.locator('#rc6PanelBtn').click();page.locator('[data-bs-target="#panel-comments"]').click();assert page.locator('[data-anchor-id]').count()>0
+   page.locator('[data-anchor-id]').filter(has_text='نظر آزمایشی').get_by_role('button',name='Go to text').click();page.locator('.rc5-anchor-focus').wait_for(state='visible',timeout=5000)
+   page.locator('#panelCloseBtn').click();assert page.locator('.reader-body').evaluate('e=>e.classList.contains("panel-closed")')
+   page.evaluate('()=>{window.sasConfirm=(options,cb)=>cb(true)}');page.wait_for_timeout(1300);page.get_by_role('button',name='Reset',exact=True).click();assert page.locator('.reader-session-value').inner_text()=='00:00:00';assert page.evaluate('sasActivity.sessions().some(s=>s.endedAt)');page.wait_for_timeout(1300);page.get_by_role('button',name='Pause',exact=True).click();assert page.evaluate('new Set(sasActivity.sessions().map(s=>s.sessionId)).size')>=2
+   page.locator('[data-tool=select]').click();page.locator('.rc4-more > summary').click();page.get_by_label('Page layout').select_option('continuous');page.locator('.rc4-more > summary').click();page.wait_for_timeout(600);page.evaluate('''()=>{const c=document.getElementById('pdfContainer');const slot=document.querySelector('.rc3-page-slot[data-page="3"]');c.scrollTop=slot.offsetTop-c.offsetTop+5;}''');page.wait_for_timeout(850)
+   # Confirm visible continuous pages have a real selectable text layer, including previews.
+   assert page.locator('.rc3-page-slot .pdf-text-layer span').count()>0
+   page.screenshot(path=str(pathlib.Path(__file__).resolve().parents[1]/'docs/final-tests/reader-desktop.png'));page.set_viewport_size({'width':390,'height':844});page.wait_for_timeout(400);assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2');page.screenshot(path=str(pathlib.Path(__file__).resolve().parents[1]/'docs/final-tests/reader-mobile.png'));return 'native marks, pointer drawing, real annotated PDF, original text retained'
+  finally:c.close()
+ check('RC4 annotated PDF export',rc4)
+ b.close()
+print(results)
+assert all(r['passed'] for r in results)
