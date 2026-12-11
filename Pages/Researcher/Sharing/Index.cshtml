@@ -144,7 +144,7 @@
                             '<div>' +
                                 '<strong>' + escapeHtml(s.articleTitle || '—') + '</strong> ' +
                                 '<span class="badge status-badge-primary ms-1">' + escapeHtml(t('share.permission.' + s.permission, s.permission)) + '</span>' +
-                                '<div class="small text-secondary">' + escapeHtml(t('sharing.recipient', 'گیرنده')) + ': ' + escapeHtml(s.recipientName) + '</div>' +
+                                '<div class="small text-secondary">' + escapeHtml(t('sharing.recipient', 'گیرنده')) + ': ' + window.sasAvatarMarkup(s.recipientUserId) + escapeHtml(s.recipientName) + '</div>' +
                                 '<div class="small text-secondary">' + escapeHtml(fd(s.sharedAt)) + ' ← ' + escapeHtml(fd(s.revokedAt)) + '</div>' +
                             '</div>' +
                             '<div class="d-flex flex-column gap-1 align-items-end">' +
@@ -172,7 +172,7 @@
                         '<div class="d-flex justify-content-between align-items-start">' +
                           '<div>' +
                             '<strong>' + escapeHtml(s.articleTitle || '—') + '</strong>' +
-                            '<div class="small text-secondary">' + escapeHtml(s.recipientName || '—') + '</div>' +
+                            '<div class="small text-secondary">' + window.sasAvatarMarkup(s.recipientUserId) + escapeHtml(s.recipientName || '—') + '</div>' +
                             '<div class="small text-secondary">' + ((window.i18n && window.i18n.formatDate) ? window.i18n.formatDate(s.sharedAt) : new Date(s.sharedAt).toLocaleDateString()) + '</div>' +
                           '</div>' +
                           '<div class="d-flex align-items-center gap-2">' +

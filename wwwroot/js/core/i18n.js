@@ -121,17 +121,22 @@
         html.setAttribute('dir', rtl ? 'rtl' : 'ltr');
     }
 
+    let pendingFormEdit = false;
+    function markPending(e) {
+        if (e.isTrusted && e.target.matches('form input:not([type=hidden]), form textarea, form select, #articleTitle, #articleAuthors, #articleYear, #articleDoi, #articleAbstract, #articleSourceUrl, #categoryChecks input')) pendingFormEdit = true;
+    }
+    document.addEventListener('input', markPending);
+    document.addEventListener('change', markPending);
+
     async function setLang(lang, opts) {
         if (lang !== 'fa' && lang !== 'en') return false;
         if (lang === activeLang) return true;
-        const dirty = Array.from(document.querySelectorAll('form input, form textarea, form select, #articleTitle, #articleAuthors, #articleYear, #articleDoi, #articleAbstract, #articleSourceUrl, #categoryChecks input')).some(el => {
-            if (el.type === 'hidden' || el.type === 'submit' || el.type === 'button') return false;
-            if (el.type === 'file') return !!el.files?.length;
-            if (el.type === 'checkbox' || el.type === 'radio') return el.checked !== el.defaultChecked;
-            if (el.tagName === 'SELECT') return Array.from(el.options).some(o => o.selected !== o.defaultSelected) && el.selectedIndex > 0;
-            return el.value !== el.defaultValue;
-        });
-        if ((dirty || window.sasArticleDraftDirty) && !window.confirm(activeLang === 'fa' ? 'با تغییر زبان، تغییرات ذخیره‌نشده فرم از بین می‌روند. ادامه می‌دهید؟' : 'Changing language discards unsaved form changes. Continue?')) return false;
+        // Preserve unsaved form values by refusing a destructive reload; drafts already
+        // persisted by the study workspace are not affected. No secrets are copied.
+        if (pendingFormEdit || window.sasArticleDraftDirty) {
+            window.alert(activeLang === 'fa' ? 'ابتدا تغییرات فرم را ذخیره کنید یا از فرم خارج شوید؛ سپس زبان را تغییر دهید.' : 'Save your form changes or leave the form before switching language.');
+            return false;
+        }
         persistLang(lang);
         window.location.replace(window.location.href);
         return true;

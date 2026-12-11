@@ -148,21 +148,21 @@ function fakeFile(name, size, type) {
         anchorJson: { selectedText: 'machine learning', rects: [{ x: .1, y: .2, width: .3, height: .02 }], coordinateSystem: 'page-normalized-top-left-v1' }
     });
     ok(!!hl && hl.visibility === 'Private', 'private highlight stored with normalized coords');
-    const bm = db.addPdfAnnotation({ articleId: 101, userStudyId: 201, page: 5, type: 'Bookmark' });
+    const bm = db.addPdfAnnotation({ articleId: 101, userStudyId: 201, page: 2, type: 'Bookmark' });
     ok(!!bm, 'bookmark stored');
     ok(db.getStudyAnnotations(201).length === 3, 'study annotations list both new ones + the seeded bookmark');
     ok(db.getStudyAnnotations(202).length === 0, 'annotations are scoped per study/user');
     // FR-38 anchored comment (owner-private scope)
     const comment = db.addComment(101, null, 'نظر متصل به متن از مالک', null);
-    const anchor = db.addPdfAnnotation({ articleId: 101, userStudyId: 201, page: 3, type: 'CommentAnchor', anchorJson: { selectedText: 'machine learning' }, articleCommentId: comment.id, visibility: 'Private' });
+    const anchor = db.addPdfAnnotation({ articleId: 101, userStudyId: 201, page: 3, type: 'CommentAnchor', anchorJson: {selectedText:'machine learning',rects:[{x:.1,y:.2,width:.3,height:.02}],coordinateSystem:'page-normalized-top-left-v1'}, articleCommentId: comment.id, visibility: 'Private' });
     ok(!!anchor && anchor.articleCommentId === comment.id, 'anchored comment linked to the ArticleComment');
     ok(db.removePdfAnnotation(anchor.id) === true, 'annotation removed by its author');
     session.set('sas_current_user', 'u-02');
     ok(db.removePdfAnnotation(hl.id) === false, 'another user cannot remove the highlight');
     session.set('sas_current_user', 'u-01');
     // FR-37 lastReadPage
-    ok(db.setLastReadPage(201, 7) === true, 'lastReadPage persisted');
-    ok(db.data.userStudies.find(s => s.id === 201).lastReadPage === 7, 'resume value readable from UserStudy');
+    ok(db.setLastReadPage(201, 3) === true, 'lastReadPage persisted');
+    ok(db.data.userStudies.find(s => s.id === 201).lastReadPage === 3, 'resume value readable from UserStudy');
     ok(db.setLastReadPage(201, 0) === false, 'page 0 rejected');
     session.set('sas_current_user', 'u-02');
     ok(db.setLastReadPage(201, 9) === false, 'another user cannot set my lastReadPage');

@@ -1,0 +1,21 @@
+{
+  "scope": "Chromium + localhost static fixture; not ASP.NET Razor",
+  "results": [
+    {
+      "test": "Reader over HTTP: sample canvas and text layer",
+      "status": "Failed",
+      "detail": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:39609/fixture\nCall log:\n  - navigating to \"http://127.0.0.1:39609/fixture\", waiting until \"load\"\n",
+      "console": [],
+      "errors": []
+    },
+    {
+      "test": "Reader rejects unrelated administrator",
+      "status": "Failed",
+      "detail": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:39609/fixture?uid=u-06\nCall log:\n  - navigating to \"http://127.0.0.1:39609/fixture?uid=u-06\", waiting until \"load\"\n",
+      "console": [],
+      "errors": []
+    }
+  ],
+  "workers": [],
+  "requests": []
+}

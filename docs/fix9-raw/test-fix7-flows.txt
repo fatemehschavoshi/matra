@@ -1,0 +1,11 @@
+PASS DOI prefixes normalize consistently
+PASS blank article title rejected
+PASS active category is required
+PASS unsafe source URL rejected
+PASS out-of-range year rejected
+PASS valid article created
+PASS duplicate DOI of same owner rejected
+PASS guest cannot create
+PASS unknown boot identity clears previous user
+PASS stale tab cannot overwrite newer data
+===== 10 passed, 0 failed =====

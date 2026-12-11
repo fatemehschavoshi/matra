@@ -6,6 +6,12 @@
 **درس:** طراحی وب
 **سال تحصیلی:** ۱۴۰۵–۱۴۰۶
 
+## Fixed-9 Candidate — اصلاحات اولویت‌دار و پذیرش مشروط
+
+**این نسخه هنوز پذیرش نهایی نشده است.** گزارش جدید: [QA](docs/FIX9-QA-FA.md) و [ماتریس ۱۲۴ شناسه](docs/ACCEPTANCE-MATRIX.csv). داده و schema اصلی ثابت هستند. ۱۶۳ آزمون Node و ۷ آزمون offline Chromium موفق، Build واقعی و HTTP/Razor/Worker تأیید نشده‌اند. آزمون‌های قدیمی در docs سابقه نسخه‌های قبل هستند و ادعای نتیجه نسخه فعلی محسوب نمی‌شوند.
+
+روش اجرا: .NET SDK 10، `dotnet build -c Debug -warnaserror` و `dotnet build -c Release -warnaserror`؛ سپس `dotnet run --launch-profile http` و باز کردن `http://localhost:5000`. برای smoke test واقعی `py -m pip install playwright`، `py -m playwright install chromium` و `py scripts/test-razor-e2e.py` در ترمینال دوم. چهار ورود دمو صریح در صفحه ورود قرار دارند. برای جزئیات و آزمون دستی QA را ببینید. تاریخچه محلی Git همراه سورس است؛ remote عمومی ایجاد نشده است.
+
 ## نسخه ۸ — PDF و تحلیل فعالیت‌های روزانه (کاندیدای تست)
 
 [گزارش نسخه ۸](docs/PHASE2-FIX8-REPORT-FA.md). قرارداد ۱۶ مجموعه JSON نسخه 1.0.0 ثابت است. تاریخچه مصنوعی جدید برای مقایسه ماهانه و سالانه افزوده شده است. زمان فعال مطالعه در همین مرورگر و جدا از قرارداد اصلی ثبت می‌شود. PDF.js با مسیر سازگاری و fallback محلی اصلاح شده؛ در Chromium بدون سرور Razor آزموده شده است. Build واقعی و Worker مستقل هنوز تأیید نشده‌اند.

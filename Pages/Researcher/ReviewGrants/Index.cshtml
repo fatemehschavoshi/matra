@@ -113,7 +113,7 @@
                         '<div class="d-flex justify-content-between align-items-start">' +
                           '<div>' +
                             '<strong>' + escapeHtml(articleTitle) + '</strong>' +
-                            '<div class="small text-secondary">' + t('grants.supervisor','Supervisor') + ': ' + escapeHtml(g.supervisorName) + '</div>' +
+                            '<div class="small text-secondary">' + t('grants.supervisor','Supervisor') + ': ' + window.sasAvatarMarkup(g.supervisorUserId) + escapeHtml(g.supervisorName) + '</div>' +
                             '<div class="small text-secondary">' + t('grants.granted_at','Granted') + ': ' + ((window.i18n && window.i18n.formatDate) ? window.i18n.formatDate(g.createdAt) : new Date(g.createdAt).toLocaleDateString()) + '</div>' +
                             '<div class="mt-1">' + badges + '</div>' +
                           '</div>' +

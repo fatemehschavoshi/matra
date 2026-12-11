@@ -304,6 +304,7 @@
                 if (result) {
                     document.getElementById('feedbackText').value = '';
                     document.getElementById('feedbackScore').value = '';
+                    grant=window.db.getGrantById(grantId);
                     renderMyFeedbacks();
                     if (window.sasToast) window.sasToast({ type: 'success', message: t('toast.feedback_submitted', 'بازخورد ثبت شد.') });
                 } else if (window.sasToast) {
@@ -344,7 +345,7 @@
                         ops.className = 'mt-2 d-flex gap-2';
 
                         // BR-35 اصلاح بازخورد: only while the grant is active
-                        if (!grant.revokedAt) {
+                        if (window.db._canModifyFeedback(fb)) {
                             var editBtn = document.createElement('button');
                             editBtn.type = 'button';
                             editBtn.className = 'btn btn-sm btn-outline-secondary';

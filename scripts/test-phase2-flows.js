@@ -145,10 +145,10 @@ function ok(cond, label) {
     ok(unscored!==null && unscored.score===null, 'empty score is allowed (optional)');
     session.set('sas_current_user', 'u-05');
     ok(db.updateFeedback(801, 'hack', 1) === false, 'another supervisor cannot edit this feedback');
-    // revoked grant → getGrantById still returns it so P-27 can detect & bounce
+    // revoked grant → no content may be returned by the accessor
     session.set('sas_current_user', 'u-05');
     const rg = db.getGrantById(704);
-    ok(rg !== null && rg.revokedAt !== null, 'revoked grant is detectable (P-27 shows no-fresh-access)');
+    ok(rg === null, 'revoked grant does not return fresh content (BR-36)');
 
     console.log('\n— P-40 Inactive account (BR-40) —');
     const users = db.data.users;

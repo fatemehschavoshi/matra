@@ -137,7 +137,7 @@
 
                     var tr = document.createElement('tr');
                     tr.innerHTML =
-                        '<td>' + esc(g.studentName || '—') + '</td>' +
+                        '<td>' + window.sasAvatarMarkup(g.studentId) + esc(g.studentName || '—') + '</td>' +
                         '<td>' + esc((g.article && g.article.title) || '—') + '</td>' +
                         '<td>' + statusBadge + '</td>' +
                         '<td>' + permBadges + '</td>' +

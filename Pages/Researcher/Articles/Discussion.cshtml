@@ -139,19 +139,11 @@
 
             function commentsForScope(scope) {
                 var shareId = scope.type === 'share' ? scope.share.id : null;
-                return (window.db.data.articleComments || []).filter(function (c) {
-                    if (c.articleId !== articleId) return false;
-                    if (c.isDeleted) return false;
-                    if (c.articleShareId !== shareId) return false;
-                    // Hidden: visible to owner and to the author, marked as hidden
-                    if (c.isHidden && !isOwner && c.authorId !== userId) return false;
-                    return true;
-                }).sort(function (a, b) { return new Date(a.createdAt) - new Date(b.createdAt); });
+                return shareId===null ? window.db.getCommentsForArticle(articleId,true).filter(c=>c.articleShareId===null) : window.db.getCommentsForShare(shareId);
             }
 
             function canWrite(scope) {
-                if (scope.type === 'owner-only') return isOwner;
-                return !scope.share.revokedAt && scope.share.permission === 'ViewComment';
+                return window.db._canWriteCommentScope(articleId,scope.type==='owner-only'?null:scope.share.id);
             }
 
             function renderSelector() {
@@ -184,7 +176,7 @@
                 head.className = 'd-flex justify-content-between align-items-center flex-wrap gap-2';
                 head.innerHTML =
                     '<div class="d-flex align-items-center gap-2 flex-wrap">' +
-                        '<strong>' + esc(name) + '</strong>' +
+                        window.sasAvatarMarkup(c.authorId) + '<strong>' + esc(name) + '</strong>' +
                         (isOwner && c.authorId === article.ownerUserId && currentScope.type === 'share'
                             ? '<span class="badge status-badge-info">' + esc(t('discussion.article_owner', 'مالک مقاله')) + '</span>' : '') +
                         (c.isHidden ? '<span class="badge status-badge-warning"><i class="bi bi-eye-slash me-1"></i>' + esc(t('discussion.hidden', 'پنهان‌شده')) + '</span>' : '') +

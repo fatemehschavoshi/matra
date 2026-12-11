@@ -46,7 +46,7 @@
     // FR-33: module failures remain visible in Console; the UI receives a localized error.
     async function getPdfModule(){
         if(window.pdfjsLib)return window.pdfjsLib;
-        const lib=await import('/lib/pdfjs/reader.mjs');
+        const lib=await (window.matraPdfModule || import('/lib/pdfjs/reader.mjs'));
         window.pdfjsLib=lib;return lib;
     }
 

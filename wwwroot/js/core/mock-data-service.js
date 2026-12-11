@@ -204,6 +204,20 @@ class MockDataService {
             s.articleId === article.id && s.recipientUserId === uid && !s.revokedAt);
     }
 
+    // FR-10/21/29/33, BR-17/33/44: a demo file ID never grants access by itself.
+    canReadFile(fileId) {
+        const me=this._me();if(!me?.roles.includes('Student'))return false;
+        const uid=me.id,id=Number(fileId);
+        if(this.data.articles.some(a=>a.pdfFileId===id&&this._canViewArticle(a)))return true;
+        return this.data.summaryAttachments.some(at=>{
+            if(!at.isActive||at.storedFileId!==id)return false;
+            const sum=this.data.summaries.find(s=>s.id===at.summaryId), study=this.data.userStudies.find(s=>s.id===sum?.userStudyId);
+            if(!study)return false;
+            if(study.userId===uid)return true;
+            return me.roles.includes('Supervisor')&&this.data.studyReviewGrants.some(g=>g.userStudyId===study.id&&g.supervisorUserId===uid&&!g.revokedAt&&g.canViewSummary);
+        });
+    }
+
     _assertActiveStudyAccess(study, article) {
         // studies of inactive users, deleted articles, or revoked shares are
         // historical: viewable per FR-19 but never writable (BUG-21)
@@ -221,14 +235,8 @@ class MockDataService {
 
     // --- Article Operations (FR-06, FR-08) ---
     getArticlesForUser(userId) {
-        return this.data.articles.filter(a =>
-            !a.isDeleted && (
-                a.ownerUserId === userId ||
-                (this.data.articleShares || []).some(s =>
-                    s.articleId === a.id && s.recipientUserId === userId && !s.revokedAt
-                )
-            )
-        );
+        if(userId!==this.getCurrentUserId())return [];
+        return this.data.articles.filter(a=>this._canViewArticle(a));
     }
 
     createArticle(articleData) {
@@ -302,7 +310,7 @@ class MockDataService {
 
     deleteArticle(articleId) {
         const article = this.data.articles.find(a => a.id === parseInt(articleId));
-        if (!article || article.ownerUserId !== this.getCurrentUserId()) return false;
+        if (!article || article.isDeleted || !this._canViewArticle(article) || article.ownerUserId !== this.getCurrentUserId()) return false;
         article.isDeleted = true;
         article.deletedAt = new Date().toISOString();
         // BUG-19 (BR-39): deleting an article must CUT every active share —
@@ -456,6 +464,7 @@ class MockDataService {
     }
 
     getSummaryRevisions(studyId) {
+        if(!this._me()||!this.data.userStudies.some(st=>st.id===Number(studyId)&&st.userId===this.getCurrentUserId()))return [];
         const summary = this.data.summaries.find(s => s.userStudyId === parseInt(studyId));
         if (!summary) return [];
         return this.data.summaryRevisions
@@ -531,6 +540,7 @@ class MockDataService {
     //     ≤ 10MB each (Terms §4). BUG-14: fileId survives into the enriched
     //     listing so the workspace can download the exact stored blob. ---
     getSummaryAttachments(studyId) {
+        if(!this._me()||!this.data.userStudies.some(st=>st.id===Number(studyId)&&st.userId===this.getCurrentUserId()))return [];
         const summary = this.data.summaries.find(s => s.userStudyId === parseInt(studyId));
         if (!summary) return [];
         return (this.data.summaryAttachments || [])
@@ -657,7 +667,7 @@ class MockDataService {
     setArticlePdf(articleId, file, force, storedText) {
         const article = this.data.articles.find(a => a.id === parseInt(articleId));
         if (!article || article.isDeleted) return { error: 'not_found' };
-        if (article.ownerUserId !== this.getCurrentUserId()) return { error: 'forbidden' };
+        if (!this._canViewArticle(article) || article.ownerUserId !== this.getCurrentUserId()) return { error: 'forbidden' };
         const isPdf = file.type === 'application/pdf' || (file.name || '').toLowerCase().endsWith('.pdf');
         if (!isPdf) return { error: 'type' };
         if (file.size > 25 * 1024 * 1024) return { error: 'size' }; // 25MB cap
@@ -689,7 +699,7 @@ class MockDataService {
     removeArticlePdf(articleId) {
         const article = this.data.articles.find(a => a.id === parseInt(articleId));
         if (!article) return false;
-        if (article.ownerUserId !== this.getCurrentUserId()) return false;
+        if (!this._canViewArticle(article) || article.ownerUserId !== this.getCurrentUserId()) return false;
         if (this.data.pdfAnnotations.some(a => a.articleId === article.id && a.pdfFileId === article.pdfFileId)) return false;
         article.pdfFileId = null;
         article.updatedAt = new Date().toISOString();
@@ -937,6 +947,7 @@ class MockDataService {
 
     // --- Article sharing (FR-23..FR-27, BR-21, BR-23, BR-24) ---
     getSharedArticlesForUser(userId) {
+        if(userId!==this.getCurrentUserId()||!this._me()?.roles.includes('Student'))return [];
         const activeShares = (this.data.articleShares || []).filter(s =>
             s.recipientUserId === userId && !s.revokedAt
         );
@@ -946,7 +957,7 @@ class MockDataService {
             const article = this.data.articles.find(a =>
                 a.id === share.articleId && !a.isDeleted
             );
-            if (article && !seen.has(article.id)) {
+            if (this._canViewArticle(article) && !seen.has(article.id)) {
                 seen.add(article.id);
                 out.push(article);
             }
@@ -955,6 +966,7 @@ class MockDataService {
     }
 
     getSentShares(userId) {
+        if(userId!==this.getCurrentUserId()||!this._me()?.roles.includes('Student'))return [];
         // Shares of articles owned by the user
         const ownedArticleIds = this.data.articles
             .filter(a => a.ownerUserId === userId)
@@ -965,6 +977,7 @@ class MockDataService {
     }
 
     getReceivedShares(userId) {
+        if(userId!==this.getCurrentUserId()||!this._me()?.roles.includes('Student'))return [];
         return (this.data.articleShares || [])
             .filter(s => s.recipientUserId === userId)
             .map(s => this._enrichShare(s));
@@ -985,7 +998,7 @@ class MockDataService {
         if (!['View', 'ViewComment'].includes(permission)) return null;
         const article = this.data.articles.find(a => a.id === parseInt(articleId));
         if (!article || article.isDeleted) return null;
-        if (article.ownerUserId !== this.getCurrentUserId()) return null;
+        if (!this._canViewArticle(article) || article.ownerUserId !== this.getCurrentUserId()) return null;
         if (recipientUserId === this.getCurrentUserId()) return null;
         // BR-21: recipient must be an ACTIVE Student (or Student+Supervisor); never an Administrator
         const recipient = this.data.users.find(u => u.id === recipientUserId && u.isActive);
@@ -998,7 +1011,7 @@ class MockDataService {
             !s.revokedAt
         );
         if (existing) {
-            if (existing.permission !== permission) { existing.permission = permission; existing.updatedAt = new Date().toISOString(); this.save(); }
+            if (existing.permission !== permission) { existing.permission = permission; existing.updatedAt = new Date().toISOString(); this.logAction('SharePermissionUpdated',existing.id,'ArticleShare');this.save(); }
             return existing;
         }
 
@@ -1022,7 +1035,7 @@ class MockDataService {
         const share = (this.data.articleShares || []).find(s => s.id === parseInt(shareId));
         if (!share || share.revokedAt) return false;
         const article = this.data.articles.find(a => a.id === share.articleId);
-        if (!article || article.ownerUserId !== this.getCurrentUserId()) return false;
+        if (!this._canViewArticle(article) || article.ownerUserId !== this.getCurrentUserId()) return false;
         share.revokedAt = new Date().toISOString();
         this.logAction('ShareRevoked', String(share.id), 'ArticleShare');
         this.save();
@@ -1034,7 +1047,7 @@ class MockDataService {
         const share = (this.data.articleShares || []).find(s => s.id === parseInt(shareId));
         if (!share || share.revokedAt) return false;
         const article = this.data.articles.find(a => a.id === share.articleId);
-        if (!article || article.ownerUserId !== this.getCurrentUserId()) return false;
+        if (!this._canViewArticle(article) || article.ownerUserId !== this.getCurrentUserId()) return false;
         share.permission = newPermission;
         share.updatedAt = new Date().toISOString();
         this.logAction("SharePermissionUpdated",share.id,"ArticleShare");
@@ -1155,6 +1168,7 @@ class MockDataService {
 
     // --- Study review grants (FR-28, BR-32..BR-36) ---
     getReviewGrantsForUser(userId) {
+        if(userId!==this.getCurrentUserId()||!this._me()?.roles.includes('Student'))return [];
         // Grants issued by this user (as student who owns the study)
         const studyIds = this.data.userStudies
             .filter(s => s.userId === userId)
@@ -1322,6 +1336,7 @@ class MockDataService {
 
     // --- Study history (FR-19) ---
     getStudyHistory(userId) {
+        if(userId!==this.getCurrentUserId()||!this._me()?.roles.includes('Student'))return [];
         const studies = this.data.userStudies.filter(s => s.userId === userId);
         const out = [];
         studies.forEach(study => {
@@ -1511,7 +1526,7 @@ class MockDataService {
     // --- Helpers for detail page ---
     getArticleWithCategories(articleId) {
         const article = this.data.articles.find(a => a.id === parseInt(articleId));
-        if (!article) return null;
+        if (!this._canViewArticle(article)) return null;
         const catIds = this.data.articleCategories
             .filter(ac => ac.articleId === article.id)
             .map(ac => ac.categoryId);
@@ -1526,12 +1541,15 @@ class MockDataService {
     }
 
     getStudiesForArticle(articleId) {
-        return this.data.userStudies.filter(s => s.articleId === parseInt(articleId));
+        if(!this._me()?.roles.includes('Student'))return [];
+        return this.data.userStudies.filter(s => s.articleId === parseInt(articleId)&&s.userId===this.getCurrentUserId());
     }
 
     getSharesForArticle(articleId) {
+        const article=this.data.articles.find(a=>a.id===Number(articleId));if(!this._canViewArticle(article))return [];
+        const uid=this.getCurrentUserId();
         return (this.data.articleShares || [])
-            .filter(s => s.articleId === parseInt(articleId))
+            .filter(s => s.articleId === Number(articleId)&&(article.ownerUserId===uid||(s.recipientUserId===uid&&!s.revokedAt)))
             .map(s => this._enrichShare(s));
     }
 }

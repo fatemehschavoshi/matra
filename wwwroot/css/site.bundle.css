@@ -4893,6 +4893,40 @@ html[data-reading="night"] .pdf-text-layer ::selection {
 .pdf-text-layer .markedContent { display:contents; }
 #pdfCanvas { max-width:none; height:auto; }
 
+/* Reader layout — shared CSS for the actual page and component tests. */
+
+        .min-w-0 { min-width: 0; }
+        /* Reader body: canvas + collapsible side panel (spec: compact Reader layout) */
+        .reader-root { --reader-panel-w: 320px; }
+        .reader-body { display: flex; position: relative; min-height: calc(100vh - 96px); }
+        .reader-canvas-wrap { flex: 1 1 0; min-width:0; max-height:calc(100dvh - 140px); min-height:320px; overflow:auto; padding:var(--space-3); display:block; direction:ltr; }
+        .pdf-stage { position:relative; width:max-content; margin-inline:auto; }
+        .pdf-stage #pdfCanvas { display:block; max-width:none; flex:none; }
+        .reader-root,.reader-body { min-width:0; }
+        .reader-toolbar > .min-w-0 { max-width:100%; }
+        .reader-panel { width: var(--reader-panel-w); flex: 0 0 var(--reader-panel-w); border-inline-start: 1px solid var(--border-color); background: var(--bg-card); }
+        .reader-panel-head { padding: var(--space-3) var(--space-3) 0; }
+        .reader-panel .tab-content { overflow: visible; }
+        .reader-scroll-list { max-height: calc(100vh - 230px); overflow-y: auto; }
+        .reader-panel-toggle { position: absolute; top: var(--space-3); inset-inline-end: var(--space-3); z-index: 5; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--brand-primary); display: none; align-items: center; justify-content: center; }
+        .reader-body.panel-closed .reader-panel { display: none; }
+        .reader-body.panel-closed .reader-panel-toggle { display: inline-flex; }
+        .reader-search-results .search-hit { cursor: pointer; }
+        /* selection tip floating above the canvas */
+        .reader-selection-tip { position: absolute; z-index: 20; display: flex; gap: 4px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md, 8px); padding: 4px; box-shadow: var(--shadow-md, 0 4px 16px rgba(0,0,0,.12)); }
+        /* highlight overlays */
+        .pdf-highlight-layer { position: absolute; inset: 0; pointer-events: none; }
+        .pdf-highlight-layer .hl-rect { position: absolute; background: rgba(213, 164, 60, 0.38); border-radius: 2px; }
+        .pdf-highlight-layer .hl-rect .hl-del { pointer-events: auto; position: absolute; inset-inline-end: -14px; top: -10px; width: 20px; height: 20px; border-radius: 50%; border: none; background: var(--brand-danger, #E5484D); color: #fff; font-size: 11px; line-height: 18px; cursor: pointer; opacity: 0; transition: opacity .12s; }
+        .pdf-highlight-layer .hl-rect:hover .hl-del { opacity: 1; }
+        @media (max-width: 767.98px) {
+            .reader-panel { position: fixed; inset-block: 0; inset-inline-end: 0; z-index: 1050; box-shadow: var(--shadow-lg); }
+        }
+
+
+/* Account identity shared by discussion and review lists. */
+.matra-inline-avatar{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;width:1.8rem;height:1.8rem;border-radius:50%;overflow:hidden;background:var(--bs-secondary-bg);margin-inline-end:.4rem;flex-shrink:0}.matra-inline-avatar img{width:100%;height:100%;object-fit:cover}
+
 
 
 /* Module: pages/blog.css */

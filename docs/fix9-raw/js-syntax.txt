@@ -1,0 +1,1 @@
+JS syntax exit=0

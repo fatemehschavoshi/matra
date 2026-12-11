@@ -61,12 +61,12 @@ public class LoginModel : PageModel
     // FR-02: explicit demo account selection, not production authentication.
     public async Task<IActionResult> OnPostDemoAsync(string demo)
     {
-        var email = demo switch { "student" => "student@matra.ir", "supervisor" => "supervisor@matra.ir", "admin" => "admin@matra.ir", _ => null };
+        var email = demo switch { "student" => "student@matra.ir", "student2" => "student2@matra.ir", "supervisor" => "supervisor@matra.ir", "admin" => "admin@matra.ir", _ => null };
         if (email is null) return BadRequest();
         var user = (await Matra.Infrastructure.DemoAccounts.AllAsync(_env)).FirstOrDefault(a => string.Equals(a.email, email, StringComparison.OrdinalIgnoreCase));
         if (user is null || !user.isActive) return RedirectToPage("/Errors/InactiveAccount");
         var role = Matra.Infrastructure.DemoAccounts.Role(user);
-        if ((demo == "admin" && role != "Administrator") || (demo == "supervisor" && role != "Supervisor") || (demo == "student" && role != "Student")) return RedirectToPage("/Errors/Forbidden");
+        if ((demo == "admin" && role != "Administrator") || (demo == "supervisor" && role != "Supervisor") || ((demo == "student" || demo == "student2") && role != "Student")) return RedirectToPage("/Errors/Forbidden");
         HttpContext.Session.Clear();
         HttpContext.Session.SetString("UserId", user.id);
         HttpContext.Session.SetString("UserRole", role);

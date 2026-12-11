@@ -127,15 +127,17 @@
      */
     function isSeedFile(id){ const seeds=window.db && window.db.seedFileIds; return seeds ? seeds.has(Number(id)) : [901,902,903,904].includes(Number(id)); }
     async function resolvePdfUrl(article, storedFile) {
-        if(!storedFile)return null;
+        if(!storedFile || !article || article.pdfFileId!==storedFile.id || !window.db?.canReadFile(storedFile.id))return null;
         if(isSeedFile(storedFile.id))return {url:'/samples/'+encodeURIComponent(storedFile.originalName),source:'samples'};
         const blob=await getFile(storedFile.id);
-        return blob&&blob.size===storedFile.size?{url:URL.createObjectURL(blob),source:'idb'}:null;
+        return blob&&blob.size===storedFile.size&&window.db.canReadFile(storedFile.id)?{url:URL.createObjectURL(blob),source:'idb'}:null;
     }
     async function resolveFileBlob(file) {
-        if(!file)return null;
-        if(isSeedFile(file.id)){try{const res=await fetch('/samples/'+encodeURIComponent(file.originalName));return res.ok?await res.blob():null;}catch(e){return null;}}
-        const blob=await getFile(file.id);return blob&&blob.size===file.size?blob:null;
+        if(!file || !window.db?.canReadFile(file.id))return null;
+        let blob=null;
+        if(isSeedFile(file.id)){try{const res=await fetch('/samples/'+encodeURIComponent(file.originalName));blob=res.ok?await res.blob():null;}catch(e){return null;}}
+        else blob=await getFile(file.id);
+        return blob&&blob.size===file.size&&window.db.canReadFile(file.id)?blob:null;
     }
     async function clearFiles() {
         const db=await open();

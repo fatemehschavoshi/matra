@@ -5,6 +5,16 @@
  const key='matra_avatar_'+(boot.uid||'');
  const photoKey=key+'_photo';
  const bi=(fa,en)=>window.i18n?.getLang()==='en'?en:fa;
+ // Avatar appearance is keyed by account ID, never by the currently signed-in user.
+ window.sasAvatarMarkup=function(uid){return typeof uid==='string'&&/^[a-zA-Z0-9_-]+$/.test(uid)?'<span class="matra-inline-avatar" data-user-avatar="'+uid+'" aria-hidden="true"></span>':'';};
+ function paintOther(el){
+   const id=el.dataset.userAvatar; if(!id)return;
+   let photo=null,n=0;try{photo=localStorage.getItem('matra_avatar_'+id+'_photo');n=Number(localStorage.getItem('matra_avatar_'+id)||0);}catch(e){}
+   const signature=photo||String(n);if(el._avatarSignature===signature)return;el._avatarSignature=signature;
+   if(photo&&/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(photo)){const img=document.createElement('img');img.src=photo;img.alt='';el.replaceChildren(img);}
+   else{const i=document.createElement('i');i.className='bi '+(icons[n]||icons[0]);el.replaceChildren(i);}
+ }
+ function paintOthers(){document.querySelectorAll('[data-user-avatar]').forEach(paintOther);}
  function paint(){
    let val=0,photo=null;try{val=Number(localStorage.getItem(key)||0);photo=localStorage.getItem(photoKey);}catch(e){}
    if(!icons[val])val=0;
@@ -12,11 +22,14 @@
      if(photo&&/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(photo)){const img=document.createElement('img');img.src=photo;img.alt=bi('تصویر حساب','Account photo');el.replaceChildren(img);return;}
      const i=document.createElement('i');i.className='bi '+icons[val];i.setAttribute('aria-hidden','true');el.replaceChildren(i);
    });
+   paintOthers();
    document.querySelectorAll('[data-avatar-choice]').forEach(b=>b.setAttribute('aria-pressed',String(!photo&&Number(b.dataset.avatarChoice)===val)));
  }
  document.addEventListener('DOMContentLoaded',()=>{
    if(!boot.uid)return;
-   paint();document.querySelectorAll('[data-avatar-choice]').forEach(b=>b.addEventListener('click',()=>{try{localStorage.setItem(key,b.dataset.avatarChoice);localStorage.removeItem(photoKey);}catch(e){}paint();}));
+   paint();new MutationObserver(m=>{if(m.some(x=>Array.from(x.addedNodes).some(n=>n.nodeType===1&&(n.matches?.("[data-user-avatar]")||n.querySelector?.("[data-user-avatar]")))))paintOthers();}).observe(document.body,{childList:true,subtree:true});
+   window.addEventListener("storage",e=>{if(e.key?.startsWith("matra_avatar_"))paint();});
+   document.querySelectorAll('[data-avatar-choice]').forEach(b=>b.addEventListener('click',()=>{try{localStorage.setItem(key,b.dataset.avatarChoice);localStorage.removeItem(photoKey);}catch(e){}paint();}));
    const input=document.getElementById('matraAvatarUpload'),status=document.getElementById('matraAvatarStatus');
    input?.addEventListener('change',async()=>{const f=input.files[0];if(!f)return;try{
        if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>5*1024*1024)throw Error('file');

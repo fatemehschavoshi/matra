@@ -35,7 +35,8 @@ window.SAS_TRANSLATIONS = {
 
         "demo.title": "حساب آزمایشی",
         "demo.subtitle": "برای آشنایی با امکانات مترا، یک حساب انتخاب کنید.",
-        "demo.student": "ورود به‌عنوان پژوهشگر",
+        "demo.student": "پژوهشگر اول — زهرا",
+        "demo.student2": "پژوهشگر دوم — فاطمه",
         "demo.supervisor": "ورود به‌عنوان استاد",
         "demo.admin": "ورود به‌عنوان مدیر",
         "menu.research": "مقالات",
@@ -1392,7 +1393,8 @@ window.SAS_TRANSLATIONS = {
 
         "demo.title": "Demo account",
         "demo.subtitle": "Choose an account to explore Matra.",
-        "demo.student": "Explore as researcher",
+        "demo.student": "Researcher 1 — Zahra",
+        "demo.student2": "Researcher 2 — Fatemeh",
         "demo.supervisor": "Explore as supervisor",
         "demo.admin": "Explore as administrator",
         "menu.research": "Articles",
