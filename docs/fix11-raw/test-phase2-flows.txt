@@ -1,0 +1,64 @@
+
+— P-18 Archive (FR-15) —
+  ✓ u-03 sees archived article 104
+  ✓ archived article is enriched with categories
+  ✓ u-01 has no archived articles
+  ✓ u-01 (owner) can archive article 101
+  ✓ restore from archive works
+  ✓ archive/restore does NOT touch valid shares (spec: آرشیو اشتراک‌ها را لغو نمی‌کند)
+  ✓ non-owner cannot archive someone else’s article
+
+— P-23 Sharing (FR-23/24/25, BR-21/23) —
+  ✓ sharing with Administrator is rejected (BR-21)
+  ✓ sharing with self is rejected
+  ✓ inactive recipient is rejected
+  ✓ Student+Supervisor is an eligible recipient (BR-21)
+  ✓ active share updates in place (BR-23)
+  ✓ only ONE active share per recipient (BR-23)
+  ✓ permission change on the SAME record (FR-24)
+  ✓ permission update is persisted with timestamp
+  ✓ owner can revoke a share (FR-25)
+  ✓ double revoke is rejected
+  ✓ new period only after revocation (BR-25)
+  ✓ past periods remain visible to the owner (سوابق دوره‌های قبلی)
+
+— P-24 Discussion (FR-26/27, BR-28/29) —
+  ✓ owner posts an OwnerOnly comment (articleShareId=null)
+  ✓ reply is bound to the same thread + parent
+  ✓ recipient with active ViewComment share can comment (FR-26)
+  ✓ recipient CANNOT post into the OwnerOnly scope
+  ✓ recipient of a View-only share CANNOT comment
+  ✓ comments in a REVOKED period are rejected
+  ✓ editing someone else’s comment is rejected (FR-27)
+  ✓ author can edit own comment
+  ✓ edit timestamp recorded
+  ✓ empty comment text rejected
+  ✓ owner can hide an inappropriate comment (BR-29)
+  ✓ non-owner cannot hide
+  ✓ author logical-deletes own comment
+  ✓ logical delete flag set
+
+— P-27 Review details (FR-29..32, BR-34/35) —
+  ✓ supervisor u-04 opens grant 701
+  ✓ grant is enriched with student + article
+  ✓ grant 701 has summary permission
+  ✓ summary revisions are exposed
+  ✓ summary attachments are exposed (read-only)
+  ✓ another supervisor CANNOT open this grant (FR-29 gate)
+  ✓ the student themself CANNOT open P-27
+  ✓ duplicate active feedback for the same revision rejected (BR-34 — revision 312 already has feedback 801)
+  ✓ feedback for a different revision is accepted
+  ✓ empty feedback text rejected (BR-34)
+  ✓ score out of 1..5 rejected (BR-35)
+  ✓ supervisor edits own feedback while grant is active (BR-35)
+  ✓ feedback edit persisted
+  ✓ retract feedback (BR-35)
+  ✓ empty score is allowed (optional)
+  ✓ another supervisor cannot edit this feedback
+  ✓ revoked grant does not return fresh content (BR-36)
+
+— P-40 Inactive account (BR-40) —
+  ✓ u-07 is the inactive test account (redirects to P-40 on login)
+  ✓ inactive account has a plain Student role
+
+===== 52 passed, 0 failed =====

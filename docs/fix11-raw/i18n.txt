@@ -1,0 +1,4 @@
+fa/en parity: OK (1214 keys each)
+missing keys: 0 (all 916 used keys are defined)
+duplicate keys: none
+unused dictionary keys (informational): 298

@@ -1,0 +1,9 @@
+FAIL Reader over HTTP: sample canvas and text layer Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:43569/fixture
+Call log:
+  - navigating to "http://127.0.0.1:43569/fixture", waiting until "load"
+ []
+FAIL Reader rejects unrelated administrator Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:43569/fixture?uid=u-06
+Call log:
+  - navigating to "http://127.0.0.1:43569/fixture?uid=u-06", waiting until "load"
+ []
+browser 144.0.7559.96

@@ -23,3 +23,7 @@ Thumbs.db
 
 # Uploads (phase 3+)
 uploads/
+
+# Python test cache
+__pycache__/
+*.pyc
