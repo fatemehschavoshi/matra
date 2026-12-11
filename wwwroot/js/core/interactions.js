@@ -2,14 +2,14 @@
 (function () {
     'use strict';
 
-    var HOVER_SELECTOR = location.pathname==='/' ? 'a.feature-card, .feature-card:has(a[href],button), a.bento-card, .bento-card:has(a[href],button)' : '[data-glow="on"]';
+    var HOVER_SELECTOR = '[data-home-glow]';
 
     /* ---------- 1. accent-bar hover ---------- */
     function enhanceCard(card) {
         if (card.getAttribute('data-sas-hover') === 'on') return;
         card.setAttribute('data-sas-hover', 'on');
         card.classList.add('sas-hover');
-        const tone=['primary','secondary','accent','success','warning','info'].find(t=>card.classList.contains('feature-'+t));
+        const tone=['primary','secondary','accent','success','warning','info'].find(t=>card.classList.contains('feature-'+t)||card.classList.contains('bento-'+t));
         if(tone)card.dataset.accent=tone;
 
         var ring = document.createElement('span');

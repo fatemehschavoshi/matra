@@ -96,8 +96,8 @@
        passed through Url.Content in a plain href (resolves "~/" server-side). *@
     <link id="sasBootstrapCss" rel="stylesheet" href="@Url.Content(bootstrapHref)">
     <link id="sasBootstrapAlt" rel="stylesheet" media="not all" href="@Url.Content(isRtl ? "~/lib/bootstrap/css/bootstrap.min.css" : "~/lib/bootstrap/css/bootstrap.rtl.min.css")">
-    <style>html.sas-switching * { transition: none !important; } html.sas-localizing body { visibility: hidden; }</style>
-    <script>if(document.documentElement.lang === "en"){document.documentElement.classList.add("sas-localizing"); setTimeout(()=>document.documentElement.classList.remove("sas-localizing"), 1800);}</script>
+    <style>html.sas-switching * { transition: none !important; } html.sas-localizing [data-i18n] { visibility: hidden; }</style>
+    <script>if(document.documentElement.lang === "en"){document.documentElement.classList.add("sas-localizing"); setTimeout(()=>document.documentElement.classList.remove("sas-localizing"), 3000);}</script>
     <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css">
 
     <!-- Custom CSS: design tokens first, then site entry that imports all modules -->

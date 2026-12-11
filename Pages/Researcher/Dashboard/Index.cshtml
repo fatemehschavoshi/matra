@@ -25,7 +25,7 @@
                 </p>
             </div>
             <img class="welcome-research-art" src="/images/research-welcome.svg" width="220" height="152" alt="" aria-hidden="true">
-            <a href="/researcher/articles" class="btn btn-light welcome-cta btn-lg">
+            <a href="/researcher/studies" id="continueStudyLink" class="btn btn-light welcome-cta btn-lg">
                 <i class="bi bi-book-half"></i>
                 <span data-i18n="btn.start_study">ادامه مطالعه</span>
             </a>
@@ -42,9 +42,6 @@
                 </div>
                 <div class="stat-icon"><i class="bi bi-journal-text"></i></div>
             </div>
-            <div class="stat-bottom">
-                <div class="stat-spark"><canvas id="sparkArticles" aria-hidden="true"></canvas></div>
-            </div>
         </div>
 
         <div class="stat-card stat-card-secondary fade-up-2">
@@ -54,9 +51,6 @@
                     <h3 class="stat-value" id="readingStudies">0</h3>
                 </div>
                 <div class="stat-icon"><i class="bi bi-book-half"></i></div>
-            </div>
-            <div class="stat-bottom">
-                <div class="stat-spark"><canvas id="sparkReading" aria-hidden="true"></canvas></div>
             </div>
         </div>
 
@@ -68,9 +62,6 @@
                 </div>
                 <div class="stat-icon"><i class="bi bi-hourglass-split"></i></div>
             </div>
-            <div class="stat-bottom">
-                <div class="stat-spark"><canvas id="sparkQueued" aria-hidden="true"></canvas></div>
-            </div>
         </div>
 
         <div class="stat-card stat-card-success fade-up-4">
@@ -81,18 +72,10 @@
                 </div>
                 <div class="stat-icon"><i class="bi bi-check-circle"></i></div>
             </div>
-            <div class="stat-bottom">
-                <div class="stat-spark"><canvas id="sparkCompleted" aria-hidden="true"></canvas></div>
-            </div>
         </div>
     </section>
 
-    <section class="sas-extra-kpis" aria-label="Study overview">
-        <div class="app-card kpi-compact"><span data-i18n="dashboard.completion_rate">نرخ تکمیل مطالعه</span><strong id="myCompletionRate">—</strong><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Completion"><div id="myCompletionProgress" class="progress-bar bg-success" style="width:0"></div></div></div>
-        <div class="app-card kpi-compact"><i class="bi bi-journal-check text-brand-primary"></i><span data-i18n="dashboard.summaries_count">خلاصه‌های من</span><strong id="mySummaryCount">—</strong></div>
-        <div class="app-card kpi-compact"><i class="bi bi-inbox text-brand-secondary"></i><span data-i18n="dashboard.received_count">مقالات دریافتی</span><strong id="myReceivedCount">—</strong></div>
-        <div class="app-card kpi-compact"><i class="bi bi-clock-history text-brand-warning"></i><span data-i18n="dashboard.history_count">مطالعات تاریخی</span><strong id="myHistoryCount">—</strong></div>
-    </section>
+
     <!-- ===== Charts row ===== -->
     <section class="chart-row">
         <div class="chart-card fade-up">
@@ -102,7 +85,7 @@
                         <i class="bi bi-graph-up-arrow text-brand-primary"></i>
                         <span data-i18n="dashboard.study_trend">روند مطالعه</span>
                     </h3>
-                    <p class="chart-card-subtitle" data-i18n="dashboard.study_trend_sub">آمار مطالعات در ۷ روز اخیر</p>
+                    <p class="chart-card-subtitle" data-i18n="dashboard.study_trend_sub">آمار مطالعات در ۳۰ روز اخیر</p>
                 </div>
                 <span class="badge badge-soft-primary badge-pill">
                     <i class="bi bi-calendar3"></i> <span data-i18n="dashboard.last_30_days">۳۰ روز</span>
@@ -148,10 +131,10 @@
 
         <div class="activity-card fade-up-2">
             <div class="activity-header">
-                <h3 class="card-title" data-i18n="dashboard.activity">فعالیت‌های اخیر</h3>
+                <h3 class="card-title" data-i18n="dashboard.recent_feedback">آخرین بازخوردها</h3>
                 <i class="bi bi-activity text-brand-accent"></i>
             </div>
-            <ul class="timeline" id="activityTimeline">
+            <ul class="timeline" id="recentFeedbackList">
                 <li class="timeline-item">
                     <p class="timeline-title" data-i18n="common.loading">در حال بارگذاری...</p>
                     <p class="timeline-meta">—</p>
@@ -160,7 +143,19 @@
         </div>
     </section>
 
-<section id="matraActivityAnalytics" class="matra-analysis mt-4" data-role="researcher" aria-label="Activity analytics"></section>
+<details class="matra-advanced-panel" id="advancedAnalytics">
+    <summary><i class="bi bi-bar-chart-line" aria-hidden="true"></i><span data-i18n="dashboard.advanced_analytics">تحلیل پیشرفته فعالیت‌ها</span><i class="bi bi-chevron-down matra-disclosure-chevron" aria-hidden="true"></i></summary>
+    <div class="matra-advanced-content">
+    <section class="sas-extra-kpis" aria-label="Study overview">
+        <div class="app-card kpi-compact"><span data-i18n="dashboard.completion_rate">نرخ تکمیل مطالعه</span><strong id="myCompletionRate">—</strong><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Completion"><div id="myCompletionProgress" class="progress-bar bg-success" style="width:0"></div></div></div>
+        <div class="app-card kpi-compact"><i class="bi bi-journal-check text-brand-primary"></i><span data-i18n="dashboard.summaries_count">خلاصه‌های من</span><strong id="mySummaryCount">—</strong></div>
+        <div class="app-card kpi-compact"><i class="bi bi-inbox text-brand-secondary"></i><span data-i18n="dashboard.received_count">مقالات دریافتی</span><strong id="myReceivedCount">—</strong></div>
+        <div class="app-card kpi-compact"><i class="bi bi-clock-history text-brand-warning"></i><span data-i18n="dashboard.history_count">مطالعات تاریخی</span><strong id="myHistoryCount">—</strong></div>
+    </section>
+    <section class="activity-card mt-3"><div class="activity-header"><h3 class="card-title" data-i18n="dashboard.activity">فعالیت‌های اخیر</h3></div><ul class="timeline" id="activityTimeline"></ul></section>
+    <section id="matraActivityAnalytics" class="matra-analysis mt-4" data-role="researcher" aria-label="Activity analytics"></section>
+    </div>
+</details>
 </div>
 
 @section Scripts {
@@ -170,6 +165,6 @@
     <script src="~/lib/chartjs/hammer.min.js"></script>
     <script src="~/lib/chartjs/chartjs-plugin-zoom.min.js"></script>
     <script src="~/js/core/chart-extras.js"></script>
-    <script src="~/js/features/researcher-dashboard.js"></script>
+    <script src="~/js/features/researcher-dashboard.js" asp-append-version="true"></script>
     <script src="~/js/features/activity-dashboard.js" asp-append-version="true"></script>
 }

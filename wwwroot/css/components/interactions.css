@@ -225,3 +225,13 @@
     transition-duration: 0.05s !important;
     scroll-behavior: auto !important;
 }
+
+/* Public landing only: color stays soft and follows pointer; no dashboard stripe. */
+.feature-card.sas-hover,.bento-card.sas-hover{isolation:isolate;overflow:hidden;}
+.feature-card.sas-hover::after,.bento-card.sas-hover::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(180px circle at var(--pointer-x,50%) var(--pointer-y,0%),color-mix(in srgb,var(--sas-accent,var(--brand-primary)) 13%,transparent),transparent 78%);opacity:0;transition:opacity .2s;z-index:-1;}
+@media(hover:hover){.feature-card.sas-hover:hover::after,.bento-card.sas-hover:hover::after{opacity:1;}}
+@media(prefers-reduced-motion:reduce){.sas-perimeter-glow,.sas-hover::after{transition:none!important;}}
+
+/* Thin resting color accent on selected landing cards; no colored side strips in the app. */
+[data-home-glow].sas-hover > .sas-perimeter-glow{opacity:.48;background:linear-gradient(118deg,color-mix(in srgb,var(--sas-accent,var(--brand-primary)) 65%,transparent),transparent 42%,transparent 68%,color-mix(in srgb,var(--sas-accent,var(--brand-primary)) 25%,transparent));padding:1px;}
+@media(hover:hover){[data-home-glow].sas-hover:hover > .sas-perimeter-glow{opacity:1;padding:2px;background:radial-gradient(150px circle at var(--pointer-x,50%) var(--pointer-y,0%),var(--sas-accent,var(--brand-primary)),transparent 100%);}}

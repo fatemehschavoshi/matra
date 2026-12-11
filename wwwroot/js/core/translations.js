@@ -45,7 +45,6 @@ window.SAS_TRANSLATIONS = {
         "library.folders": "دسته‌بندی‌ها",
         "library.cards": "کارت‌ها",
         "library.table": "فهرست",
-        "dashboard.completion_rate": "نرخ تکمیل مطالعه",
         "dashboard.summaries_count": "خلاصه‌های من",
         "dashboard.received_count": "مقالات دریافتی",
         "dashboard.history_count": "مطالعات تاریخی",
@@ -197,7 +196,7 @@ window.SAS_TRANSLATIONS = {
         "dashboard.welcome_admin": "سلام",
         "dashboard.subtitle": "فعالیت‌های پژوهشی شما در یک نگاه",
         "dashboard.study_trend": "روند مطالعه",
-        "dashboard.study_trend_sub": "شروع، ثبت و تکمیل مطالعه در ۳۰ روز اخیر",
+
         "dashboard.study_status_sub": "توزیع وضعیت مطالعات شما",
         "dashboard.activity": "فعالیت‌های اخیر",
         "dashboard.no_studies": "هنوز مطالعه‌ای ثبت نکرده‌اید",
@@ -1363,6 +1362,11 @@ window.SAS_TRANSLATIONS = {
         "toast.article_archived": "مقاله بایگانی شد.",
         "toast.article_deleted": "مقاله حذف شد.",
         "toast.article_updated": "تغییرات ذخیره شد.",
+        "dashboard.advanced_analytics": "تحلیل پیشرفته فعالیت‌ها",
+        "dashboard.recent_feedback": "آخرین بازخوردها",
+        "dashboard.study_trend_sub": "مطالعات اضافه‌شده، شروع‌شده و تکمیل‌شده در ۳۰ روز اخیر",
+        "common.continue": "ادامه",
+        "common.total": "مجموع",
     },
 
     en: {
@@ -1403,7 +1407,6 @@ window.SAS_TRANSLATIONS = {
         "library.folders": "Categories",
         "library.cards": "Cards",
         "library.table": "List",
-        "dashboard.completion_rate": "Study completion rate",
         "dashboard.summaries_count": "My summaries",
         "dashboard.received_count": "Received articles",
         "dashboard.history_count": "Historical studies",
@@ -1555,7 +1558,7 @@ window.SAS_TRANSLATIONS = {
         "dashboard.welcome_admin": "Hello",
         "dashboard.subtitle": "Your research activity at a glance",
         "dashboard.study_trend": "Study trend",
-        "dashboard.study_trend_sub": "Studies added, started and completed over the last 30 days",
+
         "dashboard.study_status_sub": "Distribution of your study statuses",
         "dashboard.activity": "Recent activity",
         "dashboard.no_studies": "No studies yet",
@@ -2721,5 +2724,10 @@ window.SAS_TRANSLATIONS = {
         "toast.article_archived": "Article archived.",
         "toast.article_deleted": "Article deleted.",
         "toast.article_updated": "Changes saved.",
+        "dashboard.advanced_analytics": "Advanced activity analytics",
+        "dashboard.recent_feedback": "Recent feedback",
+        "dashboard.study_trend_sub": "Studies added, started and completed in the last 30 days",
+        "common.continue": "Continue",
+        "common.total": "Total",
     }
 };

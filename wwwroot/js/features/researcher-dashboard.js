@@ -16,8 +16,7 @@
  *    into the English UI).
  */
 document.addEventListener('DOMContentLoaded', async () => {
-    await window.db.init();
-    initDashboard();
+    try{await window.db.init();initDashboard();}catch(e){console.error("Dashboard data",e);const box=document.querySelector(".dashboard-content");if(box){const alert=document.createElement("p");alert.className="alert alert-danger";alert.textContent=window.i18n.getLang()==="en"?"Dashboard data unavailable.":"داده‌های داشبورد در دسترس نیستند.";box.prepend(alert);}}
 });
 
 function tr(key, fallback) {
@@ -58,24 +57,21 @@ function initDashboard() {
     const completion=document.getElementById('myCompletionRate');
     if(completion)completion.textContent=myStudies.length?fn(Math.round(completedStudies.length/myStudies.length*100))+'%':'—';
     const progress=document.getElementById('myCompletionProgress');if(progress){const rate=myStudies.length?Math.round(completedStudies.length/myStudies.length*100):0;progress.style.width=rate+'%';progress.parentElement.setAttribute('aria-valuenow',String(rate));}
+    const resume=document.getElementById('continueStudyLink');
+    if(resume){const latest=readingStudies.slice().sort((a,b)=>Date.parse(b.updatedAt||b.createdAt)-Date.parse(a.updatedAt||a.createdAt))[0];resume.href=latest?window.sasRoute('studyDetails',latest.id):window.sasRoute('studies');}
+    renderRecentFeedback(data,userId);
     // ===== Count-up (bilingual digits) =====
     animateCount(document.getElementById('totalArticles'), myArticles.length);
     animateCount(document.getElementById('readingStudies'), readingStudies.length);
     animateCount(document.getElementById('queuedStudies'), queuedStudies.length);
     animateCount(document.getElementById('completedStudies'), completedStudies.length);
 
-    // ===== Sparklines — real cumulative series over the last 8 weeks =====
-    drawSparkline('sparkArticles', cumulativeSeries(myArticles, 8, null), cssBrand('--brand-primary', '#5546D9'));
-    drawSparkline('sparkReading', cumulativeSeries(readingStudies, 8, 'Reading'), cssBrand('--brand-secondary', '#159F9C'));
-    drawSparkline('sparkQueued', cumulativeSeries(myStudies, 8, 'Queued'), cssBrand('--brand-warning', '#D5A43C'));
-    drawSparkline('sparkCompleted', cumulativeSeries(myStudies, 8, 'Completed'), cssBrand('--brand-success', '#299B69'));
-
     // ===== Trend chart (area) =====
     const trendCtx = document.getElementById('trendChart');
     if (trendCtx) {
         const T = window.sasCharts ? window.sasCharts.theme() : null;
         const brand = T ? T.primary : '#5546D9';
-        const trendData = buildTrendData(myStudies);
+        const trendData = buildTrendData(myStudies,data.auditLogs.filter(e=>e.actorUserId===userId));
         const gradient = trendCtx.getContext('2d').createLinearGradient(0, 0, 0, 320);
         gradient.addColorStop(0, hexToRgba(brand, 0.28));
         gradient.addColorStop(1, hexToRgba(brand, 0.02));
@@ -266,7 +262,7 @@ function animateCount(el, target) {
     if (!el) return;
     if(matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.animations==='off'){el.textContent=fn(target);return;}
     if (target === 0) { el.textContent = fn(0); return; }
-    var duration = 1000;
+    var duration = 700;
     var start = null;
     function step(ts) {
         if (!start) start = ts;
@@ -381,7 +377,7 @@ function cumulativeSeries(studies, weeks, status) {
 }
 
 /** Build last-7-days trend labels and counts from studies (bilingual). */
-function buildTrendData(studies) {
+function buildTrendData(studies,events) {
     const labels=[],values=[],started=[],completed=[];
     const today=new Date();
     for(let i=29;i>=0;i--){
@@ -389,7 +385,7 @@ function buildTrendData(studies) {
         labels.push(window.i18n.formatDate(d));
         const day=d.toDateString();
         const count=key=>studies.filter(s=>s[key]&&new Date(s[key]).toDateString()===day).length;
-        values.push(count('createdAt'));started.push(count('startedAt'));completed.push(count('completedAt'));
+        values.push(count('createdAt'));const onDay=action=>events.filter(e=>e.action===action&&new Date(e.timestamp).toDateString()===day).length;started.push(onDay('StudyReading'));completed.push(onDay('StudyCompleted'));
     }
     return {labels,values,started,completed};
 }
@@ -490,4 +486,15 @@ function escapeHtml(str) {
     return String(str || '').replace(/[&<>"']/g, function (c) {
         return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
+}
+
+// FR-31 / BR-36: received feedback persists with its original revision, even after review revocation.
+function renderRecentFeedback(data,uid){
+ const list=document.getElementById('recentFeedbackList');if(!list)return;
+ const ids=new Set(data.userStudies.filter(s=>s.userId===uid).map(s=>s.id));
+ const grants=new Map(data.studyReviewGrants.filter(g=>ids.has(g.userStudyId)).map(g=>[g.id,g]));
+ const feedback=data.summaryFeedbacks.filter(f=>!f.isRetracted&&grants.has(f.studyReviewGrantId)).sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt)).slice(0,5);
+ list.replaceChildren();const en=window.i18n.getLang()==='en';
+ if(!feedback.length){const li=document.createElement('li');li.className='text-secondary py-3';li.textContent=en?'No feedback received yet.':'هنوز بازخوردی دریافت نشده است.';list.append(li);return;}
+ for(const f of feedback){const grant=grants.get(f.studyReviewGrantId),revision=data.summaryRevisions.find(r=>r.id===f.summaryRevisionId),study=data.userStudies.find(s=>s.id===grant.userStudyId);const li=document.createElement('li');li.className='timeline-item';const a=document.createElement('a');a.className='recent-title text-decoration-none';a.href=window.sasRoute('studyDetails',study.id);a.textContent=data.articles.find(x=>x.id===study.articleId)?.title|| (en?'Study':'مطالعه');const meta=document.createElement('p');meta.className='timeline-meta';meta.textContent=[data.users.find(u=>u.id===grant.supervisorUserId)?.displayName,revision?(en?'Revision ':'نسخه ')+fn(revision.versionNo):'',window.i18n.formatDate(f.createdAt)].filter(Boolean).join(' · ');li.append(a,meta);list.append(li);}
 }

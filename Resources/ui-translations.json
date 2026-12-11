@@ -23,7 +23,7 @@
     "demo.title": "حساب آزمایشی",
     "demo.subtitle": "برای آشنایی با امکانات مترا، یک حساب انتخاب کنید.",
     "demo.student": "پژوهشگر اول — زهرا",
-        "demo.student2": "پژوهشگر دوم — فاطمه",
+    "demo.student2": "پژوهشگر دوم — فاطمه",
     "demo.supervisor": "ورود به‌عنوان استاد",
     "demo.admin": "ورود به‌عنوان مدیر",
     "menu.research": "مقالات",
@@ -160,7 +160,7 @@
     "dashboard.welcome_admin": "سلام",
     "dashboard.subtitle": "فعالیت‌های پژوهشی شما در یک نگاه",
     "dashboard.study_trend": "روند مطالعه",
-    "dashboard.study_trend_sub": "شروع، ثبت و تکمیل مطالعه در ۳۰ روز اخیر",
+    "dashboard.study_trend_sub": "مطالعات اضافه‌شده، شروع‌شده و تکمیل‌شده در ۳۰ روز اخیر",
     "dashboard.study_status_sub": "توزیع وضعیت مطالعات شما",
     "dashboard.activity": "فعالیت‌های اخیر",
     "dashboard.no_studies": "هنوز مطالعه‌ای ثبت نکرده‌اید",
@@ -1204,7 +1204,11 @@
     "workspace.no_supervisors": "استاد فعالی موجود نیست",
     "toast.article_archived": "مقاله بایگانی شد.",
     "toast.article_deleted": "مقاله حذف شد.",
-    "toast.article_updated": "تغییرات ذخیره شد."
+    "toast.article_updated": "تغییرات ذخیره شد.",
+    "dashboard.advanced_analytics": "تحلیل پیشرفته فعالیت‌ها",
+    "dashboard.recent_feedback": "آخرین بازخوردها",
+    "common.continue": "ادامه",
+    "common.total": "مجموع"
   },
   "en": {
     "dashboard.trend_added": "Studies added",
@@ -1230,7 +1234,7 @@
     "demo.title": "Demo account",
     "demo.subtitle": "Choose an account to explore Matra.",
     "demo.student": "Researcher 1 — Zahra",
-        "demo.student2": "Researcher 2 — Fatemeh",
+    "demo.student2": "Researcher 2 — Fatemeh",
     "demo.supervisor": "Explore as supervisor",
     "demo.admin": "Explore as administrator",
     "menu.research": "Articles",
@@ -1367,7 +1371,7 @@
     "dashboard.welcome_admin": "Hello",
     "dashboard.subtitle": "Your research activity at a glance",
     "dashboard.study_trend": "Study trend",
-    "dashboard.study_trend_sub": "Studies added, started and completed over the last 30 days",
+    "dashboard.study_trend_sub": "Studies added, started and completed in the last 30 days",
     "dashboard.study_status_sub": "Distribution of your study statuses",
     "dashboard.activity": "Recent activity",
     "dashboard.no_studies": "No studies yet",
@@ -2411,6 +2415,10 @@
     "workspace.no_supervisors": "No active supervisors available",
     "toast.article_archived": "Article archived.",
     "toast.article_deleted": "Article deleted.",
-    "toast.article_updated": "Changes saved."
+    "toast.article_updated": "Changes saved.",
+    "dashboard.advanced_analytics": "Advanced activity analytics",
+    "dashboard.recent_feedback": "Recent feedback",
+    "common.continue": "Continue",
+    "common.total": "Total"
   }
 }
