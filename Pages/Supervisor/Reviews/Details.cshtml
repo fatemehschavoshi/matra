@@ -257,11 +257,10 @@
                             download.addEventListener('click', async function () {
                                 var fresh = window.db.getGrantById(grantId);
                                 if (!fresh || fresh.revokedAt || !fresh.canViewSummary || !fresh.attachments.some(x=>x.id===at.id)) return;
-                                var record=window.db.data.storedFiles.find(f=>f.id===at.storedFileId);
-                                var blob=window.sasFiles && await window.sasFiles.resolveFileBlob(record);
+                                var blob; try { blob=window.sasFiles && await window.sasFiles.resolveAttachmentBlob(at.id,grantId); } catch (error) { console.error("Attachment read failed",error); }
                                 if (!blob) { if(window.sasToast) window.sasToast({type:'warning',message:t('workspace.download_unavailable','فایل در دسترس نیست.')}); return; }
                                 var url=URL.createObjectURL(blob), a=document.createElement('a');
-                                a.href=url; a.download=at.fileName; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+                                a.href=url; a.download=at.fileName; a.click(); setTimeout(()=>URL.revokeObjectURL(url),30000);
                             });
                             item.appendChild(download);
                             attWrap.appendChild(item);

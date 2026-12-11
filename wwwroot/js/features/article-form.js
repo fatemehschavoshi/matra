@@ -180,7 +180,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         for(const [id,value] of Object.entries(draft.fields||{})){const el=document.getElementById(id);if(el)el.value=value;}
         catWrap.querySelectorAll('input').forEach(el=>el.checked=(draft.categories||[]).includes(el.value));
         removedExistingPdf=!!draft.removed;
-        if(draft.fileKey){const blob=await window.sasFiles.getFile(draft.fileKey);if(blob)currentPdfFile=new File([blob],draft.name,{type:'application/pdf'});await window.sasFiles.deleteFile(draft.fileKey);}
+        if(draft.fileKey){try{const blob=await window.sasFiles.getFile(draft.fileKey);if(blob){currentPdfFile=new File([blob],draft.name,{type:'application/pdf'});await window.sasFiles.deleteFile(draft.fileKey);}else throw Error('Draft file missing');}catch(e){console.error('Draft restore failed',e);toast('warning',window.i18n.getLang()==='en'?'Select the PDF again before saving.':'قبل از ذخیره، فایل PDF را دوباره انتخاب کنید.');}}
         refreshCurrentPdf();
     }
     window.sasLanguageState?.register('article',async()=>{
@@ -249,8 +249,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // ---------- submit ----------
     let submitting = false; // prevent double-click duplicate creation (spec 5.4)
     async function submit() {
-        if(navigator.locks?.request)return navigator.locks.request('matra-article-write',{ifAvailable:true},lock=>lock?submitCore():toast('warning',window.i18n.getLang()==='en'?'Another article is being saved.':'مقاله دیگری در حال ذخیره است.'));
-        return submitCore();
+        return window.sasFiles.withWriteLock(submitCore);
     }
     async function submitCore() {
         if (submitting) return;

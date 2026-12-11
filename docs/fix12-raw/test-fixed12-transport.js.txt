@@ -1,0 +1,13 @@
+PASS Direct PDF 204 is irrelevant to actual reader transport
+PASS All 16 transport payloads match original bytes exactly
+PASS Reject 204
+PASS Reject 404
+PASS Reject html
+PASS Reject metadata
+PASS Reject size
+PASS Reject digest
+PASS Empty and wrong size PDF detected
+PASS Wrong signature at correct length rejected
+PASS Permission revocation while transport in flight
+PASS Admin denied before I/O
+12 passed, 0 failed

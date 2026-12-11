@@ -6,6 +6,18 @@
 **درس:** طراحی وب
 **سال تحصیلی:** ۱۴۰۵–۱۴۰۶
 
+## Phase 2 v1.0 RC2 — Fixed-12
+
+[گزارش اصلاحات RC2](docs/FIX12-QA-FA.md) | [ماتریس پذیرش](docs/ACCEPTANCE-MATRIX.csv). مسیر دریافت فایل نمونه از درخواست مستقیم PDF مستقل شده است. فایل‌های نمونه از `/data/sample-files/{id}.json` با بررسی شناسه، اندازه و SHA-256 خوانده می‌شوند؛ فایل‌های کاربر همچنان در IndexedDB هستند. قرارداد اصلی JSON و PDF.js تغییر نکرده است. آزمون 204 شبیه‌سازی‌شده با Reader موفق است؛ Build و اجرای واقعی Razor در این محیط مسدود/در دسترس نیست. گزارش‌های قدیمی صرفاً تاریخی‌اند.
+
+```powershell
+dotnet build -c Debug -warnaserror
+dotnet build -c Release -warnaserror
+dotnet run --launch-profile http
+```
+
+پس از اجرا، `http://localhost:5000/pdf-diagnostics.html` را باز کنید. در RC2 باید نتیجه نمونه `SUCCESS`، `transport: sample-json` و `bytes: 5392` باشد، حتی اگر مسیر قدیمی PDF هنوز 204 باشد. پاک کردن داده‌های مرورگر لازم نیست. برای نصب منابع رسمی اختیاری PDF.js از `scripts/install-pdfjs-assets.ps1` استفاده کنید. برای تولید مجدد بسته فایل‌های نمونه `python scripts/build-sample-transport.py` را اجرا کنید.
+
 ## Phase 2 v1.0 RC1 — Fixed-11
 
 [گزارش پذیرش و محدودیت‌ها](docs/FIX11-QA-FA.md) | [ماتریس ۱۲۴ شناسه](docs/ACCEPTANCE-MATRIX.csv). اصلاح PDF.js و تشخیص مرحله خطا، Glow فقط در صفحه اصلی، داشبوردهای خلوت‌تر، تقویم تاریخ‌دار شمسی/میلادی و کنترل ترجمه. ۱۶۷ تست Node و ۲۰ بررسی فایل/کامپوننت موفق؛ Build و اجرای واقعی Razor/Worker هنوز تأیید نشده است. این نسخه کاندیدای تحویل است. برای اجرا `dotnet run --launch-profile http` و برای بررسی PDF به `http://localhost:5000/pdf-diagnostics.html` بروید. مراحل پذیرش و راه نصب منابع اختیاری PDF.js در گزارش بالا آمده‌اند.

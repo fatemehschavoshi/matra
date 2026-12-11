@@ -276,29 +276,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 '<div class="d-flex gap-2">';
             // Build the download link from the BEST available source
             const actionsCell = row.querySelector('div.d-flex');
-            (async () => {
-                let href = null;
-                if (window.sasFiles) {
-                    const blob = await window.sasFiles.resolveFileBlob(window.db.data.storedFiles.find(f=>f.id===at.storedFileId));
-                    if (blob) href = URL.createObjectURL(blob);
-                }
-                if (href) {
-                    const a = document.createElement('a');
-                    a.className = 'btn btn-sm btn-outline-primary';
-                    a.innerHTML = '<i class="bi bi-download"></i>';
-                    a.setAttribute('aria-label', tr('workspace.download_attachment', 'دریافت پیوست'));
-                    a.href = href;
-                    a.setAttribute('download', at.fileName);
-                    actionsCell.appendChild(a);
-                } else {
-                    const b = document.createElement('button');
-                    b.className = 'btn btn-sm btn-outline-secondary';
-                    b.disabled = true;
-                    b.title = tr('workspace.download_unavailable', 'محتوای این فایل در این مرورگر ذخیره نشده است (مثلاً پس از پاک‌کردن داده مرورگر).');
-                    b.innerHTML = '<i class="bi bi-download"></i>';
-                    actionsCell.appendChild(b);
-                }
-            })();
+            const download=document.createElement('button');download.type='button';download.className='btn btn-sm btn-outline-primary';download.innerHTML='<i class="bi bi-download"></i>';download.setAttribute('aria-label',tr('workspace.download_attachment','دریافت پیوست'));
+            download.onclick=async()=>{download.disabled=true;try{const blob=await window.sasFiles.resolveAttachmentBlob(at.id);if(!blob)throw Error('Attachment unavailable');const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=at.fileName;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}catch(e){console.error('Attachment download',e);toast('danger',tr('workspace.download_unavailable','محتوای فایل در دسترس نیست.'));}finally{download.disabled=false;}};actionsCell.appendChild(download);
             if (!readOnly) {
                 const del = document.createElement('button');
                 del.className = 'btn btn-sm btn-outline-danger';
@@ -312,7 +291,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         confirmText: tr('common.delete', 'حذف')
                     }, (ok) => {
                         if (ok && window.db.removeSummaryAttachment(at.id)) {
-                            if (window.sasFiles) window.sasFiles.deleteFile(at.storedFileId);
+                            // BR-17: logical removal only; preserve bytes for other references.
                             renderAttachments();
                             toast('success', tr('workspace.attachment_removed', 'پیوست حذف شد.'));
                         }
@@ -351,6 +330,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             const result = await window.db.storeSummaryAttachment(studyId, file).catch(()=>({error:"storage"}));
             attachmentBusy = false;
             const msgs = {
+                'storage_conflict': [window.i18n.getLang()==='en'?'Data changed in another tab. Reload before saving.':'داده در زبانه دیگری تغییر کرده است؛ صفحه را بازخوانی کنید.', 'warning'],
+                'storage': [tr('error.file_storage','ذخیره فایل ناموفق بود.'), 'danger'],
                 'type': [tr('workspace.attach_type_error', 'فقط فایل‌های PDF، DOCX و PNG پذیرفته می‌شوند.'), 'danger'],
                 'size': [tr('workspace.attach_size_error', 'حجم هر پیوست حداکثر ۱۰ مگابایت است.'), 'danger'],
                 'capacity': [tr('workspace.attach_capacity_error', 'سقف ۳ پیوست فعال پر است؛ ابتدا یکی را حذف کنید.'), 'danger'],

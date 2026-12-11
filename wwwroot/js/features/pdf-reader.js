@@ -14,7 +14,7 @@
     if (window.__pdfReaderBooted) return;
     window.__pdfReaderBooted = true;
 
-    let pdfDoc = null;
+    let pdfDoc = null, activeLoadingTask=null, activeRenderTask=null, fitMode=null;
     let failed=false;
     let currentPageNum = 1;
     let scale = 1.0;
@@ -46,7 +46,7 @@
     const diag=window.__matraPdfDiag ||= {stages:[]};
     const bi=(fa,en)=>document.documentElement.lang==='en'?en:fa;
     function fail(stage,error,message){
-        const detail={stage:error?.matraStage||stage,message:String(error?.message||error),name:error?.name||'Error'};
+        const detail={stage:error?.matraStage||stage,message:String(error?.message||error),name:error?.name||'Error',code:error?.code||null};
         diag.failure=detail;console.error('[MATRA PDF]',detail,error);
         showError(message||(error?.name==='PasswordException'?bi('فایل PDF رمزگذاری شده است. نسخه بدون رمز را وارد کنید.','Password-protected PDF. Please use an unlocked copy.'):bi('فایل PDF باز نشد. جزئیات خطا را بررسی کنید.','PDF could not be opened. See error details.')),JSON.stringify(detail,null,2));
     }
@@ -120,7 +120,7 @@
     }
 
     function showError(html,detail) {
-        failed=true; pendingRender=null;setControls(false);container.setAttribute('aria-busy','false');
+        failed=true; pendingRender=null; activeRenderTask?.cancel(); if(activeLoadingTask){activeLoadingTask.destroy().catch(()=>{});activeLoadingTask=null;} setControls(false);container.setAttribute('aria-busy','false');
         document.dispatchEvent(new Event('sas-pdf-error'));
         container.innerHTML = '<div class="text-center p-5 w-100"><i class="bi bi-file-earmark-x display-4 text-secondary d-block mb-3"></i><h5>' + esc(html) + '</h5></div>';
         if(detail){const details=document.createElement('details');details.className='m-3 text-start';const summary=document.createElement('summary');summary.textContent=bi('جزئیات فنی خطا','Technical error details');const pre=document.createElement('pre');pre.id='readerErrorDetail';pre.dir='ltr';pre.style.whiteSpace='pre-wrap';pre.textContent=detail;details.append(summary,pre);container.append(details);}
@@ -149,7 +149,7 @@
             if(!allowed()){showError(tr('error.forbidden','Access denied'));return;}
             const loadingTask=await pdfjsLib.openMatraPdf(bytes);
             if(!allowed()){await loadingTask.destroy();showError(tr('error.forbidden','Access denied'));return;}
-            pdfDoc=loadingTask.doc;
+            activeLoadingTask=loadingTask;pdfDoc=loadingTask.doc;
             window.addEventListener('pagehide',()=>loadingTask.destroy().catch(()=>{}),{once:true});
             window.addEventListener('storage',e=>{if(e.key!==window.db.storageKey)return;try{
                 const d=JSON.parse(e.newValue||'null');if(!d)throw Error('reset');
@@ -193,28 +193,30 @@
                 const page = pendingRender; pendingRender = null;
                 await drawPage(page);
             }
-        } catch(e) { fail('render',e); }
+        } catch(e) { if(!failed)fail('render',e); }
         finally { rendering=false; }})();
         return renderPromise;
     }
     async function drawPage(num) {
         if (!pdfDoc || failed) return;
-        if (!window.db._canViewArticle(window.db.data.articles.find(a=>a.id===currentArticle.id))) {showError(tr('error.forbidden','Access denied'));return;}
+        if (!allowed()) {showError(tr('error.forbidden','Access denied'));return;}
         const seq = ++renderSeq;
         const page = await pdfDoc.getPage(num);
         if (failed || seq !== renderSeq) return; // a newer navigation superseded this render
         baseViewport = page.getViewport({ scale: 1 });
+        if(fitMode){const width=(container.clientWidth-32)/baseViewport.width,height=(container.clientHeight-32)/baseViewport.height;scale=Math.max(.25,Math.min(4,fitMode==='width'?width:Math.min(width,height)));document.getElementById('zoomLevel').textContent=fn(Math.round(scale*100))+'%';}
         const viewport = page.getViewport({ scale: scale });
+        const rasterScale=Math.min(1,Math.sqrt(16000000/(viewport.width*viewport.height)),8192/viewport.width,8192/viewport.height);
         selectionAnchor=null;document.getElementById('selectionTip')?.style.setProperty('display','none');
         removeOverlay('searchLayer');
-        canvas.height = Math.ceil(viewport.height);
-        canvas.width = Math.ceil(viewport.width);
+        canvas.height = Math.max(1,Math.ceil(viewport.height*rasterScale));
+        canvas.width = Math.max(1,Math.ceil(viewport.width*rasterScale));
         canvas.style.width=viewport.width+'px';canvas.style.height=viewport.height+'px';
         canvas.style.maxWidth='none';
-        const renderTask=page.render({ canvas: canvas, canvasContext: ctx, viewport: viewport });
+        const renderTask=page.render({ canvas: canvas, canvasContext: ctx, viewport: viewport,transform:rasterScale<1?[rasterScale,0,0,rasterScale,0,0]:null });activeRenderTask=renderTask;
         let deadline;
         try{await Promise.race([renderTask.promise,new Promise((_,reject)=>{deadline=setTimeout(()=>{renderTask.cancel();reject(new Error('PDF render timed out'));},20000);})]);}
-        finally{clearTimeout(deadline);}
+        finally{clearTimeout(deadline);activeRenderTask=null;}
         if (failed || seq !== renderSeq) return;
 
         // BUG-09/11: the CURRENT page state is committed HERE, once, so every
@@ -360,22 +362,23 @@
             document.getElementById('zoomLevel').textContent = fn(Math.round(scale * 100)) + '%';
             renderPage(currentPageNum);
         }
-        document.getElementById('zoomIn')?.addEventListener('click', () => setScale(scale + 0.25));
-        document.getElementById('zoomOut')?.addEventListener('click', () => setScale(scale - 0.25));
+        document.getElementById('zoomIn')?.addEventListener('click', () => {fitMode=null;setScale(scale + 0.25);});
+        document.getElementById('zoomOut')?.addEventListener('click', () => {fitMode=null;setScale(scale - 0.25);});
 
         // fit width / fit page
         document.getElementById('fitWidth')?.addEventListener('click', () => {
             if (!baseViewport) return;
-            const pad = 32;
+            fitMode="width";const pad = 32;
             setScale((container.clientWidth - pad) / baseViewport.width);
         });
         document.getElementById('fitPage')?.addEventListener('click', () => {
             if (!baseViewport) return;
-            const s1 = (container.clientWidth - 32) / baseViewport.width;
+            fitMode="page";const s1 = (container.clientWidth - 32) / baseViewport.width;
             const s2 = (container.clientHeight - 32) / baseViewport.height;
             setScale(Math.min(s1, s2));
         });
 
+        if(typeof ResizeObserver==='function'){let timer;const obs=new ResizeObserver(()=>{if(!fitMode||failed||!pdfDoc)return;clearTimeout(timer);timer=setTimeout(()=>renderPage(currentPageNum),100);});obs.observe(container);window.addEventListener('pagehide',()=>{clearTimeout(timer);obs.disconnect();},{once:true});}
         // bookmark this page (FR-37)
         document.getElementById('bookmarkBtn')?.addEventListener('click', () => {
             if (!currentStudy) { toast('warning', tr('reader.need_study', 'برای نشانک‌گذاری ابتدا مطالعه را شروع کنید.')); return; }
@@ -524,8 +527,8 @@
         // align the overlay exactly on top of the canvas
         layer.style.left = stage===container ? canvas.offsetLeft+'px' : '0px';
         layer.style.top = stage===container ? canvas.offsetTop+'px' : '0px';
-        layer.style.width = canvas.width + 'px';
-        layer.style.height = canvas.height + 'px';
+        layer.style.width = canvas.style.width;
+        layer.style.height = canvas.style.height;
     }
 
     // ===================== FR-36 highlights =====================
@@ -541,10 +544,10 @@
                 // normalized (0..1) → current canvas pixels (zoom independent)
                 const rect = document.createElement('div');
                 rect.className = 'hl-rect';
-                rect.style.left = (r.x * canvas.width) + 'px';
-                rect.style.top = (r.y * canvas.height) + 'px';
-                rect.style.width = (r.width * canvas.width) + 'px';
-                rect.style.height = (r.height * canvas.height) + 'px';
+                rect.style.left = (r.x * parseFloat(canvas.style.width)) + 'px';
+                rect.style.top = (r.y * parseFloat(canvas.style.height)) + 'px';
+                rect.style.width = (r.width * parseFloat(canvas.style.width)) + 'px';
+                rect.style.height = (r.height * parseFloat(canvas.style.height)) + 'px';
                 if(h.type==='CommentAnchor'){rect.style.background='rgba(66,159,200,.24)';rect.style.borderBottom='2px solid #429fc8';layer.appendChild(rect);return;}
                 const del = document.createElement('button');
                 del.className = 'hl-del';

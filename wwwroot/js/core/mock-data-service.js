@@ -27,14 +27,18 @@ class MockDataService {
         if(raw){const save=document.createElement('button');save.type='button';save.className='btn btn-sm btn-outline-secondary mt-2';save.textContent=en?'Export local data for recovery':'دریافت نسخه پشتیبان داده محلی';save.onclick=()=>{const a=document.createElement('a');const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));a.href=url;a.download='matra-local-recovery.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};box.append(save);}
         document.body.prepend(box);
     }
+    _validateEnvelope(data) {
+        const keys=['users','articles','categories','articleCategories','userStudies','summaries','summaryRevisions','summaryAttachments','personalNotes','articleShares','articleComments','studyReviewGrants','summaryFeedbacks','storedFiles','pdfAnnotations','auditLogs'];
+        if(!data||data.schemaVersion!=='1.0.0'||keys.some(k=>!Array.isArray(data[k])||data[k].some(x=>!x||typeof x!=='object'||Array.isArray(x))))throw new Error('Invalid dataset structure');
+        for(const key of keys.filter(k=>k!=='articleCategories')){const ids=data[key].map(x=>x.id);if(ids.some(x=>x===undefined||x===null)||new Set(ids).size!==ids.length)throw new Error('Invalid or duplicate ID: '+key);}
+    }
     async _initialize() {
         const stored = localStorage.getItem(this.storageKey);
         this._lastStored=stored;
         if (stored) {
             try {
                 this.data = JSON.parse(stored);
-                const keys=['users','articles','categories','articleCategories','userStudies','summaries','summaryRevisions','summaryAttachments','personalNotes','articleShares','articleComments','studyReviewGrants','summaryFeedbacks','storedFiles','pdfAnnotations','auditLogs'];
-                if (this.data.schemaVersion !== '1.0.0' || keys.some(k=>!Array.isArray(this.data[k]))) throw new Error('Invalid stored dataset');
+                this._validateEnvelope(this.data);
             } catch (e) {
                 console.error('Invalid local dataset; preserving it for recovery', e);
                 this.data = null;
@@ -46,6 +50,7 @@ class MockDataService {
                 const response = await fetch('/data/dataset.json');
                 if (!response.ok) throw new Error('Failed to load dataset.json: ' + response.status);
                 this.data = await response.json();
+                this._validateEnvelope(this.data);
                 this.save();
             } catch (e) {
                 console.error('MockDataService init failed', e);
@@ -60,7 +65,7 @@ class MockDataService {
         // unchanged — these are plain ApplicationUser records.
         try {
             const res = await fetch('/data/seed-file-ids.json');
-            if (res.ok) this.seedFileIds = new Set(await res.json());
+            if (res.status===200) {const ids=await res.json();if(Array.isArray(ids)&&ids.length&&ids.every(Number.isSafeInteger))this.seedFileIds = new Set(ids);}
         } catch(e) { /* Node test harness / offline */ }
         // Repair only legacy invalid scores; preserve the user's existing demo changes.
         let repaired = false;
@@ -232,6 +237,10 @@ class MockDataService {
     }
 
     async reset() {
+        if(typeof window!=='undefined'&&window.sasFiles?.withWriteLock)return window.sasFiles.withWriteLock(()=>this._resetCore());
+        return this._resetCore();
+    }
+    async _resetCore(){
         // Explicit local scientific-data reset only; registered accounts are server-managed.
         if (typeof window !== 'undefined' && window.sasFiles?.clearFiles) await window.sasFiles.clearFiles();
         localStorage.removeItem(this.storageKey);
@@ -564,6 +573,10 @@ class MockDataService {
     }
 
     async storeSummaryAttachment(studyId, file) {
+        return window.sasFiles.withWriteLock(()=>this._storeSummaryAttachment(studyId,file));
+    }
+    async _storeSummaryAttachment(studyId, file) {
+        if(this._lastStored!==undefined&&localStorage.getItem(this.storageKey)!==this._lastStored)return {error:'storage_conflict'};
         const access = this._editableStudy(studyId);
         if (access.error) return {error:access.error};
         const summary=this.data.summaries.find(s=>s.userStudyId===Number(studyId));
@@ -571,13 +584,13 @@ class MockDataService {
         if (this.data.summaryAttachments.filter(a=>a.summaryId===summary.id && a.isActive).length>=3) return {error:'capacity'};
         if (!file || !file.size || file.size>10*1024*1024) return {error:'size'};
         if (!await window.sasFiles.validateAttachment(file)) return {error:'type'};
-        const id=this.data.storedFiles.reduce((m,f)=>Math.max(m,Number(f.id)||0),900)+1;
-        if (!await window.sasFiles.putFile(id,file)) return {error:'storage'};
+        let id;
+        try{id=await window.sasFiles.reserveFile(this.data.storedFiles.reduce((m,f)=>Math.max(m,Number(f.id)||0),900)+1,file);}catch(e){console.error('File reservation failed',e);return {error:'storage'};}
         const before=JSON.stringify(this.data);
-        try { const r=this.addSummaryAttachment(studyId,file); if(!r.ok) await window.sasFiles.deleteFile(id); return r; }
-        catch(e){this.data=JSON.parse(before); await window.sasFiles.deleteFile(id); return {error:'storage'};}
+        try { const r=this.addSummaryAttachment(studyId,file,id); if(!r.ok) await window.sasFiles.deleteFile(id); return r; }
+        catch(e){if(e.message!=="storage_conflict")this.data=JSON.parse(before); await window.sasFiles.deleteFile(id); return {error:e.message==="storage_conflict"?e.message:"storage"};}
     }
-    addSummaryAttachment(studyId, file) {
+    addSummaryAttachment(studyId, file, reservedId) {
         const access = this._editableStudy(studyId);
         if (access.error) return { error: access.error === 'historical' ? 'forbidden' : 'forbidden' };
         // A summary must exist before attachments can be added (spec 10.4:
@@ -597,7 +610,8 @@ class MockDataService {
             at.summaryId === summary.id && at.isActive);
         if (active.length >= 3) return { error: 'capacity' }; // BR-16: max 3 active
 
-        const newFileId = (this.data.storedFiles.reduce((m, f) => Math.max(m, parseInt(f.id) || 0), 900)) + 1;
+        const newFileId = reservedId ?? ((this.data.storedFiles.reduce((m, f) => Math.max(m, parseInt(f.id) || 0), 900)) + 1);
+        if(this.data.storedFiles.some(f=>f.id===newFileId))return {error:"storage_conflict"};
         const newAttId = (this.data.summaryAttachments.reduce((m, a) => Math.max(m, parseInt(a.id) || 0), 320)) + 1;
         this.data.storedFiles.push({
             id: newFileId,
@@ -646,6 +660,11 @@ class MockDataService {
     //     replace it — page coordinates would be invalidated.
     // FR-10 / BR-06: async browser workflow: persist the blob BEFORE recording it.
     async storeArticlePdf(articleId, file) {
+        if(!this._batching)return window.sasFiles.withWriteLock(()=>this._storeArticlePdf(articleId,file));
+        return this._storeArticlePdf(articleId,file);
+    }
+    async _storeArticlePdf(articleId, file) {
+        if(this._lastStored!==undefined&&localStorage.getItem(this.storageKey)!==this._lastStored)return {error:'storage_conflict'};
         const article = this.data.articles.find(a => a.id === Number(articleId));
         if (!article || article.isDeleted || article.ownerUserId !== this.getCurrentUserId() || !this._me()) return {error:'forbidden'};
         if (!file || !file.size || file.size > 25*1024*1024) return {error:'size'};
@@ -661,16 +680,16 @@ class MockDataService {
         }
         let inspected;
         try { inspected=await window.sasFiles.inspectPdf(file); } catch(e){ console.error('[MATRA PDF] upload inspection',e);return {error:e.name==='PasswordException'?'pdf_password':e.message==='type'||e.name==='InvalidPDFException'?'type':e.message==='size'?'size':'pdf_engine'}; }
-        const id=this.data.storedFiles.reduce((m,f)=>Math.max(m,Number(f.id)||0),900)+1;
-        if (!await window.sasFiles.putFile(id,file)) return {error:'storage'};
+        let id;
+        try{id=await window.sasFiles.reserveFile(this.data.storedFiles.reduce((m,f)=>Math.max(m,Number(f.id)||0),900)+1,file);}catch(e){console.error('File reservation failed',e);return {error:'storage'};}
         const before=JSON.stringify(this.data);
         try {
-            const r=this.setArticlePdf(articleId,file,false,inspected.text);
+            const r=this.setArticlePdf(articleId,file,false,inspected.text,id);
             if (!r.ok) {await window.sasFiles.deleteFile(id); return r;}
             return r;
-        } catch(e) {this.data=JSON.parse(before); await window.sasFiles.deleteFile(id); return {error:'storage'};}
+        } catch(e) {if(e.message!=="storage_conflict")this.data=JSON.parse(before); await window.sasFiles.deleteFile(id); return {error:e.message==="storage_conflict"?e.message:"storage"};}
     }
-    setArticlePdf(articleId, file, force, storedText) {
+    setArticlePdf(articleId, file, force, storedText, reservedId) {
         const article = this.data.articles.find(a => a.id === parseInt(articleId));
         if (!article || article.isDeleted) return { error: 'not_found' };
         if (!this._canViewArticle(article) || article.ownerUserId !== this.getCurrentUserId()) return { error: 'forbidden' };
@@ -685,7 +704,8 @@ class MockDataService {
             return {error:'annotated_file'};
         }
 
-        const newFileId = (this.data.storedFiles.reduce((m, f) => Math.max(m, parseInt(f.id) || 0), 900)) + 1;
+        const newFileId = reservedId ?? ((this.data.storedFiles.reduce((m, f) => Math.max(m, parseInt(f.id) || 0), 900)) + 1);
+        if(this.data.storedFiles.some(f=>f.id===newFileId))return {error:"storage_conflict"};
         this.data.storedFiles.push({
             id: newFileId,
             originalName: file.name,
