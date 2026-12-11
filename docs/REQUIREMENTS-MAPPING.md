@@ -1,3 +1,5 @@
+> Fixed-10: This is the historical requirements mapping, not a full acceptance result. See FIX10-QA-FA.md and ACCEPTANCE-MATRIX.csv.
+
 # ماتریس تطابق صفحات با نیازمندی‌ها
 
 > فاز دوم — Frontend با داده Mock JSON. این نسخه پس از **فاز ۳ تکمیل قابلیت‌ها**
