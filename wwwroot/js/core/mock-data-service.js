@@ -70,6 +70,9 @@ class MockDataService {
         // Repair only legacy invalid scores; preserve the user's existing demo changes.
         let repaired = false;
         (this.data.summaryFeedbacks || []).forEach(f => { if (typeof f.score === 'number' && f.score > 5) { f.score = Math.max(1, Math.min(5, Math.round(f.score / 4))); repaired = true; } });
+        // RC2 compatibility: owner-only comment anchors used a legacy Private label and study ID.
+        // The authoritative comment determines scope; never migrate a comment across conversations.
+        for(const a of this.data.pdfAnnotations){if(a.type!=='CommentAnchor')continue;const c=this.data.articleComments.find(x=>x.id===a.articleCommentId&&x.articleId===a.articleId&&x.authorId===a.authorId&&x.articleShareId===a.articleShareId);if(!c)continue;const visibility=a.articleShareId===null?'OwnerOnly':'Shared';if(a.visibility!==visibility||a.userStudyId!==null){a.visibility=visibility;a.userStudyId=null;repaired=true;}}
         if (repaired) this.save();
         await this._mergeRegisteredUsers();
 
@@ -807,19 +810,21 @@ class MockDataService {
             if (study && (study.userId!==this.getCurrentUserId() || study.articleId!==article.id)) return null;
         } else if (!study || study.articleId!==article.id || this._editableStudy(study.id).error || shareId!==null || annotation.articleCommentId || (annotation.visibility && annotation.visibility!=='Private')) return null;
         const anchor=annotation.anchorJson;
+        if(annotation.type==='Highlight' && !this._validAnnotationStyle(anchor))return null;
+        if(annotation.type==='CommentAnchor' && anchor?.style)return null;
         if (annotation.type!=='Bookmark' && (!anchor || !anchor.selectedText?.trim() || anchor.coordinateSystem!=='page-normalized-top-left-v1' || !Array.isArray(anchor.rects) || !anchor.rects.length || anchor.rects.some(r=>![r.x,r.y,r.width,r.height].every(Number.isFinite)||r.x<0||r.y<0||r.width<=0||r.height<=0||r.x+r.width>1.00001||r.y+r.height>1.00001))) return null;
         const newId = (this.data.pdfAnnotations.reduce((m, a) => Math.max(m, parseInt(a.id) || 0), 1000)) + 1;
         const record = {
             id: newId,
             articleId: parseInt(annotation.articleId),
             authorId: this.getCurrentUserId(),
-            userStudyId: study ? study.id : null,
+            userStudyId: annotation.type==='CommentAnchor'?null:(study ? study.id : null),
             articleShareId: annotation.articleShareId ? parseInt(annotation.articleShareId) : null,
             page: parseInt(annotation.page),
             type: annotation.type, // 'Highlight' | 'Bookmark' | 'CommentAnchor'
             anchorJson: annotation.anchorJson || null,
             articleCommentId: annotation.articleCommentId || null,
-            visibility: shareId===null ? 'Private' : 'Shared',
+            visibility: shareId===null ? (annotation.type==='CommentAnchor'?'OwnerOnly':'Private') : 'Shared',
             pdfFileId: article.pdfFileId,
             createdAt: new Date().toISOString(),
             updatedAt: null,
@@ -831,6 +836,24 @@ class MockDataService {
         return record;
     }
 
+    // FR-36 / BR-31 / BR-45: optional style fields, bounded geometry and optimistic version check.
+    _validAnnotationStyle(anchor) {
+        if(!anchor || !anchor.style)return !!anchor;
+        const s=anchor.style;
+        if(!['highlight','underline','strike','ink','marker','text'].includes(s.tool) || !/^#[0-9a-fA-F]{6}$/.test(s.color) || !Number.isFinite(s.opacity) || s.opacity<.1 || s.opacity>1 || !Number.isFinite(s.width) || s.width<.001 || s.width>.05)return false;
+        if(Object.keys(s).some(k=>!['tool','color','opacity','width','points','text'].includes(k)))return false;
+        if(['ink','marker'].includes(s.tool))return Array.isArray(s.points)&&s.points.length>=2&&s.points.length<=4000&&s.points.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1)&&s.text===undefined;
+        if(s.points!==undefined)return false;
+        if(s.tool==='text')return typeof s.text==='string'&&s.text.trim().length>0&&s.text.length<=1000;
+        return s.text===undefined;
+    }
+    _bumpAnnotationVersion(version){const bytes=Uint8Array.from(atob(version),c=>c.charCodeAt(0));for(let i=bytes.length-1;i>=0;i--){bytes[i]=(bytes[i]+1)&255;if(bytes[i])break;}return btoa(String.fromCharCode(...bytes));}
+    updatePdfAnnotationStyle(id,style,expectedVersion) {
+        const a=this.data.pdfAnnotations.find(x=>x.id===Number(id));
+        if(!a||a.type!=='Highlight'||a.authorId!==this.getCurrentUserId()||this._editableStudy(a.userStudyId).error||a.rowVersion!==expectedVersion)return null;
+        const anchor={...a.anchorJson,style};if(!this._validAnnotationStyle(anchor))return null;
+        a.anchorJson=anchor;a.updatedAt=new Date().toISOString();a.rowVersion=this._bumpAnnotationVersion(a.rowVersion);this.logAction('PdfAnnotationUpdated',String(a.id),'PdfAnnotation');this.save();return a;
+    }
     removePdfAnnotation(annotationId) {
         const a = (this.data.pdfAnnotations || []).find(x => x.id === parseInt(annotationId));
         if (!a) return false;

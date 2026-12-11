@@ -1,0 +1,677 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:matra:annotation-export:1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "articleId",
+    "pdfFileId",
+    "annotations"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "articleId": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "pdfFileId": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "annotations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "articleId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "authorId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 450
+          },
+          "userStudyId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "articleShareId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "Highlight",
+              "Bookmark",
+              "CommentAnchor"
+            ]
+          },
+          "anchorJson": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "selectedText": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "rects": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "width": {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 1
+                        },
+                        "height": {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 1
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y",
+                        "width",
+                        "height"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1
+                  },
+                  "coordinateSystem": {
+                    "const": "page-normalized-top-left-v1"
+                  },
+                  "style": {
+                    "type": "object",
+                    "required": [
+                      "tool",
+                      "color",
+                      "opacity",
+                      "width"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "tool": {
+                        "enum": [
+                          "highlight",
+                          "underline",
+                          "strike",
+                          "ink",
+                          "marker",
+                          "text"
+                        ]
+                      },
+                      "color": {
+                        "type": "string",
+                        "pattern": "^#[0-9A-Fa-f]{6}$"
+                      },
+                      "opacity": {
+                        "type": "number",
+                        "minimum": 0.1,
+                        "maximum": 1
+                      },
+                      "width": {
+                        "type": "number",
+                        "minimum": 0.001,
+                        "maximum": 0.05
+                      },
+                      "points": {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 4000,
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "x",
+                            "y"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "x": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            "y": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            }
+                          }
+                        }
+                      },
+                      "text": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1000
+                      }
+                    },
+                    "allOf": [
+                      {
+                        "if": {
+                          "properties": {
+                            "tool": {
+                              "enum": [
+                                "ink",
+                                "marker"
+                              ]
+                            }
+                          }
+                        },
+                        "then": {
+                          "required": [
+                            "points"
+                          ],
+                          "not": {
+                            "required": [
+                              "text"
+                            ]
+                          }
+                        },
+                        "else": {
+                          "not": {
+                            "required": [
+                              "points"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "tool": {
+                              "const": "text"
+                            }
+                          }
+                        },
+                        "then": {
+                          "required": [
+                            "text"
+                          ]
+                        },
+                        "else": {
+                          "not": {
+                            "required": [
+                              "text"
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "selectedText",
+                  "rects",
+                  "coordinateSystem"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "articleCommentId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "Private",
+              "OwnerOnly",
+              "Shared"
+            ]
+          },
+          "pdfFileId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rowVersion": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9+/]{11}=$"
+          },
+          "comment": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "articleId",
+          "authorId",
+          "userStudyId",
+          "articleShareId",
+          "page",
+          "type",
+          "anchorJson",
+          "articleCommentId",
+          "visibility",
+          "pdfFileId",
+          "createdAt",
+          "updatedAt",
+          "rowVersion"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "Highlight"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "visibility": {
+                  "const": "Private"
+                },
+                "userStudyId": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647
+                },
+                "articleShareId": {
+                  "type": "null"
+                },
+                "articleCommentId": {
+                  "type": "null"
+                },
+                "anchorJson": {
+                  "type": "object",
+                  "properties": {
+                    "selectedText": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "rects": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "x": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "y": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "width": {
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "maximum": 1
+                          },
+                          "height": {
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "maximum": 1
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "y",
+                          "width",
+                          "height"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "minItems": 1
+                    },
+                    "coordinateSystem": {
+                      "const": "page-normalized-top-left-v1"
+                    },
+                    "style": {
+                      "type": "object",
+                      "required": [
+                        "tool",
+                        "color",
+                        "opacity",
+                        "width"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "tool": {
+                          "enum": [
+                            "highlight",
+                            "underline",
+                            "strike",
+                            "ink",
+                            "marker",
+                            "text"
+                          ]
+                        },
+                        "color": {
+                          "type": "string",
+                          "pattern": "^#[0-9A-Fa-f]{6}$"
+                        },
+                        "opacity": {
+                          "type": "number",
+                          "minimum": 0.1,
+                          "maximum": 1
+                        },
+                        "width": {
+                          "type": "number",
+                          "minimum": 0.001,
+                          "maximum": 0.05
+                        },
+                        "points": {
+                          "type": "array",
+                          "minItems": 2,
+                          "maxItems": 4000,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "x",
+                              "y"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "x": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1
+                              },
+                              "y": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1
+                              }
+                            }
+                          }
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        }
+                      },
+                      "allOf": [
+                        {
+                          "if": {
+                            "properties": {
+                              "tool": {
+                                "enum": [
+                                  "ink",
+                                  "marker"
+                                ]
+                              }
+                            }
+                          },
+                          "then": {
+                            "required": [
+                              "points"
+                            ],
+                            "not": {
+                              "required": [
+                                "text"
+                              ]
+                            }
+                          },
+                          "else": {
+                            "not": {
+                              "required": [
+                                "points"
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "if": {
+                            "properties": {
+                              "tool": {
+                                "const": "text"
+                              }
+                            }
+                          },
+                          "then": {
+                            "required": [
+                              "text"
+                            ]
+                          },
+                          "else": {
+                            "not": {
+                              "required": [
+                                "text"
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "selectedText",
+                    "rects",
+                    "coordinateSystem"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "Bookmark"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "visibility": {
+                  "const": "Private"
+                },
+                "userStudyId": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647
+                },
+                "articleShareId": {
+                  "type": "null"
+                },
+                "articleCommentId": {
+                  "type": "null"
+                },
+                "anchorJson": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "CommentAnchor"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "articleCommentId": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647
+                },
+                "userStudyId": {
+                  "type": "null"
+                },
+                "anchorJson": {
+                  "type": "object",
+                  "properties": {
+                    "selectedText": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "rects": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "x": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "y": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "width": {
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "maximum": 1
+                          },
+                          "height": {
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "maximum": 1
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "y",
+                          "width",
+                          "height"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "minItems": 1
+                    },
+                    "coordinateSystem": {
+                      "const": "page-normalized-top-left-v1"
+                    }
+                  },
+                  "required": [
+                    "selectedText",
+                    "rects",
+                    "coordinateSystem"
+                  ],
+                  "additionalProperties": false
+                },
+                "visibility": {
+                  "type": "string",
+                  "enum": [
+                    "OwnerOnly",
+                    "Shared"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "visibility": {
+                  "const": "OwnerOnly"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "articleShareId": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "visibility": {
+                  "const": "Shared"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "articleShareId": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

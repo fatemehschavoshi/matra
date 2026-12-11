@@ -1,0 +1,30 @@
+{
+  "contractVersion": "1.0.0",
+  "phase": 2,
+  "status": "release-candidate-for-freeze",
+  "components": [
+    {
+      "name": "domain",
+      "schema": "dataset.schema.json",
+      "sample": "dataset.json",
+      "storage": "sas_mock_data_v5",
+      "collections": 16
+    },
+    {
+      "name": "readingHistory",
+      "schema": "reading-ledger.schema.json",
+      "sample": "reading-ledger.json",
+      "storage": "matra_reading_ledger_v1"
+    },
+    {
+      "name": "annotationExport",
+      "schema": "annotation-export.schema.json",
+      "storage": "download-only"
+    }
+  ],
+  "sha256": {
+    "dataset.schema.json": "982919c9b08951ede10a4c060085313f17ba3bf4fa58f8ea58895a765fac03e4",
+    "reading-ledger.schema.json": "26ffd8883bb3b682f31d7b0944dca3897c08766816095b5d1f87004495de504a",
+    "annotation-export.schema.json": "6d94a2a364bde9f377f75ddb5bfe03cbca8729e0dd36f102ea0a4e5d09a280c6"
+  }
+}

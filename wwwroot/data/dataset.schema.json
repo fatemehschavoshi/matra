@@ -1515,6 +1515,124 @@
                 },
                 "coordinateSystem": {
                   "const": "page-normalized-top-left-v1"
+                },
+                "style": {
+                  "type": "object",
+                  "required": [
+                    "tool",
+                    "color",
+                    "opacity",
+                    "width"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "tool": {
+                      "enum": [
+                        "highlight",
+                        "underline",
+                        "strike",
+                        "ink",
+                        "marker",
+                        "text"
+                      ]
+                    },
+                    "color": {
+                      "type": "string",
+                      "pattern": "^#[0-9A-Fa-f]{6}$"
+                    },
+                    "opacity": {
+                      "type": "number",
+                      "minimum": 0.1,
+                      "maximum": 1
+                    },
+                    "width": {
+                      "type": "number",
+                      "minimum": 0.001,
+                      "maximum": 0.05
+                    },
+                    "points": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 4000,
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "x",
+                          "y"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "x": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "y": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          }
+                        }
+                      }
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1000
+                    }
+                  },
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {
+                          "tool": {
+                            "enum": [
+                              "ink",
+                              "marker"
+                            ]
+                          }
+                        }
+                      },
+                      "then": {
+                        "required": [
+                          "points"
+                        ],
+                        "not": {
+                          "required": [
+                            "text"
+                          ]
+                        }
+                      },
+                      "else": {
+                        "not": {
+                          "required": [
+                            "points"
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "tool": {
+                            "const": "text"
+                          }
+                        }
+                      },
+                      "then": {
+                        "required": [
+                          "text"
+                        ]
+                      },
+                      "else": {
+                        "not": {
+                          "required": [
+                            "text"
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
               },
               "required": [
@@ -1663,6 +1781,124 @@
                   },
                   "coordinateSystem": {
                     "const": "page-normalized-top-left-v1"
+                  },
+                  "style": {
+                    "type": "object",
+                    "required": [
+                      "tool",
+                      "color",
+                      "opacity",
+                      "width"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "tool": {
+                        "enum": [
+                          "highlight",
+                          "underline",
+                          "strike",
+                          "ink",
+                          "marker",
+                          "text"
+                        ]
+                      },
+                      "color": {
+                        "type": "string",
+                        "pattern": "^#[0-9A-Fa-f]{6}$"
+                      },
+                      "opacity": {
+                        "type": "number",
+                        "minimum": 0.1,
+                        "maximum": 1
+                      },
+                      "width": {
+                        "type": "number",
+                        "minimum": 0.001,
+                        "maximum": 0.05
+                      },
+                      "points": {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 4000,
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "x",
+                            "y"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "x": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            "y": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            }
+                          }
+                        }
+                      },
+                      "text": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1000
+                      }
+                    },
+                    "allOf": [
+                      {
+                        "if": {
+                          "properties": {
+                            "tool": {
+                              "enum": [
+                                "ink",
+                                "marker"
+                              ]
+                            }
+                          }
+                        },
+                        "then": {
+                          "required": [
+                            "points"
+                          ],
+                          "not": {
+                            "required": [
+                              "text"
+                            ]
+                          }
+                        },
+                        "else": {
+                          "not": {
+                            "required": [
+                              "points"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "tool": {
+                              "const": "text"
+                            }
+                          }
+                        },
+                        "then": {
+                          "required": [
+                            "text"
+                          ]
+                        },
+                        "else": {
+                          "not": {
+                            "required": [
+                              "text"
+                            ]
+                          }
+                        }
+                      }
+                    ]
                   }
                 },
                 "required": [
