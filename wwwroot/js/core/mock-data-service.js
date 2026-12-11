@@ -198,7 +198,7 @@ class MockDataService {
     _canViewArticle(article) {
         if (!article || article.isDeleted) return false;
         const uid = this.getCurrentUserId();
-        if (!this._me() || !this.data.users.some(u => u.id === article.ownerUserId && u.isActive)) return false;
+        if (!this._me()?.roles.includes("Student") || !this.data.users.some(u => u.id === article.ownerUserId && u.isActive)) return false;
         if (article.ownerUserId === uid) return true;
         return (this.data.articleShares || []).some(s =>
             s.articleId === article.id && s.recipientUserId === uid && !s.revokedAt);
@@ -741,45 +741,50 @@ class MockDataService {
     //     zoom-independent rects (spec 18: مختصات مستقل از اندازه نمایشی). ---
     getStudyAnnotations(studyId) {
         const uid = this.getCurrentUserId();
+        const study=this.data.userStudies.find(s=>s.id===Number(studyId));
+        if (!this._me() || !study || study.userId!==uid) return [];
         return (this.data.pdfAnnotations || [])
-            .filter(a => a.userStudyId === parseInt(studyId) && a.authorId === uid)
+            .filter(a => a.userStudyId === Number(studyId) && a.authorId === uid && a.type!=='CommentAnchor')
             .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
     }
 
     getSharedPdfComments(articleId, userId) {
-        // Shared anchored comments: those bound to a share period visible to
-        // this user (owner sees all periods; a recipient sees own periods).
-        const article = this.data.articles.find(a => a.id === parseInt(articleId));
-        if (!article) return [];
-        const isOwner = article.ownerUserId === userId;
-        const visibleShareIds = isOwner ? null :
-            (this.data.articleShares || [])
-                .filter(s => s.articleId === article.id && s.recipientUserId === userId && !s.revokedAt)
-                .map(s => s.id);
-        return (this.data.pdfAnnotations || []).filter(a => {
-            if (a.articleId !== parseInt(articleId)) return false;
-            if (a.type !== 'CommentAnchor') return false;
-            if (isOwner) return true;
-            return a.articleShareId !== null && visibleShareIds.indexOf(a.articleShareId) >= 0;
-        });
+        if (userId!==this.getCurrentUserId()) return [];
+        const article=this.data.articles.find(a=>a.id===Number(articleId));
+        if (!this._canViewArticle(article)) return [];
+        return this.data.pdfAnnotations.filter(a=>a.articleId===article.id && a.type==='CommentAnchor' &&
+            this._canReadComment(this.data.articleComments.find(c=>c.id===a.articleCommentId && c.articleId===a.articleId && c.articleShareId===a.articleShareId)));
     }
 
+    // FR-36..38 / BR-31: validate ownership, scope, coordinates and actual file identity.
     addPdfAnnotation(annotation) {
-        const study = this.data.userStudies.find(s => s.id === parseInt(annotation.userStudyId));
-        if (!study || study.userId !== this.getCurrentUserId()) return null;
+        const article=this.data.articles.find(a=>a.id===Number(annotation.articleId));
+        if (!this._canViewArticle(article) || !article.pdfFileId || !Number.isInteger(Number(annotation.page)) || Number(annotation.page)<1) return null;
+        const file=this.data.storedFiles.find(f=>f.id===article.pdfFileId);
+        if (file?.pageCount && Number(annotation.page)>file.pageCount) return null;
+        if (!['Highlight','Bookmark','CommentAnchor'].includes(annotation.type)) return null;
+        const study=this.data.userStudies.find(s=>s.id===Number(annotation.userStudyId));
+        const shareId=annotation.articleShareId==null?null:Number(annotation.articleShareId);
+        if (annotation.type==='CommentAnchor') {
+            const c=this.data.articleComments.find(c=>c.id===Number(annotation.articleCommentId));
+            if (!c || c.authorId!==this.getCurrentUserId() || c.articleId!==article.id || c.articleShareId!==shareId || !this._canWriteCommentScope(article.id,shareId)) return null;
+            if (study && (study.userId!==this.getCurrentUserId() || study.articleId!==article.id)) return null;
+        } else if (!study || study.articleId!==article.id || this._editableStudy(study.id).error || shareId!==null || annotation.articleCommentId || (annotation.visibility && annotation.visibility!=='Private')) return null;
+        const anchor=annotation.anchorJson;
+        if (annotation.type!=='Bookmark' && (!anchor || !anchor.selectedText?.trim() || anchor.coordinateSystem!=='page-normalized-top-left-v1' || !Array.isArray(anchor.rects) || !anchor.rects.length || anchor.rects.some(r=>![r.x,r.y,r.width,r.height].every(Number.isFinite)||r.x<0||r.y<0||r.width<=0||r.height<=0||r.x+r.width>1.00001||r.y+r.height>1.00001))) return null;
         const newId = (this.data.pdfAnnotations.reduce((m, a) => Math.max(m, parseInt(a.id) || 0), 1000)) + 1;
         const record = {
             id: newId,
             articleId: parseInt(annotation.articleId),
             authorId: this.getCurrentUserId(),
-            userStudyId: parseInt(annotation.userStudyId),
+            userStudyId: study ? study.id : null,
             articleShareId: annotation.articleShareId ? parseInt(annotation.articleShareId) : null,
             page: parseInt(annotation.page),
             type: annotation.type, // 'Highlight' | 'Bookmark' | 'CommentAnchor'
             anchorJson: annotation.anchorJson || null,
             articleCommentId: annotation.articleCommentId || null,
-            visibility: annotation.visibility || 'Private',
-            pdfFileId: annotation.pdfFileId || null,
+            visibility: shareId===null ? 'Private' : 'Shared',
+            pdfFileId: article.pdfFileId,
             createdAt: new Date().toISOString(),
             updatedAt: null,
             rowVersion: "AAAAAAAAAAE="
@@ -793,7 +798,8 @@ class MockDataService {
     removePdfAnnotation(annotationId) {
         const a = (this.data.pdfAnnotations || []).find(x => x.id === parseInt(annotationId));
         if (!a) return false;
-        if (a.authorId !== this.getCurrentUserId()) return false;
+        if (a.authorId !== this.getCurrentUserId() || !this._canViewArticle(this.data.articles.find(x=>x.id===a.articleId))) return false;
+        if(a.type==='CommentAnchor' && !this._canWriteCommentScope(a.articleId,a.articleShareId)) return false;
         this.data.pdfAnnotations = this.data.pdfAnnotations.filter(x => x.id !== a.id);
         this.logAction('PdfAnnotationRemoved', String(a.id), 'PdfAnnotation');
         this.save();
@@ -803,8 +809,9 @@ class MockDataService {
     // --- FR-37: resume reading — persist lastReadPage on the UserStudy ---
     setLastReadPage(studyId, page) {
         const study = this.data.userStudies.find(s => s.id === parseInt(studyId));
-        if (!study || study.userId !== this.getCurrentUserId()) return false;
-        if (page < 1) return false;
+        if (!study || this._editableStudy(studyId).error) return false;
+        if (!Number.isInteger(Number(page)) || Number(page)<1) return false;
+        if(study.lastReadPage===Number(page))return true;
         study.lastReadPage = parseInt(page);
         this.save();
         return true;
@@ -812,6 +819,7 @@ class MockDataService {
 
     // --- Feedback (FR-31) ---
     getFeedbacksForStudy(studyId) {
+        if (!this._me() || !this.data.userStudies.some(s=>s.id===Number(studyId)&&s.userId===this.getCurrentUserId())) return [];
         const grants = (this.data.studyReviewGrants || []).filter(g => g.userStudyId === parseInt(studyId));
         const grantIds = grants.map(g => g.id);
         return (this.data.summaryFeedbacks || []).filter(fb => grantIds.includes(fb.studyReviewGrantId));
@@ -1035,29 +1043,36 @@ class MockDataService {
     }
 
     // --- Comments / discussion threads (FR-26, FR-27, BR-28, BR-29) ---
-    getCommentsForShare(shareId) {
-        return (this.data.articleComments || [])
-            .filter(c => c.articleShareId === parseInt(shareId) && !c.isDeleted)
-            .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+    // FR-26/27 / BR-27..30: owner can read historical periods, recipients only their active ViewComment period.
+    _canReadCommentScope(articleId, shareId) {
+        const article=this.data.articles.find(a=>a.id===Number(articleId));
+        if (!this._canViewArticle(article)) return false;
+        const uid=this.getCurrentUserId();
+        if (shareId==null) return article.ownerUserId===uid;
+        const share=this.data.articleShares.find(x=>x.id===Number(shareId)&&x.articleId===article.id);
+        return !!(share && (article.ownerUserId===uid || (share.recipientUserId===uid&&!share.revokedAt&&share.permission==='ViewComment')));
     }
-
-    getCommentsForArticle(articleId, includeHidden) {
-        const article = this.data.articles.find(a => a.id === parseInt(articleId));
-        if (!article) return [];
-        const userId = this.getCurrentUserId();
-        const isOwner = article.ownerUserId === userId;
-        return (this.data.articleComments || []).filter(c => {
-            if (c.articleId !== parseInt(articleId)) return false;
-            if (c.isDeleted) return false;
-            if (c.isHidden && !isOwner && c.authorId !== userId) return false;
-            if (includeHidden) return true;
-            return true;
-        }).sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+    _canWriteCommentScope(articleId,shareId) {
+        if (!this._canReadCommentScope(articleId,shareId)) return false;
+        if (shareId==null) return true;
+        const share=this.data.articleShares.find(x=>x.id===Number(shareId));
+        return !share.revokedAt && share.permission==='ViewComment' && this.data.users.some(u=>u.id===share.recipientUserId&&u.isActive);
+    }
+    _canReadComment(comment) {
+        if (!comment || comment.isDeleted || !this._canReadCommentScope(comment.articleId,comment.articleShareId)) return false;
+        const article=this.data.articles.find(a=>a.id===comment.articleId);
+        return !comment.isHidden || article.ownerUserId===this.getCurrentUserId() || comment.authorId===this.getCurrentUserId();
+    }
+    getCommentsForShare(shareId) {
+        return this.data.articleComments.filter(c=>c.articleShareId===Number(shareId)&&this._canReadComment(c)).sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt));
+    }
+    getCommentsForArticle(articleId,includeHidden) {
+        return this.data.articleComments.filter(c=>c.articleId===Number(articleId)&&this._canReadComment(c)&&(includeHidden||!c.isHidden)).sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt));
     }
 
     addComment(articleId, articleShareId, content, parentCommentId) {
         const trimmed = (content || '').trim();
-        if (!trimmed) return null;
+        if (!trimmed || trimmed.length > 5000 || !this._canWriteCommentScope(articleId,articleShareId===''?null:articleShareId)) return null;
         const article = this.data.articles.find(a => a.id === parseInt(articleId));
         if (!article) return null;
         const userId = this.getCurrentUserId();
@@ -1088,7 +1103,7 @@ class MockDataService {
         if (parentCommentId) {
             const parent = (this.data.articleComments || []).find(c =>
                 c.id === parseInt(parentCommentId) && c.articleId === parseInt(articleId));
-            if (!parent || parent.isDeleted) return null;
+            if (!this._canReadComment(parent)) return null;
             const parentShareId = parent.articleShareId === null ? null : parent.articleShareId;
             const myShareId = targetShare ? targetShare.id : null;
             if (String(parentShareId) !== String(myShareId)) return null;
@@ -1117,7 +1132,7 @@ class MockDataService {
     deleteComment(commentId) {
         const comment = (this.data.articleComments || []).find(c => c.id === parseInt(commentId));
         if (!comment || comment.isDeleted) return false;
-        if (comment.authorId !== this.getCurrentUserId()) return false;
+        if (comment.authorId !== this.getCurrentUserId() || !this._canWriteCommentScope(comment.articleId,comment.articleShareId)) return false;
         comment.isDeleted = true;
         comment.deletedAt = new Date().toISOString();
         this.logAction('CommentDeleted', String(comment.id), 'ArticleComment');
@@ -1130,7 +1145,7 @@ class MockDataService {
         const comment = (this.data.articleComments || []).find(c => c.id === parseInt(commentId));
         if (!comment) return false;
         const article = this.data.articles.find(a => a.id === comment.articleId);
-        if (!article || article.ownerUserId !== this.getCurrentUserId()) return false;
+        if (!article || comment.isDeleted || article.ownerUserId !== this.getCurrentUserId() || !this._canWriteCommentScope(comment.articleId,comment.articleShareId)) return false;
         comment.isHidden = !comment.isHidden;
         comment.updatedAt = new Date().toISOString();
         this.logAction(comment.isHidden ? 'CommentHidden' : 'CommentUnhidden', String(comment.id), 'ArticleComment');
@@ -1153,7 +1168,10 @@ class MockDataService {
         if(supervisorId!==this.getCurrentUserId()||!this._me()?.roles.includes("Supervisor"))return [];
         return (this.data.studyReviewGrants || [])
             .filter(g => g.supervisorUserId === supervisorId && !g.revokedAt)
-            .map(g => this._enrichGrant(g));
+            .map(g => { const x=this._enrichGrant(g); return {...x,
+                study:g.canViewStatus && x.study ? {id:x.study.id,status:x.study.status,startedAt:x.study.startedAt,completedAt:x.study.completedAt} : null,
+                article:x.article ? {id:x.article.id,title:x.article.title,isDeleted:x.article.isDeleted} : null,
+                feedbacks:g.canViewSummary ? x.feedbacks : [], feedbackCount:g.canViewSummary ? x.feedbackCount : 0}; });
     }
 
     _enrichGrant(grant) {
@@ -1176,22 +1194,27 @@ class MockDataService {
 
     createReviewGrant(userStudyId, supervisorUserId, canViewSummary, canViewStatus) {
         const study = this.data.userStudies.find(s => s.id === parseInt(userStudyId));
-        if (!study || study.userId !== this.getCurrentUserId()) return null;
+        if (!study || this._editableStudy(userStudyId).error || supervisorUserId === this.getCurrentUserId()) return null;
         const supervisor = this.data.users.find(u =>
             u.id === supervisorUserId && u.isActive && u.roles.indexOf('Supervisor') >= 0
         );
         if (!supervisor) return null;
         if (!canViewSummary && !canViewStatus) return null;
 
-        // BR-32: revoke any existing active grant to same supervisor for this study
+        // FR-28 / BR-32: update the active grant in place; preserve feedback linkage.
         const existing = (this.data.studyReviewGrants || []).find(g =>
             g.userStudyId === parseInt(userStudyId) &&
             g.supervisorUserId === supervisorUserId &&
             !g.revokedAt
         );
         if (existing) {
-            existing.revokedAt = new Date().toISOString();
-            this.logAction('ReviewGrantRevoked', String(existing.id), 'StudyReviewGrant');
+            if (existing.canViewSummary === !!canViewSummary && existing.canViewStatus === !!canViewStatus) return existing;
+            existing.canViewSummary = !!canViewSummary;
+            existing.canViewStatus = !!canViewStatus;
+            existing.updatedAt = new Date().toISOString();
+            this.logAction('ReviewGrantUpdated', String(existing.id), 'StudyReviewGrant');
+            this.save();
+            return existing;
         }
 
         const newId = (this.data.studyReviewGrants.reduce((m, g) => Math.max(m, parseInt(g.id) || 0), 700)) + 1;
@@ -1215,7 +1238,7 @@ class MockDataService {
         const grant = (this.data.studyReviewGrants || []).find(g => g.id === parseInt(grantId));
         if (!grant || grant.revokedAt) return false;
         const study = this.data.userStudies.find(s => s.id === grant.userStudyId);
-        if (!study || study.userId !== this.getCurrentUserId()) return false;
+        if (!study || study.userId !== this.getCurrentUserId() || !this._me()?.roles.includes("Student")) return false;
         grant.revokedAt = new Date().toISOString();
         this.logAction('ReviewGrantRevoked', String(grant.id), 'StudyReviewGrant');
         this.save();
@@ -1274,11 +1297,21 @@ class MockDataService {
         return feedback;
     }
 
+    // BR-35: historical feedback is immutable when the summary version or permission changes.
+    _canModifyFeedback(feedback) {
+        if (!feedback || feedback.isRetracted || !this._me()?.roles.includes('Supervisor')) return false;
+        const grant = this.data.studyReviewGrants.find(g=>g.id===feedback.studyReviewGrantId);
+        if (!grant || grant.revokedAt || !grant.canViewSummary || grant.supervisorUserId!==this.getCurrentUserId()) return false;
+        const summary=this.data.summaries.find(x=>x.userStudyId===grant.userStudyId);
+        const revision=this.data.summaryRevisions.find(x=>x.id===feedback.summaryRevisionId);
+        const study=this.data.userStudies.find(x=>x.id===grant.userStudyId);
+        const article=this.data.articles.find(x=>x.id===study?.articleId);
+        return !!(summary && revision && revision.summaryId===summary.id && revision.versionNo===summary.currentVersion && article && !article.isDeleted);
+    }
+
     retractFeedback(feedbackId) {
         const feedback = (this.data.summaryFeedbacks || []).find(f => f.id === parseInt(feedbackId));
-        if (!feedback || feedback.isRetracted) return false;
-        const grant = (this.data.studyReviewGrants || []).find(g => g.id === feedback.studyReviewGrantId);
-        if (!grant || grant.supervisorUserId !== this.getCurrentUserId()) return false;
+        if (!this._canModifyFeedback(feedback)) return false;
         feedback.isRetracted = true;
         feedback.retractedAt = new Date().toISOString();
         feedback.updatedAt = new Date().toISOString();
@@ -1394,7 +1427,7 @@ class MockDataService {
         if (!trimmed) return false;
         const comment = (this.data.articleComments || []).find(c => c.id === parseInt(commentId));
         if (!comment || comment.isDeleted) return false;
-        if (comment.authorId !== this.getCurrentUserId()) return false;
+        if (comment.authorId !== this.getCurrentUserId() || !this._canWriteCommentScope(comment.articleId,comment.articleShareId)) return false;
         if (trimmed.length > 5000) return false; // spec §14.5: 5000-char cap
         comment.content = trimmed;
         comment.updatedAt = new Date().toISOString();
@@ -1406,7 +1439,7 @@ class MockDataService {
     // --- Single enriched review grant (P-27), supervisor-gated ---
     getGrantById(grantId) {
         const grant = (this.data.studyReviewGrants || []).find(g => g.id === parseInt(grantId));
-        if (!grant) return null;
+        if (!grant || grant.revokedAt) return null;
         // Only the supervisor holding this grant may open P-27 (FR-29)
         if (grant.supervisorUserId !== this.getCurrentUserId() || !this._me()?.roles.includes("Supervisor")) return null;
         const enriched = this._enrichGrant(grant);
@@ -1430,6 +1463,9 @@ class MockDataService {
             : [];
         return {
             ...enriched,
+            study: grant.canViewStatus && study ? {id:study.id, status:study.status, startedAt:study.startedAt, completedAt:study.completedAt} : null,
+            article: article ? {id:article.id,title:article.title,isDeleted:article.isDeleted} : null,
+            feedbacks: grant.canViewSummary ? enriched.feedbacks : [],
             summary: summary,
             revisions: revisions,
             attachments: attachments,
@@ -1441,10 +1477,7 @@ class MockDataService {
     //     grant still active, revision unchanged, score 1..5 or empty ---
     updateFeedback(feedbackId, text, score) {
         const feedback = (this.data.summaryFeedbacks || []).find(f => f.id === parseInt(feedbackId));
-        if (!feedback || feedback.isRetracted) return false;
-        const grant = (this.data.studyReviewGrants || []).find(g => g.id === feedback.studyReviewGrantId);
-        if (!grant || grant.revokedAt) return false;
-        if (grant.supervisorUserId !== this.getCurrentUserId()) return false;
+        if (!this._canModifyFeedback(feedback)) return false;
         const trimmed = (text || '').trim();
         if (!trimmed) return false; // BR-34: non-empty text
         if (score !== null && score !== undefined && score !== '') {
