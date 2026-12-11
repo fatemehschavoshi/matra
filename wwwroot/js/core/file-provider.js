@@ -87,7 +87,7 @@
         if (!blob || !blob.size || blob.size > 25 * 1024 * 1024) throw new Error('size');
         var signature = new TextDecoder().decode(await blob.slice(0,1024).arrayBuffer());
         if (signature.indexOf('%PDF-') < 0) throw new Error('type');
-        var lib = window.pdfjsLib || await import('/lib/pdfjs/reader.mjs');
+        var lib = window.pdfjsLib || await (window.matraPdfModule || import('/lib/pdfjs/reader.mjs'));
         var task = await lib.openMatraPdf(await blob.arrayBuffer());
         try {
             var doc = task.doc, pages=[];
@@ -132,6 +132,24 @@
         const blob=await getFile(storedFile.id);
         return blob&&blob.size===storedFile.size&&window.db.canReadFile(storedFile.id)?{url:URL.createObjectURL(blob),source:'idb'}:null;
     }
+    // FR-33 / BR-44: return bytes only after checking the article and file permission.
+    async function readPdfBytes(article, file, signal) {
+        const allowed=()=>article && file && article.pdfFileId===file.id && window.db?._canViewArticle(window.db.data.articles.find(a=>a.id===article.id)) && window.db.canReadFile(file.id);
+        if(!allowed()) throw Object.assign(new Error('PDF access denied'),{code:'forbidden'});
+        let bytes;
+        if(isSeedFile(file.id)) {
+            const response=await fetch('/samples/'+encodeURIComponent(file.originalName),{signal,cache:'no-store'});
+            if(!response.ok) throw new Error('PDF HTTP '+response.status);
+            bytes=await response.arrayBuffer();
+        } else {
+            const blob=await getFile(file.id);
+            if(!blob || blob.size!==file.size) throw Object.assign(new Error('PDF bytes missing or size mismatch'),{code:'missing'});
+            bytes=await blob.arrayBuffer();
+        }
+        if(!allowed()) throw Object.assign(new Error('PDF access revoked'),{code:'forbidden'});
+        if(!new TextDecoder().decode(bytes.slice(0,1024)).includes('%PDF-')) throw new Error('Invalid PDF signature');
+        return bytes;
+    }
     async function resolveFileBlob(file) {
         if(!file || !window.db?.canReadFile(file.id))return null;
         let blob=null;
@@ -146,6 +164,7 @@
     window.sasFiles = {
         clearFiles,
         resolveFileBlob: resolveFileBlob,
+        readPdfBytes: readPdfBytes,
         putFile: putFile,
         getFile: getFile,
         deleteFile: deleteFile,

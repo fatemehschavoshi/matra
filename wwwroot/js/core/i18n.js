@@ -121,25 +121,23 @@
         html.setAttribute('dir', rtl ? 'rtl' : 'ltr');
     }
 
-    let pendingFormEdit = false;
-    function markPending(e) {
-        if (e.isTrusted && e.target.matches('form input:not([type=hidden]), form textarea, form select, #articleTitle, #articleAuthors, #articleYear, #articleDoi, #articleAbstract, #articleSourceUrl, #categoryChecks input')) pendingFormEdit = true;
-    }
-    document.addEventListener('input', markPending);
-    document.addEventListener('change', markPending);
-
+    let switching=false;
     async function setLang(lang, opts) {
         if (lang !== 'fa' && lang !== 'en') return false;
-        if (lang === activeLang) return true;
-        // Preserve unsaved form values by refusing a destructive reload; drafts already
-        // persisted by the study workspace are not affected. No secrets are copied.
-        if (pendingFormEdit || window.sasArticleDraftDirty) {
-            window.alert(activeLang === 'fa' ? 'ابتدا تغییرات فرم را ذخیره کنید یا از فرم خارج شوید؛ سپس زبان را تغییر دهید.' : 'Save your form changes or leave the form before switching language.');
-            return false;
-        }
-        persistLang(lang);
-        window.location.replace(window.location.href);
-        return true;
+        if (lang === activeLang || switching) return true;
+        switching=true;
+        // Credential/file inputs must never be copied into web storage. In those
+        // cases translate in place, preserving the actual input elements.
+        const inPlace=async()=>{
+            document.documentElement.classList.add('sas-switching');
+            try{await waitForCss(lang);activeLang=lang;persistLang(lang);applyHtmlAttrs(lang);swapBootstrapCss(lang);apply();refreshDocumentTitle();for(const cb of listeners){try{cb(lang);}catch(e){console.error('Language refresh',e);}}return true;}
+            finally{document.documentElement.classList.remove('sas-switching');}
+        };
+        try{
+            if(window.sasLanguageState?.sensitivePending())return await inPlace();
+            try{await window.sasLanguageState?.save();}catch(e){console.warn('Could not snapshot view; preserving it in place',e);return await inPlace();}
+            persistLang(lang);window.location.replace(window.location.href);return true;
+        }finally{switching=false;}
     }
 
     // ---------- DOM translation ----------

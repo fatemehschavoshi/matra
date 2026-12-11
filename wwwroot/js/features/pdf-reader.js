@@ -105,19 +105,9 @@
         try {
             await getPdfModule();
             if(!allowed()){showError(tr('error.forbidden','Access denied'));return;}
-            let url = null;
-            if (window.sasFiles) {
-                const resolved = await window.sasFiles.resolvePdfUrl(currentArticle, storedFile);
-                url = resolved ? resolved.url : null;
-            }
-            if (!url) {
-                showError(tr('reader.file_missing', 'فایل این مقاله در این مرورگر در دسترس نیست (مثلاً پس از پاک‌کردن داده مرورگر). دوباره از صفحه ویرایش مقاله بارگذاری کنید.'));
-                return;
-            }
-            if(url.startsWith("blob:")) window.addEventListener("pagehide",()=>URL.revokeObjectURL(url),{once:true});
             bindToolbar();
             renderPanel();
-            await loadPdf(url);
+            await loadPdf(storedFile);
         } catch(error){console.error('[MATRA PDF] module or file resolution',error);showError(tr('reader.load_error','PDF could not be loaded.'));}
     }
 
@@ -140,12 +130,12 @@
     // render instead of racing it.
     let renderSeq = 0;
 
-    async function loadPdf(url) {
+    async function loadPdf(storedFile) {
         try {
             if(!allowed()){showError(tr('error.forbidden','Access denied'));return;}
             const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),15000);
             let bytes;
-            try{const response=await fetch(url,{signal:controller.signal});if(!response.ok)throw Error('PDF HTTP '+response.status);bytes=await response.arrayBuffer();}
+            try{bytes=await window.sasFiles.readPdfBytes(currentArticle,storedFile,controller.signal);}
             catch(error){console.error('[MATRA PDF] Fetch',error);throw error;}finally{clearTimeout(timeout);}
             if(!allowed()){showError(tr('error.forbidden','Access denied'));return;}
             const loadingTask=await pdfjsLib.openMatraPdf(bytes);
@@ -169,10 +159,13 @@
                 startPage = currentStudy.lastReadPage;
                 toast('info', tr('reader.resumed', 'از آخرین صفحه مطالعه‌شده ادامه داده شد.') + ' (' + fn(startPage) + ')');
             }
+            const state=window.sasLanguageState?.takeExtra('reader');
+            if(state && Number.isInteger(state.page) && state.page>0 && state.page<=pdfDoc.numPages){startPage=state.page;scale=Math.min(4,Math.max(.25,Number(state.scale)||1));}
             await goToPage(startPage);
+            window.sasLanguageState?.register('reader',()=>({page:currentPageNum,scale}));
         } catch (e) {
             console.error('PDF load error:', e);
-            showError(tr('reader.load_error', 'خطا در بارگذاری فایل PDF'));
+            showError(e.code==='forbidden'?tr('error.forbidden','Access denied'):e.code==='missing'?tr('reader.file_missing','File unavailable'):tr('reader.load_error', 'خطا در بارگذاری فایل PDF'));
         }
     }
 
@@ -202,6 +195,8 @@
         removeOverlay('searchLayer');
         canvas.height = Math.ceil(viewport.height);
         canvas.width = Math.ceil(viewport.width);
+        canvas.style.width=viewport.width+'px';canvas.style.height=viewport.height+'px';
+        canvas.style.maxWidth='none';
         const renderTask=page.render({ canvas: canvas, canvasContext: ctx, viewport: viewport });
         let deadline;
         try{await Promise.race([renderTask.promise,new Promise((_,reject)=>{deadline=setTimeout(()=>{renderTask.cancel();reject(new Error('PDF render timed out'));},20000);})]);}

@@ -64,7 +64,8 @@ else
 // through UseExceptionHandler instead.
 app.UseStatusCodePagesWithReExecute("/errors/{0}");
 
-app.UseHttpsRedirection();
+// Local HTTP demo uses the selected launch profile; HTTPS remains enabled in production.
+if (!app.Environment.IsDevelopment()) app.UseHttpsRedirection();
 // PDF.js uses ES modules and a module worker. Explicit MIME mapping avoids local server differences.
 var staticTypes = new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider();
 staticTypes.Mappings[".mjs"] = "text/javascript";

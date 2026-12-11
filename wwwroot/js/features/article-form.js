@@ -173,6 +173,22 @@ document.addEventListener('DOMContentLoaded', async () => {
     dropZone.addEventListener('drop', (e) => { if (e.dataTransfer.files.length) handlePdfFile(e.dataTransfer.files[0]); });
     fileInput.addEventListener('change', () => { if (fileInput.files.length) handlePdfFile(fileInput.files[0]); fileInput.value = ''; });
 
+    // Restore a language-switch draft after categories and current PDF have hydrated.
+    const draft=window.sasLanguageState?.takeExtra('article');
+    if(draft){
+        for(const [id,value] of Object.entries(draft.fields||{})){const el=document.getElementById(id);if(el)el.value=value;}
+        catWrap.querySelectorAll('input').forEach(el=>el.checked=(draft.categories||[]).includes(el.value));
+        removedExistingPdf=!!draft.removed;
+        if(draft.fileKey){const blob=await window.sasFiles.getFile(draft.fileKey);if(blob)currentPdfFile=new File([blob],draft.name,{type:'application/pdf'});await window.sasFiles.deleteFile(draft.fileKey);}
+        refreshCurrentPdf();
+    }
+    window.sasLanguageState?.register('article',async()=>{
+        const fields={};['articleTitle','articleAuthors','articleYear','articleDoi','articleAbstract','articleSourceUrl'].forEach(id=>fields[id]=document.getElementById(id).value);
+        const out={fields,categories:[...catWrap.querySelectorAll('input:checked')].map(el=>el.value),removed:removedExistingPdf};
+        if(currentPdfFile){out.fileKey='language-draft:'+userId+':'+MODE+':'+(EDIT_ID||'new');out.name=currentPdfFile.name;if(!await window.sasFiles.putFile(out.fileKey,currentPdfFile))throw Error('Draft file storage unavailable');}
+        return out;
+    });
+
     // ---------- validation (spec 5.2) ----------
     function markInvalid(el, on) {
         el.classList.toggle('is-invalid', !!on);

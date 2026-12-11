@@ -214,6 +214,7 @@ const SasReport = (() => {
     function bindFilters(rootId, onApply) {
         const root = document.getElementById(rootId);
         if (!root) return;
+        window.sasLanguageState?.restore(root);
         const fromEl = root.querySelector('[data-rf="from"]');
         const toEl = root.querySelector('[data-rf="to"]');
         root.querySelectorAll('[data-rquick]').forEach(btn => {
