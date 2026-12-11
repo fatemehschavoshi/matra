@@ -164,18 +164,9 @@
         els.forEach(function (el) { io.observe(el); });
     }
 
-    // SC-01..06: interactive presentation of the existing workflow.
-    function bindHowSteps(){
-        const cards=[...document.querySelectorAll('[data-how-step]')],detail=document.getElementById('rc3HowDetail');if(!cards.length||!detail)return;
-        let active=0;const en=()=>window.i18n.getLang()==='en';const icons=['person-plus','file-earmark-plus','book','journal-text','share'];
-        const examples=[['نام، ایمیل و گذرواژه ← حساب پژوهشگر','Name, email and password → researcher account'],['عنوان و دسته علمی ← مقاله در صف مطالعه','Title and category → queued article'],['صف مطالعه ← در حال مطالعه ← تمام‌شده','Queued → reading → completed'],['خلاصه مستقل + یادداشت خصوصی + پیوست','Personal summary + private notes + attachments'],['مجوز مشاهده / نظر یا بررسی استاد','View / comment permission or supervisor review']];
-        function draw(){const i=active+1;cards.forEach((c,j)=>{c.classList.toggle('is-active',j===active);c.setAttribute('aria-pressed',String(j===active));});detail.replaceChildren();const graphic=document.createElement('div');graphic.className='rc3-how-icon';graphic.innerHTML='<i aria-hidden="true" class="bi bi-'+icons[active]+'"></i>';const content=document.createElement('div');const title=document.createElement('h3');title.className='h5';title.textContent=window.i18n.t('home.how'+i+'_title');const text=document.createElement('p');text.className='text-secondary mb-2';text.textContent=window.i18n.t('home.how'+i+'_desc');const ex=document.createElement('p');ex.className='rc3-how-example mb-0';ex.textContent=examples[active][en()?1:0];content.append(title,text,ex);const nav=document.createElement('div');nav.className='d-flex gap-2 flex-wrap';for(const [n,label,disabled] of [[-1,en()?'Previous':'مرحله قبل',active===0],[1,en()?'Next':'مرحله بعد',active===4]]){const b=document.createElement('button');b.type='button';b.className='btn btn-sm btn-outline-primary';b.textContent=label;b.disabled=disabled;b.onclick=()=>{active+=n;draw();cards[active].focus({preventScroll:true});};nav.append(b);}detail.append(graphic,content,nav);}
-        cards.forEach((c,j)=>c.addEventListener('click',()=>{active=j;draw();}));window.i18n.onLangChange(draw);draw();
-    }
     async function boot() {
         applyRoleCtas();
         bindBackToTop();
-        bindHowSteps();
         if(window.db) await window.db.init();
         bindCountUp();
         fetch('/data/content/public-content.json')

@@ -9,31 +9,43 @@
    bookmarks, highlights, anchored comments). Annotations are stored with
    page-normalized coordinates so they never move when zoom changes. *@
 
-<div class="container-fluid p-0 reader-root">
+<div class="container-fluid p-0 reader-root" data-reader-release="1.0.1">
     <!-- Toolbar -->
     <div class="reader-toolbar">
         <div class="reader-identity min-w-0">
             <a href="#" id="backLink" class="btn btn-sm reader-back" data-i18n-attrs="title=common.back;aria-label=common.back" title="بازگشت" aria-label="بازگشت"><i class="bi bi-arrow-return-left" aria-hidden="true"></i></a><div class="reader-article-info min-w-0"><h5 class="fw-bold mb-0 text-truncate" id="articleTitle" data-i18n="reader.title_default">عنوان مقاله</h5>
-            <small class="text-secondary" id="articleInfo"></small></div>
+            <small class="text-secondary" id="articleInfo"></small></div><small class="reader-release" title="MATRA Reader 1.0.1">v1.0.1</small>
         </div>
+        <div id="readerTimerSlot">
+            <div class="reader-session-time" data-timer-state="loading">
+                <span class="reader-session-label" title="Reading time"><i class="bi bi-clock" aria-hidden="true"></i></span>
+                <strong class="reader-session-value" dir="ltr">00:00:00</strong>
+                <span class="reader-session-status" role="status"></span>
+                <div class="reader-session-actions">
+                    <button type="button" class="btn btn-sm" id="readerTimerToggle" aria-label="Pause" title="Pause" disabled><i class="bi bi-pause-fill" aria-hidden="true"></i></button>
+                    <button type="button" class="btn btn-sm" id="readerTimerReset" aria-label="Reset" title="Reset" disabled><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i></button>
+                </div>
+            </div>
+        </div>
+        <div class="reader-controls" id="readerControls">
         <div class="reader-navigation d-flex gap-2 align-items-center flex-wrap">
-            <button class="btn btn-sm btn-outline-secondary" id="prevPage" data-i18n-attrs="aria-label=reader.prev" aria-label="صفحه قبلی"><i class="bi bi-chevron-right"></i> <span data-i18n="common.previous">قبلی</span></button>
+            <button class="btn btn-sm btn-outline-secondary" id="prevPage" data-i18n-attrs="aria-label=reader.prev;title=reader.prev" aria-label="صفحه قبلی" title="صفحه قبلی"><i class="bi bi-chevron-left"></i> <span data-i18n="common.previous">قبلی</span></button>
             <span class="text-nowrap" data-i18n-attrs="title=reader.page" title="شماره صفحه">
-                <span data-i18n="reader.page_word">صفحه</span>
-                <input type="number" id="currentPage" class="reader-pageinput form-control form-control-sm d-inline-block" min="1" value="1" />
-                <span data-i18n="reader.of">از</span> <span id="totalPages">۰</span>
+                <span class="visually-hidden" data-i18n="reader.page_word">صفحه</span>
+                <input type="number" id="currentPage" aria-label="شماره صفحه" data-i18n-attrs="aria-label=reader.page" class="reader-pageinput form-control form-control-sm d-inline-block" min="1" value="1" />
+                <span aria-hidden="true">/</span> <span id="totalPages">۰</span>
             </span>
-            <button class="btn btn-sm btn-outline-secondary" id="nextPage" data-i18n-attrs="aria-label=reader.next" aria-label="صفحه بعدی"><span data-i18n="common.next">بعدی</span> <i class="bi bi-chevron-left"></i></button>
+            <button class="btn btn-sm btn-outline-secondary" id="nextPage" data-i18n-attrs="aria-label=reader.next;title=reader.next" aria-label="صفحه بعدی" title="صفحه بعدی"><span data-i18n="common.next">بعدی</span> <i class="bi bi-chevron-right"></i></button>
 
             <div class="vr mx-1 d-none d-sm-block"></div>
             <button class="btn btn-sm btn-outline-secondary" id="zoomOut" data-i18n-attrs="aria-label=reader.zoom_out;title=reader.zoom_out" aria-label="کوچک‌نمایی" title="کوچک‌نمایی">−</button>
             <span id="zoomLevel" class="text-secondary small" style="min-width:44px;text-align:center;">100%</span>
             <button class="btn btn-sm btn-outline-secondary" id="zoomIn" data-i18n-attrs="aria-label=reader.zoom_in;title=reader.zoom_in" aria-label="بزرگ‌نمایی" title="بزرگ‌نمایی">+</button>
-            <button class="btn btn-sm btn-outline-secondary" id="fitWidth" data-i18n-attrs="title=reader.fit_width" title="تطبیق عرض"><i class="bi bi-arrows-angle-expand"></i></button>
-            <button class="btn btn-sm btn-outline-secondary" id="fitPage" data-i18n-attrs="title=reader.fit_page" title="تطبیق صفحه"><i class="bi bi-aspect-ratio"></i></button>
+            <button class="btn btn-sm btn-outline-secondary" id="fitWidth" data-i18n-attrs="title=reader.fit_width;aria-label=reader.fit_width" title="تطبیق عرض"><i class="bi bi-arrows-angle-expand"></i></button>
+            <button class="btn btn-sm btn-outline-secondary" id="fitPage" data-i18n-attrs="title=reader.fit_page;aria-label=reader.fit_page" title="تطبیق صفحه"><i class="bi bi-aspect-ratio"></i></button>
 
             <div class="vr mx-1 d-none d-sm-block"></div>
-            <button class="btn btn-sm btn-outline-secondary" id="bookmarkBtn" data-i18n-attrs="title=reader.add_bookmark" title="نشانک این صفحه"><i class="bi bi-bookmark-plus"></i></button>
+            <button class="btn btn-sm btn-outline-secondary" id="bookmarkBtn" aria-label="نشانک این صفحه" title="نشانک این صفحه"><i class="bi bi-bookmark-plus"></i></button>
 
             <!-- Reading tone (issue 16): Paper / Sepia / Night for the paper area,
                  independent of the dashboard theme. -->
@@ -50,7 +62,7 @@
             <button class="btn btn-sm btn-outline-secondary" id="focusModeBtn" data-i18n-attrs="title=reader.focus_mode;aria-label=reader.focus_mode" title="حالت مطالعه متمرکز"><i class="bi bi-binoculars"></i></button>
             
         </div>
-        <div id="readerTimerSlot"></div>
+        </div>
     </div>
     <button type="button" class="btn btn-sm reader-exit-focus" id="exitFocusBtn" data-i18n="reader.exit_focus">خروج از حالت متمرکز</button>
 
@@ -123,6 +135,10 @@
     </div>
 </div>
 
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/reader-workspace-v101.css" asp-append-version="true" />
+}
+
 @section Scripts {
     <script>
         window.articleId = @Model.ArticleId;
@@ -161,6 +177,6 @@
             });
         })();
     </script>
-    <script src="~/js/features/pdf-reader.js" asp-append-version="true" defer></script>
-    <script src="~/js/features/reader-session.js" asp-append-version="true" defer></script>
+    <script src="~/js/features/pdf-reader-v101.js" asp-append-version="true" defer></script>
+    <script src="~/js/features/reader-session-v101.js" asp-append-version="true" defer></script>
 }
