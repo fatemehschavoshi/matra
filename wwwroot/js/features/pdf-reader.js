@@ -43,16 +43,23 @@
     }
     function toast(type, msg) { if (window.sasToast) window.sasToast({ type: type, message: msg }); }
 
+    const diag=window.__matraPdfDiag ||= {stages:[]};
+    const bi=(fa,en)=>document.documentElement.lang==='en'?en:fa;
+    function fail(stage,error,message){
+        const detail={stage:error?.matraStage||stage,message:String(error?.message||error),name:error?.name||'Error'};
+        diag.failure=detail;console.error('[MATRA PDF]',detail,error);
+        showError(message||(error?.name==='PasswordException'?bi('فایل PDF رمزگذاری شده است. نسخه بدون رمز را وارد کنید.','Password-protected PDF. Please use an unlocked copy.'):bi('فایل PDF باز نشد. جزئیات خطا را بررسی کنید.','PDF could not be opened. See error details.')),JSON.stringify(detail,null,2));
+    }
     // FR-33: module failures remain visible in Console; the UI receives a localized error.
     async function getPdfModule(){
         if(window.pdfjsLib)return window.pdfjsLib;
-        const lib=await (window.matraPdfModule || import('/lib/pdfjs/reader.mjs?v=6.5.438-f10'));
+        let lib;try{lib=await (window.matraPdfModule || import('/lib/pdfjs/reader.mjs?v=6.5.438-f11'));}catch(e){e.matraStage="module-import";throw e;}
         window.pdfjsLib=lib;return lib;
     }
 
     async function boot() {
         if(window.matchMedia('(max-width: 767.98px)').matches)document.querySelector('.reader-body')?.classList.add('panel-closed');
-        await window.db.init();
+        try{await window.db.init();}catch(e){fail("db-init",e,bi("داده‌های سامانه بارگذاری نشدند؛ خطا مربوط به فایل PDF نیست.","Application data could not load; this is not a PDF error."));return;}
         const userId = window.db.getCurrentUserId();
         currentArticle = window.db.data.articles.find(a => a.id === window.articleId);
         if (!currentArticle) { showError(tr('reader.not_found', 'مقاله یافت نشد.')); return; }
@@ -109,13 +116,14 @@
             bindToolbar();
             renderPanel();
             await loadPdf(storedFile);
-        } catch(error){console.error('[MATRA PDF] module or file resolution',error);showError(tr('reader.load_error','PDF could not be loaded.'));}
+        } catch(error){fail('module-or-ui-init',error);}
     }
 
-    function showError(html) {
+    function showError(html,detail) {
         failed=true; pendingRender=null;setControls(false);container.setAttribute('aria-busy','false');
         document.dispatchEvent(new Event('sas-pdf-error'));
         container.innerHTML = '<div class="text-center p-5 w-100"><i class="bi bi-file-earmark-x display-4 text-secondary d-block mb-3"></i><h5>' + esc(html) + '</h5></div>';
+        if(detail){const details=document.createElement('details');details.className='m-3 text-start';const summary=document.createElement('summary');summary.textContent=bi('جزئیات فنی خطا','Technical error details');const pre=document.createElement('pre');pre.id='readerErrorDetail';pre.dir='ltr';pre.style.whiteSpace='pre-wrap';pre.textContent=detail;details.append(summary,pre);container.append(details);}
         document.getElementById('readerPanel').style.display = 'none';
         document.getElementById('panelToggle').style.display = 'none';
         const retry=document.createElement('button');retry.type='button';retry.className='btn btn-primary mt-3';retry.textContent=document.documentElement.lang==='en'?'Try again':'تلاش مجدد';retry.onclick=()=>location.reload();container.append(retry);
@@ -137,7 +145,7 @@
             const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),15000);
             let bytes;
             try{bytes=await window.sasFiles.readPdfBytes(currentArticle,storedFile,controller.signal);}
-            catch(error){console.error('[MATRA PDF] Fetch',error);throw error;}finally{clearTimeout(timeout);}
+            catch(error){error.matraStage='file-fetch';throw error;}finally{clearTimeout(timeout);}
             if(!allowed()){showError(tr('error.forbidden','Access denied'));return;}
             const loadingTask=await pdfjsLib.openMatraPdf(bytes);
             if(!allowed()){await loadingTask.destroy();showError(tr('error.forbidden','Access denied'));return;}
@@ -170,24 +178,24 @@
             if(state?.search){document.getElementById('searchText').value=state.search;}
             window.sasLanguageState?.register('reader',()=>({page:currentPageNum,scale,search:document.getElementById('searchText').value,panelClosed:document.querySelector('.reader-body').classList.contains('panel-closed')}));
         } catch (e) {
-            console.error('PDF load error:', e);
-            showError(e.code==='forbidden'?tr('error.forbidden','Access denied'):e.code==='missing'?tr('reader.file_missing','File unavailable'):tr('reader.load_error', 'خطا در بارگذاری فایل PDF'));
+            fail('load',e,e.code==='forbidden'?tr('error.forbidden','Access denied'):e.code==='missing'?tr('reader.file_missing','File unavailable'):undefined);
         }
     }
 
-    let pendingRender = null, rendering = false;
+    let pendingRender = null, rendering = false, renderPromise=null;
     async function renderPage(num) {
         if(failed)return;
         pendingRender = num;
-        if (rendering) return;
+        if (rendering) return renderPromise;
         rendering = true;
-        try {
+        renderPromise=(async()=>{try {
             while (pendingRender !== null) {
                 const page = pendingRender; pendingRender = null;
                 await drawPage(page);
             }
-        } catch(e) { console.error('PDF page render failed',e); showError(tr('reader.load_error','خطا در بارگذاری فایل PDF')); }
-        finally { rendering=false; }
+        } catch(e) { fail('render',e); }
+        finally { rendering=false; }})();
+        return renderPromise;
     }
     async function drawPage(num) {
         if (!pdfDoc || failed) return;
@@ -262,7 +270,7 @@
 
         let content;
         try { content = await page.getTextContent(); }
-        catch (e) { console.error('[MATRA PDF] Text extraction',e);return; }
+        catch (e) { console.error('[MATRA PDF] Text extraction',e);diag.textLayerError=String(e.message||e);toast('warning',bi('صفحه نمایش داده شد اما استخراج متن ممکن نیست.','Page rendered, but text extraction failed.'));return; }
         if (!content || !content.items.length) return;
 
         const layer = document.createElement('div');
@@ -302,7 +310,7 @@
                 });
             }
         } catch (e) {
-            console.warn('text layer render failed', e);
+            console.warn('text layer render failed', e);diag.textLayerError=String(e.message||e);toast('warning',bi('انتخاب متن این صفحه در دسترس نیست.','Text selection is unavailable for this page.'));
             return;
         }
         positionLayer(layer);
@@ -399,7 +407,9 @@
     // BUG-12: phrase search over NORMALIZED page text (whole page joined),
     // so a phrase split across PDF text items still matches; the counter is
     // the number of real occurrences, not the number of matching items.
+    let searchSeq=0;
     async function runSearch(query) {
+        const seq=++searchSeq;
         const q = normalizeText(query);
         const box = document.getElementById('searchResults');
         if (!q || !pdfDoc || !allowed()) { searchHits=[];searchHitIndex=-1;box.innerHTML = ''; updateSearchCount();removeOverlay('searchLayer');return; }
@@ -408,6 +418,7 @@
         const hasAnyText = [];
         for (let p = 1; p <= pdfDoc.numPages; p++) {
             const text = await getPageText(p);
+            if(seq!==searchSeq||!allowed())return;
             if (text) hasAnyText.push(p);
             let from = 0, idx;
             while ((idx = text.indexOf(q, from)) >= 0) {
@@ -415,6 +426,7 @@
                 from = idx + q.length;
             }
         }
+        if(seq!==searchSeq)return;
         box.innerHTML = '';
         updateSearchCount();
         if (searchHits.length === 0) {
@@ -432,7 +444,7 @@
             row.className = 'search-hit border rounded p-2 mb-1 small';
             row.innerHTML = '<i class="bi bi-file-text me-1"></i>' + esc(tr('reader.page_word', 'صفحه')) + ' ' + fn(p) +
                 ' <span class="text-secondary">(' + fn(byPage[p].length) + ')</span>';
-            row.addEventListener('click', () => { goToPage(p); highlightSearchHits(p, query); });
+            row.tabIndex=0;row.setAttribute('role','button');const jump=async()=>{await goToPage(p);if(seq===searchSeq&&currentPageNum===p)highlightSearchHits(p,query);};row.addEventListener('click',jump);row.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jump();}});
             box.appendChild(row);
         });
         stepSearch(1);
@@ -449,7 +461,7 @@
         const hit = searchHits[searchHitIndex];
         goToPage(hit.page).then(() => {
             const q = document.getElementById('searchText').value.trim();
-            highlightSearchHits(hit.page, q);
+            if(currentPageNum===hit.page && searchHits[searchHitIndex]===hit)highlightSearchHits(hit.page, q);
         });
         document.getElementById('searchCount').textContent =
             (fn(searchHitIndex + 1) + '/' + fn(searchHits.length));
@@ -460,9 +472,10 @@
     // full-width band at the matched line (the canvas is an image; precise
     // per-glyph boxes would need the text layer geometry per item).
     async function highlightSearchHits(pageNum, query) {
+        if (!pdfDoc || failed || currentPageNum!==pageNum) return;
+        const seq=searchSeq,renderId=renderSeq;
+        const q = normalizeText(query);if(!q)return;
         removeOverlay('searchLayer');
-        if (!pdfDoc) return;
-        const q = normalizeText(query);
         const pageText = await getPageText(pageNum);
         const matches = [];
         let from = 0, idx;
@@ -473,6 +486,8 @@
         if (!matches.length) return;
         const page = await pdfDoc.getPage(pageNum);
         const content = await page.getTextContent();
+        if(failed||seq!==searchSeq||renderId!==renderSeq||currentPageNum!==pageNum)return;
+        removeOverlay('searchLayer');
         const layer = document.createElement('div');
         layer.className = 'pdf-highlight-layer';
         layer.id = 'searchLayer';
@@ -717,8 +732,8 @@
     }
 
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => { boot().catch(e=>{console.error(e);showError(tr("reader.load_error","PDF could not be loaded."));}); bindSelectionTools(); });
+        document.addEventListener('DOMContentLoaded', () => { boot().catch(e=>{fail("boot",e);}); bindSelectionTools(); });
     } else {
-        boot().catch(e=>{console.error(e);showError(tr("reader.load_error","PDF could not be loaded."));}); bindSelectionTools();
+        boot().catch(e=>{fail("boot",e);}); bindSelectionTools();
     }
 })();

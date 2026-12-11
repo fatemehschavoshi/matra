@@ -69,7 +69,15 @@ if (!app.Environment.IsDevelopment()) app.UseHttpsRedirection();
 // PDF.js uses ES modules and a module worker. Explicit MIME mapping avoids local server differences.
 var staticTypes = new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider();
 staticTypes.Mappings[".mjs"] = "text/javascript";
-app.UseStaticFiles(new StaticFileOptions { ContentTypeProvider = staticTypes });
+app.UseStaticFiles(new StaticFileOptions
+{
+    ContentTypeProvider = staticTypes,
+    OnPrepareResponse = ctx =>
+    {
+        if (ctx.Context.Request.Path.StartsWithSegments("/lib/pdfjs"))
+            ctx.Context.Response.Headers["Cache-Control"] = "no-cache";
+    }
+});
 
 // Request localization MUST come before routing so culture is resolved per request.
 app.UseRequestLocalization();

@@ -162,6 +162,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 esc(tr('form.pdf_size_error', 'حجم فایل حداکثر ۲۵ مگابایت است.') + ' (' + fn((file.size / 1048576).toFixed(1)) + ' MB)') + '</span>';
             currentPdfFile = null; return;
         }
+        if(!file.size){feedback.textContent=tr('form.pdf_invalid','Invalid PDF');currentPdfFile=null;return;}
         currentPdfFile = file; window.sasArticleDraftDirty=true;
         refreshCurrentPdf();
     }
@@ -260,6 +261,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         submitting=true;
         const btn=document.getElementById('submitArticleBtn'); btn.disabled=true;
         const snapshot=JSON.stringify(window.db.data);
+        const originalButton=btn.innerHTML;btn.innerHTML='<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>'+esc(tr('common.loading','Loading…'));btn.setAttribute('aria-busy','true');
         window.db._batching=true;
         let newFileId=null;
         try {
@@ -284,8 +286,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             window.db._batching=false;
             if(e.message!=="storage_conflict")window.db.data=JSON.parse(snapshot);
             if(newFileId) await window.sasFiles.deleteFile(newFileId);
-            const msg=e.message==='annotated_file'?tr('form.pdf_annotated_warning','فایل دارای حاشیه‌نویسی است؛ نسخه متفاوت را به‌عنوان مقاله جدا ثبت کنید.'):e.message==='storage'?tr('error.file_storage','ذخیره فایل ناموفق بود.'):e.message==='type'?tr('form.pdf_invalid','فایل PDF نامعتبر است.'):window.i18n.getLang()==='en'?'The article could not be saved. Reload and try again.':'ذخیره مقاله انجام نشد. صفحه را بازخوانی و دوباره تلاش کنید.';
-            toast('danger',msg); submitting=false;btn.disabled=false;
+            const msg=e.message==='annotated_file'?tr('form.pdf_annotated_warning','فایل دارای حاشیه‌نویسی است؛ نسخه متفاوت را به‌عنوان مقاله جدا ثبت کنید.'):e.message==='storage'?tr('error.file_storage','ذخیره فایل ناموفق بود.'):e.message==='type'?tr('form.pdf_invalid','فایل PDF نامعتبر است.'):e.message==='pdf_password'?(window.i18n.getLang()==='en'?'Use an unlocked PDF.':'نسخه PDF بدون رمز را انتخاب کنید.'):e.message==='pdf_engine'?(window.i18n.getLang()==='en'?'PDF engine failed. Open /pdf-diagnostics.html for details.':'پردازش PDF ناموفق بود. برای تشخیص خطا صفحه /pdf-diagnostics.html را باز کنید.'):e.message==='size'?tr('form.pdf_size_error','PDF exceeds the size limit.'):window.i18n.getLang()==='en'?'The article could not be saved. Reload and try again.':'ذخیره مقاله انجام نشد. صفحه را بازخوانی و دوباره تلاش کنید.';
+            toast('danger',msg); submitting=false;btn.disabled=false;btn.innerHTML=originalButton;btn.removeAttribute('aria-busy');
         }
     }
 

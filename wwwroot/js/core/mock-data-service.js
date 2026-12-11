@@ -12,10 +12,21 @@ class MockDataService {
     async init() {
         if (this._initializing) return this._initializing;
         if (this._ready && this.data) return;
-        this._initializing = this._initialize().then(()=>{this._ready=true;}).finally(() => { this._initializing = null; });
+        this._initializing = this._initialize().then(()=>{this._ready=true;}).catch(e=>{this._reportInitializationError(e);throw e;}).finally(() => { this._initializing = null; });
         return this._initializing;
     }
 
+    // Fail closed on invalid data, but give the user a recovery path without erasing scientific work.
+    _reportInitializationError(error) {
+        if(typeof document==='undefined'||!document.body||document.getElementById('sasDatasetError'))return;
+        const en=window.i18n?.getLang()==='en';const box=document.createElement('section');box.id='sasDatasetError';box.className='alert alert-danger m-3';box.setAttribute('role','alert');
+        const title=document.createElement('p');title.className='mb-2';title.textContent=en?'Application data could not load. Existing data was not erased.':'داده‌های سامانه بارگذاری نشدند. اطلاعات قبلی حذف نشده‌اند.';box.append(title);
+        const details=document.createElement('details');const summary=document.createElement('summary');summary.textContent=en?'Technical details':'جزئیات فنی';const pre=document.createElement('pre');pre.style.whiteSpace='pre-wrap';pre.dir='ltr';pre.textContent=String(error?.message||error);details.append(summary,pre);box.append(details);
+        const retry=document.createElement('button');retry.type='button';retry.className='btn btn-sm btn-outline-danger mt-2 me-2';retry.textContent=en?'Retry':'تلاش مجدد';retry.onclick=()=>location.reload();box.append(retry);
+        let raw;try{raw=localStorage.getItem(this.storageKey);}catch(e){}
+        if(raw){const save=document.createElement('button');save.type='button';save.className='btn btn-sm btn-outline-secondary mt-2';save.textContent=en?'Export local data for recovery':'دریافت نسخه پشتیبان داده محلی';save.onclick=()=>{const a=document.createElement('a');const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));a.href=url;a.download='matra-local-recovery.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};box.append(save);}
+        document.body.prepend(box);
+    }
     async _initialize() {
         const stored = localStorage.getItem(this.storageKey);
         this._lastStored=stored;
@@ -39,11 +50,6 @@ class MockDataService {
             } catch (e) {
                 console.error('MockDataService init failed', e);
                 this.data = null;
-                if(typeof document!=='undefined' && !document.getElementById('sasDatasetError')) {
-                    const box=document.createElement('div');box.id='sasDatasetError';box.className='alert alert-danger m-3';box.setAttribute('role','alert');
-                    box.textContent=window.i18n?.getLang()==='en'?'Sample data could not be loaded. Reload the page to retry.':'داده‌های آزمایشی بارگذاری نشدند. برای تلاش مجدد صفحه را بازخوانی کنید.';
-                    document.body.prepend(box);
-                }
                 throw e;
             }
         }
@@ -654,7 +660,7 @@ class MockDataService {
             return {error:'annotated_file'}; // BR-06: never destroy other users' annotations
         }
         let inspected;
-        try { inspected=await window.sasFiles.inspectPdf(file); } catch(e){ return {error:'type'}; }
+        try { inspected=await window.sasFiles.inspectPdf(file); } catch(e){ console.error('[MATRA PDF] upload inspection',e);return {error:e.name==='PasswordException'?'pdf_password':e.message==='type'||e.name==='InvalidPDFException'?'type':e.message==='size'?'size':'pdf_engine'}; }
         const id=this.data.storedFiles.reduce((m,f)=>Math.max(m,Number(f.id)||0),900)+1;
         if (!await window.sasFiles.putFile(id,file)) return {error:'storage'};
         const before=JSON.stringify(this.data);

@@ -34,7 +34,9 @@
             };
             req.onsuccess = function () { resolve(req.result); };
             req.onerror = function () { reject(req.error); };
+            req.onblocked = function () { reject(new Error("IndexedDB blocked by another tab")); };
         });
+        dbPromise=dbPromise.catch(e=>{dbPromise=null;throw e;});
         return dbPromise;
     }
 
@@ -87,7 +89,7 @@
         if (!blob || !blob.size || blob.size > 25 * 1024 * 1024) throw new Error('size');
         var signature = new TextDecoder().decode(await blob.slice(0,1024).arrayBuffer());
         if (signature.indexOf('%PDF-') < 0) throw new Error('type');
-        var lib = window.pdfjsLib || await (window.matraPdfModule || import('/lib/pdfjs/reader.mjs?v=6.5.438-f10'));
+        var lib = window.pdfjsLib || await (window.matraPdfModule || import('/lib/pdfjs/reader.mjs?v=6.5.438-f11'));
         var task = await lib.openMatraPdf(await blob.arrayBuffer());
         try {
             var doc = task.doc, pages=[];
@@ -125,7 +127,7 @@
      * demo files. NEVER a generic fallback sample (BUG-08) — resolves null
      * when the real file is gone, so the reader shows an honest error.
      */
-    function isSeedFile(id){ const seeds=window.db && window.db.seedFileIds; return seeds ? seeds.has(Number(id)) : [901,902,903,904].includes(Number(id)); }
+    function isSeedFile(id){ const seeds=window.db && window.db.seedFileIds; return seeds ? seeds.has(Number(id)) : [901, 902, 903, 904, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010, 3011, 3012].includes(Number(id)); }
     async function resolvePdfUrl(article, storedFile) {
         if(!storedFile || !article || article.pdfFileId!==storedFile.id || !window.db?.canReadFile(storedFile.id))return null;
         if(isSeedFile(storedFile.id))return {url:'/samples/'+encodeURIComponent(storedFile.originalName),source:'samples'};

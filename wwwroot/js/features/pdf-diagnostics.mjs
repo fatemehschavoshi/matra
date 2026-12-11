@@ -1,0 +1,16 @@
+// Diagnostic only; no mutations of the scientific dataset or browser storage.
+const byId=id=>document.getElementById(id), out=byId('report'), status=byId('status'), canvas=byId('preview');
+const base=new URL('../../',import.meta.url);let running=false;
+const timeout=ms=>typeof AbortSignal.timeout==='function'?AbortSignal.timeout(ms):undefined;
+const api=()=>({promiseTry:typeof Promise.try,toHex:typeof Uint8Array.prototype.toHex,fromBase64:typeof Uint8Array.fromBase64,sumPrecise:typeof Math.sumPrecise,upsert:typeof Map.prototype.getOrInsertComputed,iterator:typeof Iterator,setIntersection:typeof Set.prototype.intersection});
+async function run(file=null){if(running)return;running=true;byId('sample').disabled=byId('file').disabled=true;canvas.hidden=true;status.textContent='در حال بررسی…';let task;const report={browser:navigator.userAgent,secureContext:isSecureContext,featuresBefore:api(),source:file?'selected PDF':'sample',resources:[]};
+try{
+ for(const path of ['lib/pdfjs/assets-config.json','lib/pdfjs/compat.mjs','lib/pdfjs/reader.mjs','lib/pdfjs/pdf.min.mjs','lib/pdfjs/worker.mjs','lib/pdfjs/pdf.worker.min.mjs','data/seed-file-ids.json','data/dataset.json','data/registered-users.json','samples/sample-text.pdf']){
+  try{const r=await fetch(new URL(path,base),{cache:'no-store',signal:timeout(8000)});report.resources.push({path,status:r.status,mime:r.headers.get('content-type'),redirected:r.redirected});await r.body?.cancel();}catch(e){report.resources.push({path,error:String(e)});}
+ }
+ let bytes;if(file){if(!file.size||file.size>25*1024*1024)throw Error('Invalid file size');bytes=await file.arrayBuffer();}else{const r=await fetch(new URL('samples/sample-text.pdf',base),{cache:'no-store',signal:timeout(10000)});if(!r.ok)throw Error('Sample HTTP '+r.status);bytes=await r.arrayBuffer();}
+ if(!new TextDecoder().decode(bytes.slice(0,1024)).includes('%PDF-'))throw Error('Invalid PDF signature');
+ const lib=await import(new URL('lib/pdfjs/reader.mjs?v=6.5.438-f11',base));report.preflight=lib.matraPdfPreflight();task=await lib.openMatraPdf(bytes);report.mode=task.mode;report.pages=task.doc.numPages;
+ const page=await task.doc.getPage(1),viewport=page.getViewport({scale:0.9});canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);await page.render({canvas,canvasContext:canvas.getContext('2d'),viewport}).promise;canvas.hidden=false;report.textItems=(await page.getTextContent()).items.length;report.result='SUCCESS';status.textContent='آزمون موفق بود.';
+}catch(e){report.result='FAILED';report.error={name:e.name,message:e.message,stage:e.matraStage||null,stack:e.stack};status.textContent='آزمون ناموفق بود؛ نتیجه را کپی کنید.';}finally{if(task)await task.destroy();report.diagnostics=globalThis.__matraPdfDiag||null;out.textContent=JSON.stringify(report,null,2);running=false;byId('sample').disabled=byId('file').disabled=false;}}
+byId('sample').onclick=()=>run();byId('file').onchange=e=>{const f=e.target.files[0];if(f)run(f);};byId('copy').onclick=async()=>{try{await navigator.clipboard.writeText(out.textContent);status.textContent='نتیجه کپی شد.';}catch(e){const range=document.createRange();range.selectNodeContents(out);getSelection().removeAllRanges();getSelection().addRange(range);status.textContent='نتیجه انتخاب شد؛ Ctrl+C بزنید.';}};
