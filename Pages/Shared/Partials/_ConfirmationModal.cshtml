@@ -118,7 +118,7 @@
             var cancelBtn = document.getElementById('sasPromptCancel');
             if (!titleEl || !inputEl || !okBtn) { if (cb) cb(null); return; }
             titleEl.textContent = opts.title || '';
-            inputEl.value = '';
+            inputEl.value = typeof opts.value === 'string' ? opts.value : '';
             if (opts.placeholder) inputEl.setAttribute('placeholder', opts.placeholder);
             else inputEl.removeAttribute('placeholder');
             okBtn.textContent = opts.confirmText || (window.i18n ? window.i18n.t('common.confirm') : 'OK');

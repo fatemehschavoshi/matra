@@ -8,6 +8,9 @@
  */
 window.SAS_TRANSLATIONS = {
     fa: {
+        "rc3.reading_trend": "زمان فعال مطالعه",
+        "rc3.reading_trend_sub": "دقیقه مطالعه در ۳۰ روز اخیر",
+
         "settings.demo_reset_title": "داده‌های آزمایشی",
         "settings.demo_reset_help": "بازنشانی، تغییرات علمی و فایل‌های محلی این مرورگر را پاک می‌کند و داده‌های نمونه جدید را جایگزین می‌کند.",
         "settings.demo_reset": "بازنشانی داده‌های آزمایشی",
@@ -1370,6 +1373,9 @@ window.SAS_TRANSLATIONS = {
     },
 
     en: {
+        "rc3.reading_trend": "Active reading time",
+        "rc3.reading_trend_sub": "Minutes of reading over the last 30 days",
+
         "settings.demo_reset_title": "Demo data",
         "settings.demo_reset_help": "Reset removes local research changes and uploaded files, and restores the latest sample data.",
         "settings.demo_reset": "Reset demo data",

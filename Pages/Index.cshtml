@@ -188,14 +188,15 @@
             @for (int i = 1; i <= 5; i++)
             {
                 <div class="col-md-6 col-lg">
-                    <div class="app-card h-100 p-4 text-center hover-lift">
-                        <div class="how-step-num">@i</div>
-                        <h5 class="fw-bold mb-2" data-i18n="home.how@(i)_title"></h5>
-                        <p class="text-secondary small mb-0" data-i18n="home.how@(i)_desc"></p>
-                    </div>
+                    <button type="button" class="app-card h-100 w-100 p-4 text-center rc3-how-step" data-how-step="@i" aria-controls="rc3HowDetail" aria-pressed="false">
+                        <span class="how-step-num d-inline-flex">@i</span>
+                        <span class="h5 d-block fw-bold mb-2" data-i18n="home.how@(i)_title"></span>
+                        <span class="d-block text-secondary small mb-0" data-i18n="home.how@(i)_desc"></span>
+                    </button>
                 </div>
             }
         </div>
+        <div id="rc3HowDetail" class="app-card mt-4 p-4 rc3-how-detail" aria-live="polite"></div>
     </div>
 </section>
 

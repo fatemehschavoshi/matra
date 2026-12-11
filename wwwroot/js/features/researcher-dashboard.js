@@ -71,7 +71,7 @@ function initDashboard() {
     if (trendCtx) {
         const T = window.sasCharts ? window.sasCharts.theme() : null;
         const brand = T ? T.primary : '#5546D9';
-        const trendData = buildTrendData(myStudies,data.auditLogs.filter(e=>e.actorUserId===userId));
+        const trendData = buildTrendData(myStudies,data.auditLogs.filter(e=>e.actorUserId===userId));const records=window.sasActivity.records().filter(r=>r.userId===userId);const readingMinutes=Array.from({length:30},(_,i)=>{const d=new Date();d.setDate(d.getDate()-29+i);return Math.round(records.filter(r=>r.day===window.sasActivity.day(d)).reduce((a,r)=>a+r.seconds,0)/6)/10;});
         const gradient = trendCtx.getContext('2d').createLinearGradient(0, 0, 0, 320);
         gradient.addColorStop(0, hexToRgba(brand, 0.28));
         gradient.addColorStop(1, hexToRgba(brand, 0.02));
@@ -81,24 +81,7 @@ function initDashboard() {
             type: 'line',
             data: {
                 labels: trendData.labels,
-                datasets: [{
-                    label: tr('dashboard.trend_added', 'مطالعات اضافه‌شده'),
-                    data: trendData.values,
-                    borderColor: brand,
-                    backgroundColor: gradient,
-                    fill: true,
-                    tension: 0.4,
-                    borderWidth: 2.5,
-                    pointRadius: 4,
-                    pointHoverRadius: 8,
-                    pointBackgroundColor: '#fff',
-                    pointBorderColor: brand,
-                    pointBorderWidth: 2,
-                    pointHoverBorderWidth: 4,
-                    pointHoverBackgroundColor: brand,
-                    pointHitRadius: 18
-                },{label:tr('dashboard.trend_started','شروع مطالعه'),data:trendData.started,borderColor:'#159F9C',backgroundColor:'rgba(21,159,156,.10)',fill:true,tension:.4,borderWidth:2,pointRadius:2,pointHoverRadius:5},
-                {label:tr('dashboard.trend_completed','تکمیل مطالعه'),data:trendData.completed,borderColor:'#D96389',backgroundColor:'rgba(217,99,137,.10)',fill:true,tension:.4,borderWidth:2,pointRadius:2,pointHoverRadius:5}]
+                datasets: [{label:window.i18n.getLang()==='en'?'Reading time (min)':'زمان مطالعه (دقیقه)',data:readingMinutes,matraUnit:window.i18n.getLang()==='en'?'min':'دقیقه',borderColor:brand,backgroundColor:gradient,fill:true,tension:.25,borderWidth:2,pointRadius:2}]
             },
             options: chartOptions(320, {
                 legend: true,
@@ -114,7 +97,7 @@ function initDashboard() {
                 callbacks: {
                     label: function (ctx) {
                         var v = ctx.parsed.y;
-                        return ' ' + (ctx.dataset.label || '') + ': ' + fn(v);
+                        return ' ' + (ctx.dataset.label || '') + ': ' + new Intl.NumberFormat(window.i18n.getLang()==='en'?'en':'fa',{maximumFractionDigits:1}).format(v);
                     }
                 }
             });

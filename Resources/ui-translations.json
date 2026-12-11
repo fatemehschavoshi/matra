@@ -1208,7 +1208,9 @@
     "dashboard.advanced_analytics": "تحلیل پیشرفته فعالیت‌ها",
     "dashboard.recent_feedback": "آخرین بازخوردها",
     "common.continue": "ادامه",
-    "common.total": "مجموع"
+    "common.total": "مجموع",
+    "rc3.reading_trend": "زمان فعال مطالعه",
+    "rc3.reading_trend_sub": "دقیقه مطالعه در ۳۰ روز اخیر"
   },
   "en": {
     "dashboard.trend_added": "Studies added",
@@ -2419,6 +2421,8 @@
     "dashboard.advanced_analytics": "Advanced activity analytics",
     "dashboard.recent_feedback": "Recent feedback",
     "common.continue": "Continue",
-    "common.total": "Total"
+    "common.total": "Total",
+    "rc3.reading_trend": "Active reading time",
+    "rc3.reading_trend_sub": "Minutes of reading over the last 30 days"
   }
 }
