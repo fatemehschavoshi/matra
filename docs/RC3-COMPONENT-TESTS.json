@@ -1,0 +1,117 @@
+[
+  {
+    "test": "JSON Schema original",
+    "passed": true,
+    "detail": "16 collections"
+  },
+  {
+    "test": "All sample PDFs open and render",
+    "passed": true,
+    "detail": "16"
+  },
+  {
+    "test": "Chromium Reader UI fallback fixture",
+    "passed": true,
+    "detail": "direct PDF 204, JSON transport, fallback wrapper, resume, navigation, zoom, search, bookmark, reading ledger"
+  },
+  {
+    "test": "RC3 annotation tools",
+    "passed": true,
+    "detail": "free drawing, schema, undo/redo, rotation, authorized JSON export, continuous/spread and single modes"
+  },
+  {
+    "test": "PDF compatibility with missing runtime APIs in fallback realm",
+    "passed": true,
+    "detail": "{'polyfilled': ['try', 'withResolvers', 'sumPrecise', 'toHex', 'fromBase64', 'getOrInsertComputed', 'getOrInsert', 'getOrInsertComputed', 'getOrInsert', 'intersection', 'Iterator', 'join'], 'mode': 'main-thread'}"
+  },
+  {
+    "test": "All 16 sample PDFs through PDF.js canvas",
+    "passed": true,
+    "detail": "{'rendered': 16, 'scanned_text_items': 0}"
+  },
+  {
+    "test": "Real File upload inspection and invalid signature",
+    "passed": true,
+    "detail": "{'pages': 4, 'hasText': True, 'rejectsFake': True}"
+  },
+  {
+    "test": "researcher analytics fixture",
+    "passed": true,
+    "detail": "8 charts, KPIs, period switch, full monthly calendar"
+  },
+  {
+    "test": "supervisor analytics fixture",
+    "passed": true,
+    "detail": "5 charts, KPIs, period switch, full monthly calendar"
+  },
+  {
+    "test": "admin analytics fixture",
+    "passed": true,
+    "detail": "7 charts, KPIs, period switch, full monthly calendar"
+  },
+  {
+    "test": "External tooltip and viewport bounds",
+    "passed": true,
+    "detail": "actual Chart.js external tooltip, metric, unit and bounds"
+  },
+  {
+    "test": "Language-switch snapshot of real input",
+    "passed": true,
+    "detail": "typed query and view state serialized without domain changes"
+  },
+  {
+    "test": "Chromium report filters and CSV fixture",
+    "passed": true,
+    "detail": "counts, filters, chart legend, CSV"
+  },
+  {
+    "test": "Chromium article library fixture",
+    "passed": true,
+    "detail": "folder view and filter persistence"
+  },
+  {
+    "test": "Chromium confirmation modal fixture",
+    "passed": true,
+    "detail": "countdown, Escape cancels, confirm once"
+  },
+  {
+    "test": "Researcher dashboard hierarchy",
+    "passed": true,
+    "detail": "two primary charts; advanced content lazily mounted and destroyed; feedback and resume link"
+  },
+  {
+    "test": "RC3 duration chart and role isolation",
+    "passed": true,
+    "detail": "120 actual seconds = 2 minutes; other user excluded"
+  },
+  {
+    "test": "Persian mobile calendar",
+    "passed": true,
+    "detail": "Persian dates, monthly cells, today, selection, mobile calendar width"
+  },
+  {
+    "test": "Landing glow isolation",
+    "passed": true,
+    "detail": "only explicit landing card gets pointer tracking; dashboard stat card untouched"
+  },
+  {
+    "test": "articles report fixture",
+    "passed": true,
+    "detail": "base count and empty interval"
+  },
+  {
+    "test": "studies report fixture",
+    "passed": true,
+    "detail": "base count and empty interval"
+  },
+  {
+    "test": "collaboration report fixture",
+    "passed": true,
+    "detail": "base count and empty interval"
+  },
+  {
+    "test": "DOCX ZIP and required XML validation",
+    "passed": true,
+    "detail": "{'valid': True, 'fake': False}"
+  }
+]

@@ -1,4 +1,4 @@
-> Fixed-10: This is the historical requirements mapping, not a full acceptance result. See FIX10-QA-FA.md and ACCEPTANCE-MATRIX.csv.
+> RC3: جدول نگاشت صفحات؛ نتیجه پذیرش کامل نیست. گزارش RC3-QA-FA.md و ماتریس ACCEPTANCE-MATRIX.csv مرجع وضعیت آزمون هستند. لینک Git remote: پس از ایجاد مخزن توسط دانشجو درج شود؛ تاریخچه محلی Git در ZIP موجود است.
 
 # ماتریس تطابق صفحات با نیازمندی‌ها
 
@@ -25,17 +25,17 @@
 | P-12 | پروفایل کاربر | `/account/profile` | FR-03 | UC-01 | همه |
 | P-13 | داشبورد پژوهشگر | `/researcher/dashboard` | FR-17, FR-31 | UC-11 تا UC-13 | پژوهشگر |
 | P-14 | کتابخانه مقالات | `/researcher/articles` | FR-07, FR-13, FR-14* | UC-04 تا UC-13 | پژوهشگر |
-| P-15 | ثبت مقاله | `/researcher/articles/create` | FR-06, FR-10*, FR-12 | UC-04 تا UC-10 | پژوهشگر |
+| P-15 | ثبت مقاله | `/researcher/articles/create` | FR-06, FR-10, FR-12 | UC-04 تا UC-10 | پژوهشگر |
 | P-16 | جزئیات مقاله | `/researcher/articles/details/{articleId}` | FR-07 | UC-04 تا UC-13 | مالک/گیرنده |
-| P-17 | ویرایش مقاله | `/researcher/articles/edit/{articleId}` | FR-08, FR-10*, FR-12 | UC-04 تا UC-10 | مالک |
+| P-17 | ویرایش مقاله | `/researcher/articles/edit/{articleId}` | FR-08, FR-10, FR-12 | UC-04 تا UC-10 | مالک |
 | P-18 | مقالات آرشیوشده | `/researcher/articles/archive` | FR-15 | UC-04 تا UC-10 | مالک |
 | P-19 | مطالعات من | `/researcher/studies` | FR-17, FR-18 | UC-11 تا UC-13 | پژوهشگر |
-| P-20 | محیط مطالعه | `/researcher/studies/details/{studyId}` | FR-18 تا FR-22, FR-28, FR-31 | UC-11 تا UC-16 | صاحب مطالعه (+ استاد مجاز، فقط‌خواندنی) |
+| P-20 | محیط مطالعه | `/researcher/studies/details/{studyId}` | FR-18 تا FR-22, FR-28, FR-31 | UC-11 تا UC-16 | صاحب مطالعه؛ استاد از P-27 و با مجوز مستقل |
 | P-21 | تاریخچه مطالعات | `/researcher/studies/history` | FR-19 | UC-13 | پژوهشگر |
 | P-22 | مرکز اشتراک‌گذاری | `/researcher/sharing` | FR-23 تا FR-25 | UC-17 تا UC-19 | پژوهشگر |
 | P-23 | مدیریت اشتراک مقاله | `/researcher/articles/sharing/{articleId}` | FR-23, FR-24, FR-25 | UC-17 تا UC-19 | مالک مقاله |
 | P-24 | گفت‌وگوی مقاله | `/researcher/articles/discussion/{articleId}` | FR-26, FR-27 | UC-17 تا UC-19 | مالک / گیرنده ViewComment |
-| P-25 | مجوزهای بررسی استاد | `/researcher/reviewgrants` | FR-28 | UC-17 تا UC-19 | پژوهشگر |
+| P-25 | مجوزهای بررسی استاد | `/researcher/reviewgrants` | FR-28 | UC-20 تا UC-23 | پژوهشگر |
 | P-26 | مطالعات مجاز برای بررسی | `/supervisor/reviews` | FR-29 | UC-20 تا UC-23 | استاد مجاز |
 | P-27 | جزئیات بررسی مطالعه | `/supervisor/reviews/{grantId}` | FR-29 تا FR-32 | UC-20 تا UC-23 | استاد مجاز |
 | P-28 | PDF Reader | `/reader/{articleId}` | FR-33 تا FR-38* | UC-24 تا UC-27 | پژوهشگر دارای دسترسی |
@@ -89,3 +89,14 @@
 
 - `wwwroot/sitemap.xml` — فقط صفحات عمومی ایندکس‌پذیر (خانه، صفحات عمومی و ۶ مطلب بلاگ).
 - `wwwroot/robots.txt` — مسدودسازی `/account`, `/researcher`, `/supervisor`, `/admin`, `/reader`, `/settings`, `/errors`.
+
+## الحاقیه RC3 — فاز دوم
+
+| صفحه | تغییر RC3 | FR / BR / UC / SC | نقش |
+|---|---|---|---|
+| P-01 | پنج گام تعاملی و پیش‌نمایش مسیر | SC-01 تا SC-06 (راهنمای عمومی) | مهمان و کاربران |
+| P-13 | مدت فعال، تاریخچه، نمودار و تقویم | FR-17، FR-31؛ BR-10، BR-12؛ UC-11 تا UC-13 | پژوهشگر (Student / Student+Supervisor) |
+| P-28 | ابزارهای PDF، علامت‌های خصوصی، خروجی مستقل، پیمایش | FR-33 تا FR-38؛ BR-06، BR-31، BR-43 تا BR-45؛ UC-24 تا UC-27؛ SC-09 | مالک یا گیرنده دارای اشتراک فعال؛ نظر تنها با مجوز |
+| P-29 و P-32 تا P-36 | جداسازی گزارش‌های موضوعی و تاریخ‌های رویداد | FR-39؛ BR-42؛ UC-28 تا UC-30؛ SC-10 | Administrator؛ بدون دسترسی محتوای خصوصی |
+
+ملاحظات: زمان فعال ابزار کمکی مطالعه است و جایگزین وضعیت UserStudy نیست؛ فایل PDF ادغام‌شده، OCR و AI اضافه نشده‌اند. قواعد صرفاً سمت‌سروری (مثل ذخیره خصوصی واقعی، CSRF/Identity و کنترل درخواست سرور) در فاز دوم شبیه‌سازی می‌شوند و در فازهای بعد باید طبق معماری مصوب اجرا شوند. قرارداد داده نهایی پیشنهادی در RC3-CONTRACT-FA.md و Schemaها تعریف شده است.
