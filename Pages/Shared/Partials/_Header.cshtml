@@ -1,0 +1,146 @@
+@* Requirement: Stage 13 — Shared partial: Header (logo + mobile menu + lang + theme + user menu)
+   Mobile: hamburger opens a Bootstrap offcanvas with ALL main links (fixes the
+   audit issue "no navigation on mobile"). Guest/auth items use the same
+   sas-guest-only / sas-auth-only classes as _UserMenu so a guest never sees
+   profile/settings/logout even before JS runs. *@
+@{
+    var savedHeaderLang = Context?.Request?.Cookies["sas_lang"] ?? "fa";
+    var headerLang = (savedHeaderLang == "en") ? "en" : "fa";
+}
+<header class="public-navbar sticky-top">
+    <div class="app-container d-flex align-items-center justify-content-between py-3">
+        <div class="d-flex align-items-center gap-2">
+            <!-- Mobile hamburger (opens offcanvas nav) -->
+            <button type="button" class="icon-btn d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#sasMobileNav"
+                    data-i18n-attrs="aria-label=aria.open_menu;title=aria.open_menu" aria-label="باز کردن منو" title="منو"
+                    aria-controls="sasMobileNav">
+                <i class="bi bi-list"></i>
+            </button>
+            <a href="/" class="brandmark" aria-label="مترا" data-i18n-attrs="aria-label=aria.brand_home">
+                @{
+                    ViewData["LogoSize"] = 40;
+                }
+                @await Html.PartialAsync("~/Pages/Shared/Partials/_BrandLogo.cshtml", ViewData)
+                <span class="d-none d-md-flex flex-column lh-1">
+                    <span class="brandmark-name" data-i18n="app.name">مترا</span>
+                    <span class="brandmark-sub" data-i18n="app.subtitle">سامانه مطالعه مقالات علمی</span>
+                </span>
+            </a>
+        </div>
+
+        <!-- Desktop navigation -->
+        <nav class="public-nav-links d-none d-lg-flex align-items-center gap-2">
+            <a href="/" data-i18n="nav.home">خانه</a>
+            <a href="/about" data-i18n="nav.about">درباره ما</a>
+            <a href="/blog" data-i18n="nav.blog">وبلاگ</a>
+            <a href="/help" data-i18n="nav.guide">راهنما</a>
+            <a href="/contact" data-i18n="nav.contact">ارتباط با ما</a>
+        </nav>
+
+        <div class="d-flex align-items-center gap-2">
+            <button type="button" class="icon-btn" id="sasLangToggle" data-i18n-attrs="aria-label=aria.toggle_language;title=aria.toggle_language" aria-label="تغییر زبان" title="تغییر زبان">
+                <i class="bi bi-globe2"></i>
+            </button>
+
+            <button type="button" class="icon-btn" id="sasThemeToggle" data-i18n-attrs="aria-label=aria.toggle_theme;title=aria.toggle_theme" aria-label="تغییر تم" title="تغییر تم">
+                <i class="bi bi-moon-stars"></i>
+            </button>
+
+            <!-- Login button: guests only (mirrors _UserMenu behaviour) -->
+            <a href="/account/login" class="btn btn-primary btn-sm sas-guest-only" data-i18n="btn.login">ورود</a>
+
+            <!-- Dashboard shortcut: logged-in users only -->
+            <a href="/researcher/dashboard" class="btn btn-outline-primary btn-sm d-none d-sm-inline-flex sas-auth-only" id="sasHeaderDashBtn" data-i18n="nav.dashboard">داشبورد</a>
+
+            @await Html.PartialAsync("~/Pages/Shared/Partials/_UserMenu.cshtml")
+        </div>
+    </div>
+</header>
+
+<!-- Mobile navigation offcanvas (all main links on every screen size) -->
+<div class="offcanvas offcanvas-start sas-mobile-nav" tabindex="-1" id="sasMobileNav" aria-labelledby="sasMobileNavLabel">
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title" id="sasMobileNavLabel">
+            <i class="bi bi-compass me-1 text-brand-primary"></i><span data-i18n="aria.mobile_menu_title">منو</span>
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-i18n-attrs="aria-label=aria.close_menu" aria-label="بستن منو"></button>
+    </div>
+    <div class="offcanvas-body">
+        <nav class="sas-mobile-links d-flex flex-column gap-1">
+            <a href="/"><i class="bi bi-house me-2"></i><span data-i18n="nav.home">خانه</span></a>
+            <a href="/about"><i class="bi bi-info-circle me-2"></i><span data-i18n="nav.about">درباره ما</span></a>
+            <a href="/blog"><i class="bi bi-journal-text me-2"></i><span data-i18n="nav.blog">وبلاگ</span></a>
+            <a href="/help"><i class="bi bi-question-circle me-2"></i><span data-i18n="nav.guide">راهنما</span></a>
+            <a href="/contact"><i class="bi bi-envelope me-2"></i><span data-i18n="nav.contact">ارتباط با ما</span></a>
+            <div class="dropdown-divider my-2"></div>
+            <a href="/account/login" class="sas-guest-only"><i class="bi bi-box-arrow-in-right me-2"></i><span data-i18n="btn.login">ورود</span></a>
+            
+            <a href="@(Context.Session.GetString("UserRole") == "Administrator" ? "/admin/dashboard" : "/researcher/dashboard")" class="sas-auth-only"><i class="bi bi-speedometer2 me-2"></i><span data-i18n="nav.dashboard">داشبورد</span></a>
+            <a href="/account/profile" class="sas-auth-only"><i class="bi bi-person me-2"></i><span data-i18n="nav.profile">پروفایل</span></a>
+            <a href="#" data-sas-open-settings="1" class="sas-auth-only"><i class="bi bi-gear me-2"></i><span data-i18n="nav.settings">تنظیمات</span></a>
+            <form method="post" asp-page="/Account/Logout" class="sas-auth-only d-inline">
+                    <button type="submit" class="btn btn-link text-danger text-decoration-none p-0"><i class="bi bi-box-arrow-right me-2"></i><span data-i18n="nav.logout">خروج</span></button>
+                </form>
+        </nav>
+    </div>
+</div>
+
+<script>
+    // Header inline script — language + theme toggles + role-aware dashboard link
+    (function () {
+        function applyIcon() {
+            var themeBtn = document.getElementById('sasThemeToggle');
+            if (themeBtn && window.settings) {
+                var cur = window.settings.getCurrent().theme;
+                var icon = themeBtn.querySelector('i');
+                if (icon) {
+                    if (cur === 'system') icon.className = 'bi bi-circle-half';
+                    else {
+                        var light = ['classic', 'lavender', 'ivory'].indexOf(cur) >= 0;
+                        icon.className = light ? 'bi bi-moon-stars' : 'bi bi-sun';
+                    }
+                }
+            }
+        }
+
+        function bindToggles() {
+            applyIcon();
+            var langBtn = document.getElementById('sasLangToggle');
+            if (langBtn) {
+                langBtn.addEventListener('click', function () {
+                    if (!window.i18n) return;
+                    var cur = window.i18n.getLang();
+                    window.i18n.setLang(cur === 'fa' ? 'en' : 'fa');
+                });
+            }
+            var themeBtn = document.getElementById('sasThemeToggle');
+            if (themeBtn) {
+                themeBtn.addEventListener('click', function () {
+                    if (!window.settings) return;
+                    // cycle: classic → midnight → system → classic
+                    var order = ['classic', 'midnight', 'system'];
+                    var cur = window.settings.getCurrent().theme;
+                    var idx = order.indexOf(cur);
+                    if (idx < 0) idx = 0; // legacy values map to position 0
+                    window.settings.setTheme(order[(idx + 1) % order.length]);
+                    applyIcon();
+                });
+            }
+        }
+
+        // Header dashboard button → role-aware target (admin → /admin/dashboard)
+        function applyDashLink() {
+            var btn = document.getElementById('sasHeaderDashBtn');
+            if (!btn) return;
+            var boot = window.SAS_BOOT || {};
+            if (boot.role === 'Administrator') btn.setAttribute('href', '/admin/dashboard');
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function () { bindToggles(); applyDashLink(); });
+        } else {
+            bindToggles(); applyDashLink();
+        }
+        if (window.i18n) window.i18n.onLangChange(applyIcon);
+    })();
+</script>

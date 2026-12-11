@@ -1,0 +1,40 @@
+@page
+@model Matra.Pages.Researcher.Articles.CreateModel
+@{
+    ViewData["Title"] = "page.article_create::ثبت مقاله جدید";
+    ViewData["Breadcrumb"] = new Tuple<string, string?>[]
+        {
+            new Tuple<string, string?>("page.home::صفحه اصلی", "/"),
+            new Tuple<string, string?>("page.articles::کتابخانه مقالات", "/researcher/articles"),
+            new Tuple<string, string?>("page.article_create::ثبت مقاله جدید", null),
+        };
+    ViewData["FormMode"] = "create";
+    Layout = "~/Pages/Shared/_ResearcherLayout.cshtml";
+}
+@* Requirement: P-15 — FR-06, FR-10 (PDF upload), FR-12, BR-01..BR-08.
+   Renders the SHARED _ArticleForm partial (no duplicated form code). *@
+
+<div class="container-fluid">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title" data-i18n="form.new_article_title">ثبت مقاله علمی جدید</h1>
+            <p class="page-subtitle" data-i18n="form.create_subtitle">اطلاعات مقاله را برای افزودن به کتابخانه شخصی وارد کنید.</p>
+        </div>
+    </div>
+
+    @await Html.PartialAsync("~/Pages/Shared/Partials/_ArticleForm.cshtml")
+</div>
+
+@section Styles {
+    <style>
+        .dropzone { border-color: var(--brand-primary) !important; background: var(--brand-primary-soft); cursor: pointer; transition: background var(--transition-fast); }
+        .dropzone.dragover { background: var(--pastel-primary); }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        window.articleFormMode = 'create';
+    </script>
+    <script src="~/js/features/article-form.js" defer></script>
+}

@@ -1,0 +1,112 @@
+@page
+@model Matra.Pages.Admin.Reports.ArticlesModel
+@{
+    ViewData["Title"] = "page.report_articles::گزارش مقالات و دسته‌بندی‌ها";
+    ViewData["Breadcrumb"] = new Tuple<string, string?>[]
+        {
+            new Tuple<string, string?>("page.home::صفحه اصلی", "/"),
+            new Tuple<string, string?>("page.admin_dashboard::داشبورد مدیریت", "/admin/dashboard"),
+            new Tuple<string, string?>("page.reports::مرکز گزارش‌ها", "/admin/reports"),
+            new Tuple<string, string?>("page.report_articles::گزارش مقالات و دسته‌بندی‌ها", null),
+        };
+    Layout = "~/Pages/Shared/_AdminLayout.cshtml";
+}
+@* Requirement: P-34 (FR-39, Stage 17 §10) — Articles & categories report.
+   Multi-category articles count ONCE in the total (§10.2); the table shows
+   per-category relation counts. Archived-but-not-deleted count as existing;
+   logically deleted do NOT. Filters: createdAt range + category. *@
+
+<div class="container-fluid">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title" data-i18n="page.report_articles">گزارش مقالات و دسته‌بندی‌ها</h1>
+            <p class="page-subtitle" data-i18n="reports.articles_desc">تعداد مقالات و توزیع آن‌ها میان دسته‌های علمی</p>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="app-card p-3 mb-4" id="articlesReportFilters">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-3 col-6">
+                <label class="form-label small text-secondary" data-i18n="report.from">از تاریخ (ثبت مقاله)</label>
+                <input type="date" class="form-control form-control-sm" data-rf="from" />
+            </div>
+            <div class="col-md-3 col-6">
+                <label class="form-label small text-secondary" data-i18n="report.to">تا تاریخ</label>
+                <input type="date" class="form-control form-control-sm" data-rf="to" />
+            </div>
+            <div class="col-md-3 col-6">
+                <label class="form-label small text-secondary" data-i18n="filter.category">دسته‌بندی</label>
+                <select class="form-select form-select-sm" data-rf="category">
+                    <option value="all" data-i18n="filter.all_categories">همه دسته‌ها</option>
+                </select>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="btn-group btn-group-sm w-100" role="group">
+                    <button type="button" class="btn btn-outline-secondary" data-rquick="7">۷</button>
+                    <button type="button" class="btn btn-outline-secondary" data-rquick="30">۳۰</button>
+                    <button type="button" class="btn btn-outline-secondary" data-rquick="all" data-i18n="report.all_time">همه</button>
+                </div>
+                <div class="d-flex gap-2 mt-2">
+                    <button type="button" class="btn btn-primary btn-sm flex-grow-1" data-rf="apply" data-i18n="common.apply">اعمال</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm flex-grow-1" data-rf="reset" data-i18n="report.clear">پاک‌کردن</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div class="d-flex flex-wrap gap-1" id="articlesFilterSummary"></div>
+        <small class="text-secondary" id="articlesCalcTime"></small>
+    </div>
+
+    <!-- KPIs -->
+    <div class="row g-3 mb-4" id="articlesKpis"></div>
+
+    <!-- Charts -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-7">
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <h3 class="chart-card-title"><i class="bi bi-bar-chart-steps text-brand-primary"></i> <span data-i18n="reports.category_distribution">توزیع مقالات بر اساس دسته‌بندی</span></h3>
+                    <small class="text-secondary" data-i18n="reports.category_note">مقاله چنددسته‌ای در چند ستون شمرده می‌شود</small>
+                </div>
+                <div class="chart-wrap chart-wrap-lg"><canvas id="categoryChart" role="img" data-i18n-attrs="aria-label=reports.category_distribution"></canvas></div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <h3 class="chart-card-title"><i class="bi bi-graph-up text-brand-secondary"></i> <span data-i18n="reports.articles_trend">روند ثبت مقالات</span></h3>
+                </div>
+                <div class="chart-wrap chart-wrap-lg"><canvas id="articlesTrendChart" role="img" data-i18n-attrs="aria-label=reports.articles_trend"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stat table -->
+    <div class="app-card p-4 mb-4">
+        <h5 class="fw-bold mb-3" data-i18n="reports.stat_table_title">جدول آماری</h5>
+        <div id="articlesStatTable"></div>
+    </div>
+
+    <div class="app-card p-4">
+        <h6 class="fw-bold mb-2" data-i18n="report.calc_notes">توضیح محاسبات</h6>
+        <ul class="small text-secondary mb-0 ps-3">
+            <li data-i18n="reports.note_articles_unique">«مقالات موجود» یعنی حذف‌نشده؛ مقاله آرشیوشده هم موجود شمرده می‌شود و مقاله حذف منطقی‌شده شمرده نمی‌شود.</li>
+            <li data-i18n="reports.note_multi_cat">مقاله با چند دسته فقط یک‌بار در کل شمرده می‌شود؛ اما در جدول دسته‌ها، هر ارتباط جداگانه محاسبه می‌گردد.</li>
+            <li data-i18n="reports.note_inactive_cat">دسته غیرفعال با ارتباط قبلی در توزیع باقی می‌ماند.</li>
+        </ul>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.min.js"></script>
+    <script src="~/lib/chartjs/chartjs-helpers-shim.js"></script>
+    <script src="~/js/core/chart-theme.js"></script>
+    <script src="~/lib/chartjs/hammer.min.js"></script>
+    <script src="~/lib/chartjs/chartjs-plugin-zoom.min.js"></script>
+    <script src="~/js/core/chart-extras.js"></script>
+    <script src="~/js/features/admin-report-core.js"></script>
+    <script src="~/js/features/admin-report-articles.js"></script>
+}

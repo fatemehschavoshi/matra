@@ -1,0 +1,168 @@
+@page
+@model Matra.Pages.Supervisor.Reviews.IndexModel
+@{
+    ViewData["Title"] = "page.supervisor_reviews::بررسی‌های استاد";
+    ViewData["Breadcrumb"] = new Tuple<string, string?>[]
+        {
+            new Tuple<string, string?>("page.home::صفحه اصلی", "/"),
+            new Tuple<string, string?>("page.supervisor_reviews::بررسی‌های استاد", null),
+        };
+    Layout = "~/Pages/Shared/_ResearcherLayout.cshtml";
+}
+@* Requirement: FR-29 — P-26 list of studies the supervisor may review.
+   Shows ONLY studies with an active StudyReviewGrant (not all students).
+   Search + permission filter; the "مشاهده" action opens P-27
+   (/supervisor/reviews/{grantId}) where feedback is submitted (FR-30..32). *@
+
+<div class="container-fluid">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title" data-i18n="page.supervisor_reviews">بررسی‌های استاد</h1>
+            <p class="page-subtitle" data-i18n="reviews.subtitle">مجوزهای دریافتی از پژوهشگران برای مشاهده خلاصه یا وضعیت مطالعه.</p>
+        </div>
+    </div>
+
+    <!-- Search + permission filter -->
+    <div class="app-card p-4 mb-4">
+        <div class="row g-3 align-items-center">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="search" id="reviewsSearch" class="form-control"
+                           data-i18n-attrs="placeholder=reviews.search_ph" placeholder="جستجو بر اساس دانشجو یا مقاله..." />
+                </div>
+            </div>
+            <div class="col-md-4">
+                <select id="reviewsFilter" class="form-select">
+                    <option value="all" data-i18n="reviews.filter_all">همه مجوزها</option>
+                    <option value="summary" data-i18n="review.perm_summary">مشاهده خلاصه</option>
+                    <option value="status" data-i18n="review.perm_status">مشاهده وضعیت</option>
+                </select>
+            </div>
+            <div class="col-md-2 text-md-end">
+                <span class="badge status-badge-primary" id="reviewsCount">0</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="sas-extra-kpis" id="supervisorKpis">
+        <div class="app-card kpi-compact"><span data-i18n="dashboard.student_count">پژوهشگران دارای مجوز</span><strong id="supStudents">—</strong></div>
+        <div class="app-card kpi-compact"><span data-i18n="dashboard.review_count">مطالعات قابل بررسی</span><strong id="supReviews">—</strong></div>
+        <div class="app-card kpi-compact"><span data-i18n="dashboard.feedback_count">بازخوردهای ثبت‌شده</span><strong id="supFeedback">—</strong></div>
+        <div class="app-card kpi-compact"><span data-i18n="dashboard.avg_score">میانگین امتیاز ثبت‌شده</span><strong id="supAverage">—</strong></div>
+    </div>
+    <div class="app-card p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th data-i18n="reviews.student">دانشجو</th>
+                        <th data-i18n="reviews.article">مقاله</th>
+                        <th data-i18n="common.status">وضعیت</th>
+                        <th data-i18n="reviews.permission_type">نوع مجوز</th>
+                        <th data-i18n="common.actions">عملیات</th>
+                    </tr>
+                </thead>
+                <tbody id="grantsBody">
+                    <tr><td colspan="5" class="text-center py-4 text-secondary" data-i18n="common.loading">در حال بارگذاری...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+<section id="matraActivityAnalytics" class="matra-analysis mt-4" data-role="supervisor" aria-label="Activity analytics"></section>
+</div>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.min.js"></script>
+    <script src="~/js/core/chart-theme.js"></script>
+    <script src="~/js/core/chart-extras.js"></script>
+    <script src="~/js/features/activity-dashboard.js" asp-append-version="true"></script>
+    <script>
+        // FR-29 — supervisor reviews list (P-26); details & feedback live in P-27
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!window.db) return;
+            await window.db.init();
+            var userId = window.db.getCurrentUserId();
+            var t = window.i18n ? window.i18n.t.bind(window.i18n) : function (k, fb) { return fb || k; };
+            var fn = window.i18n && window.i18n.formatNumber ? window.i18n.formatNumber.bind(window.i18n) : function (n) { return String(n); };
+            var state = { search: '', filter: 'all' };
+
+            function esc(s) {
+                return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            }
+
+            // Gate: only supervisors see this page
+            var user = window.db.getCurrentUser();
+            if (!user || !user.roles || user.roles.indexOf('Supervisor') < 0) {
+                document.getElementById('grantsBody').innerHTML =
+                    '<tr><td colspan="5" class="text-center py-5 text-danger">' + esc(t('error.forbidden', 'دسترسی غیرمجاز.')) + '</td></tr>';
+                return;
+            }
+
+            function renderGrants() {
+                var grants = window.db.getReviewGrantsForSupervisor(userId);
+                const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
+                const grantIds=new Set(grants.filter(g=>g.canViewSummary).map(g=>g.id));
+                const feedback=window.db.data.summaryFeedbacks.filter(f=>grantIds.has(f.studyReviewGrantId)&&!f.isRetracted);
+                const scores=feedback.filter(f=>Number.isInteger(f.score)&&f.score>=1&&f.score<=5);
+                set('supStudents',fn(new Set(grants.map(g=>g.studentId).filter(Boolean)).size));set('supReviews',fn(grants.length));set('supFeedback',fn(feedback.length));set('supAverage',scores.length?fn(Math.round(scores.reduce((n,f)=>n+f.score,0)/scores.length*10)/10):'—');
+
+                if (state.search) {
+                    var q = state.search.toLowerCase();
+                    grants = grants.filter(function (g) {
+                        return ((g.studentName || '') + ' ' + ((g.article && g.article.title) || '')).toLowerCase().indexOf(q) >= 0;
+                    });
+                }
+                if (state.filter === 'summary') grants = grants.filter(function (g) { return g.canViewSummary; });
+                if (state.filter === 'status') grants = grants.filter(function (g) { return g.canViewStatus; });
+
+                document.getElementById('reviewsCount').textContent =
+                    fn(grants.length) + ' ' + t('reviews.count_unit', 'مجوز');
+
+                var body = document.getElementById('grantsBody');
+                body.innerHTML = '';
+                if (grants.length === 0) {
+                    body.innerHTML = '<tr><td colspan="5" class="text-center py-5 text-secondary">' + esc(t('reviews.no_grants', 'مجوز بررسی فعالی وجود ندارد.')) + '</td></tr>';
+                    return;
+                }
+                grants.forEach(function (g) {
+                    var study = g.study;
+                    var statusBadge = study && g.canViewStatus ? ('<span class="badge status-badge-' + study.status + '">' + esc(t('study.status.' + study.status, study.status)) + '</span>') : '—';
+
+                    // Permission type badges (P-26 spec: مشاهده خلاصه / وضعیت / هر دو)
+                    var permBadges = '';
+                    if (g.canViewSummary) permBadges += '<span class="badge status-badge-success me-1">' + esc(t('review.perm_summary', 'مشاهده خلاصه')) + '</span>';
+                    if (g.canViewStatus) permBadges += '<span class="badge status-badge-info">' + esc(t('review.perm_status', 'مشاهده وضعیت')) + '</span>';
+
+                    var tr = document.createElement('tr');
+                    tr.innerHTML =
+                        '<td>' + esc(g.studentName || '—') + '</td>' +
+                        '<td>' + esc((g.article && g.article.title) || '—') + '</td>' +
+                        '<td>' + statusBadge + '</td>' +
+                        '<td>' + permBadges + '</td>' +
+                        '<td><a class="btn btn-sm btn-primary" href="/supervisor/reviews/' + g.id + '">' +
+                            '<i class="bi bi-eye me-1"></i>' + esc(t('reviews.view_details', 'جزئیات بررسی')) + '</a></td>';
+                    body.appendChild(tr);
+                });
+            }
+
+            var searchInput = document.getElementById('reviewsSearch');
+            var debounce = null;
+            if (searchInput) {
+                searchInput.addEventListener('input', function () {
+                    clearTimeout(debounce);
+                    var val = searchInput.value;
+                    debounce = setTimeout(function () { state.search = val.trim(); renderGrants(); }, 150);
+                });
+            }
+            document.getElementById('reviewsFilter').addEventListener('change', function (e) {
+                state.filter = e.target.value;
+                renderGrants();
+            });
+
+            renderGrants();
+            if (window.i18n) window.i18n.onLangChange(renderGrants);
+        });
+    </script>
+}

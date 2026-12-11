@@ -1,0 +1,230 @@
+@page
+@model Matra.Pages.Researcher.Studies.IndexModel
+@{
+    ViewData["Title"] = "page.studies::مطالعات من";
+    ViewData["Breadcrumb"] = new Tuple<string, string?>[]
+        {
+            new Tuple<string, string?>("page.home::صفحه اصلی", "/"),
+            new Tuple<string, string?>("page.studies::مطالعات من", null),
+        };
+    Layout = "~/Pages/Shared/_ResearcherLayout.cshtml";
+}
+@* Requirement: P-19 (spec 9) — My Studies: per-status stat cards (Queued /
+   Reading / Completed), search, study-status + category filters, list with
+   summary/note/feedback indicators, link to history. Data from UserStudy
+   (NOT from the article status). *@
+
+<div class="container-fluid">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title" data-i18n="page.studies">مطالعات من</h1>
+            <p class="page-subtitle" data-i18n="studies.subtitle">مدیریت وضعیت مطالعه و ادامه فعالیت‌های پژوهشی.</p>
+        </div>
+        <a href="/researcher/studies/history" class="btn btn-outline-secondary">
+            <i class="bi bi-clock-history me-1"></i><span data-i18n="page.study_history">تاریخچه مطالعات</span>
+        </a>
+    </div>
+
+    <!-- per-status stat cards -->
+    <div class="row g-3 mb-4" id="studyStatCards">
+        <div class="col-md-4">
+            <a href="#" class="text-decoration-none stat-filter" data-status="Queued">
+                <div class="stat-card stat-card-primary p-3 h-100 d-flex align-items-center gap-3">
+                    <i class="bi bi-hourglass-split fs-3"></i>
+                    <div><div class="fs-4 fw-bold" id="statQueued">0</div><small class="text-secondary d-block" data-i18n="study.status.Queued">در صف مطالعه</small></div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="#" class="text-decoration-none stat-filter" data-status="Reading">
+                <div class="stat-card stat-card-secondary p-3 h-100 d-flex align-items-center gap-3">
+                    <i class="bi bi-book-half fs-3"></i>
+                    <div><div class="fs-4 fw-bold" id="statReading">0</div><small class="text-secondary d-block" data-i18n="study.status.Reading">در حال مطالعه</small></div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="#" class="text-decoration-none stat-filter" data-status="Completed">
+                <div class="stat-card stat-card-success p-3 h-100 d-flex align-items-center gap-3">
+                    <i class="bi bi-check-circle-fill fs-3"></i>
+                    <div><div class="fs-4 fw-bold" id="statCompleted">0</div><small class="text-secondary d-block" data-i18n="study.status.Completed">تمام‌شده</small></div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- filters -->
+    <div class="app-card p-3 mb-4">
+        <div class="row g-3">
+            <div class="col-md-5">
+                <input type="text" id="studySearch" class="form-control"
+                       data-i18n-attrs="placeholder=form.search_studies" placeholder="جستجو در عنوان مقاله..." />
+            </div>
+            <div class="col-md-3">
+                <select id="studyStatusFilter" class="form-select" data-i18n-attrs="aria-label=filter.all_status" aria-label="فیلتر وضعیت">
+                    <option value="all" data-i18n="filter.all_status">همه وضعیت‌ها</option>
+                    <option value="Queued" data-i18n="study.status.Queued">در صف مطالعه</option>
+                    <option value="Reading" data-i18n="study.status.Reading">در حال مطالعه</option>
+                    <option value="Completed" data-i18n="study.status.Completed">تمام‌شده</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <select id="studyCategoryFilter" class="form-select" data-i18n-attrs="aria-label=filter.category" aria-label="فیلتر دسته‌بندی">
+                    <option value="all" data-i18n="filter.all_categories">همه دسته‌ها</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div id="studiesList" class="row g-3">
+        <div class="col-12 text-center py-5 text-secondary" data-i18n="common.loading">در حال بارگذاری...</div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Issue 2: starting a study (from the article library) is handled
+        // here as ?start={articleId} — the dedicated /studies/new page was
+        // outside the approved 40-page Route Registry and got removed.
+        (async () => {
+            try {
+                await window.db.init();
+                const startId = new URLSearchParams(window.location.search).get('start');
+                if (!startId) return;
+                const study = window.db.getOrCreateStudy(window.db.getCurrentUserId(), parseInt(startId));
+                window.location.replace(window.sasRoute('studyDetails', study.id));
+            } catch (e) { console.error('start-study failed', e); }
+        })();
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!window.db) return;
+            await window.db.init();
+
+            function tr(key, fallback) {
+                return window.i18n ? window.i18n.t(key, fallback) : (fallback || key);
+            }
+            function fn(n) { return window.i18n && window.i18n.formatNumber ? window.i18n.formatNumber(n) : String(n); }
+            function fd(d) { return window.i18n && window.i18n.formatDate ? window.i18n.formatDate(d) : new Date(d).toLocaleDateString(); }
+            function esc(s) {
+                return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            }
+
+            var userId = window.db.getCurrentUserId();
+            var state = { search: '', status: 'all', category: 'all' };
+
+            // valid studies = article not deleted (history handles revoked shares)
+            function validStudies() {
+                return window.db.data.userStudies.filter(function (s) {
+                    if (s.userId !== userId) return false;
+                    var a = window.db.data.articles.find(x => x.id === s.articleId);
+                    return a && !a.isDeleted;
+                });
+            }
+
+            function renderStats() {
+                var studies = validStudies();
+                var counts = { Queued: 0, Reading: 0, Completed: 0 };
+                studies.forEach(function (s) { counts[s.status] = (counts[s.status] || 0) + 1; });
+                document.getElementById('statQueued').textContent = fn(counts.Queued);
+                document.getElementById('statReading').textContent = fn(counts.Reading);
+                document.getElementById('statCompleted').textContent = fn(counts.Completed);
+            }
+
+            function fillCategories() {
+                var sel = document.getElementById('studyCategoryFilter');
+                var cur = state.category;
+                sel.innerHTML = '<option value="all">' + tr('filter.all_categories', 'همه دسته‌ها') + '</option>';
+                window.db.data.categories.forEach(function (c) {
+                    var opt = document.createElement('option');
+                    opt.value = c.id; opt.textContent = c.name;
+                    sel.appendChild(opt);
+                });
+                sel.value = cur;
+                if (sel.selectedIndex < 0) { sel.value = 'all'; state.category = 'all'; }
+            }
+
+            function renderStudies() {
+                renderStats();
+                var studies = validStudies();
+                if (state.status !== 'all') studies = studies.filter(s => s.status === state.status);
+                if (state.search) {
+                    var q = state.search.toLowerCase();
+                    studies = studies.filter(function (s) {
+                        var a = window.db.data.articles.find(x => x.id === s.articleId);
+                        return a && (a.title || '').toLowerCase().indexOf(q) >= 0;
+                    });
+                }
+                if (state.category !== 'all') {
+                    studies = studies.filter(function (s) {
+                        var ids = window.db.data.articleCategories
+                            .filter(ac => ac.articleId === s.articleId)
+                            .map(ac => String(ac.categoryId));
+                        return ids.indexOf(String(state.category)) >= 0;
+                    });
+                }
+
+                var list = document.getElementById('studiesList');
+                list.innerHTML = '';
+                if (studies.length === 0) {
+                    list.innerHTML = '<div class="col-12 text-center py-5 text-secondary">' + esc(tr('empty.studies', 'مطالعه‌ای یافت نشد.')) + '</div>';
+                    return;
+                }
+
+                studies.forEach(function (study) {
+                    var article = window.db.data.articles.find(a => a.id === study.articleId);
+                    var hasSummary = window.db.data.summaries.some(s => s.userStudyId === study.id);
+                    var noteCount = window.db.getNotes(study.id).length;
+                    var feedbackCount = window.db.getFeedbacksForStudy(study.id).length;
+
+                    // indicators (spec 9.2: existence of summary/notes/feedback)
+                    var indicators =
+                        (hasSummary ? '<i class="bi bi-pencil-square text-brand-primary me-1" title="' + esc(tr('workspace.summary_text', 'خلاصه')) + '"></i>' : '') +
+                        (noteCount > 0 ? '<i class="bi bi-sticky text-brand-warning me-1" title="' + esc(tr('page.studies', 'یادداشت')) + '"></i>' : '') +
+                        (feedbackCount > 0 ? '<i class="bi bi-chat-left-text text-brand-success" title="' + esc(tr('workspace.feedback_from', 'بازخورد')) + '"></i>' : '');
+
+                    var col = document.createElement('div');
+                    col.className = 'col-md-6 col-xl-4';
+                    col.innerHTML =
+                        '<a href="' + window.sasRoute('studyDetails', study.id) + '" class="app-card p-3 d-block text-decoration-none h-100 hover-lift">' +
+                            '<div class="d-flex justify-content-between align-items-start gap-2">' +
+                                '<h6 class="fw-bold mb-1 text-reset article-card-title">' + esc(article.title) + '</h6>' +
+                                '<span class="badge status-badge-' + study.status + '">' + esc(tr('study.status.' + study.status, study.status)) + '</span>' +
+                            '</div>' +
+                            '<small class="text-secondary d-block mb-2">' + esc(article.authors || tr('reader.no_authors', 'بدون نویسنده')) + ' · ' + (article.year ? fn(article.year) : '') + '</small>' +
+                            '<div class="d-flex justify-content-between align-items-center">' +
+                                '<span class="small text-secondary">' + indicators + '</span>' +
+                                (study.completedAt
+                                    ? '<small class="text-secondary"><i class="bi bi-check2 me-1"></i>' + esc(fd(study.completedAt)) + '</small>'
+                                    : (study.startedAt ? '<small class="text-secondary"><i class="bi bi-play me-1"></i>' + esc(fd(study.startedAt)) + '</small>' : '')) +
+                            '</div>' +
+                        '</a>';
+                    list.appendChild(col);
+                });
+            }
+
+            var debounce = null;
+            document.getElementById('studySearch').addEventListener('input', function (e) {
+                clearTimeout(debounce);
+                var v = e.target.value;
+                debounce = setTimeout(function () { state.search = v.trim().toLowerCase(); renderStudies(); }, 150);
+            });
+            document.getElementById('studyStatusFilter').addEventListener('change', function (e) { state.status = e.target.value; renderStudies(); });
+            document.getElementById('studyCategoryFilter').addEventListener('change', function (e) { state.category = e.target.value; renderStudies(); });
+            document.querySelectorAll('.stat-filter').forEach(function (a) {
+                a.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    var st = a.getAttribute('data-status');
+                    state.status = (state.status === st) ? 'all' : st;
+                    document.getElementById('studyStatusFilter').value = state.status;
+                    renderStudies();
+                });
+            });
+
+            fillCategories();
+            renderStudies();
+            if (window.i18n) window.i18n.onLangChange(function () { fillCategories(); renderStudies(); });
+        });
+    </script>
+}

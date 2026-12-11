@@ -1,0 +1,32 @@
+/* ============================================================
+   design-tokens.css — Thin loader for base/tokens.css + body base.
+   Single source of truth for tokens is base/tokens.css.
+   Legacy alias rules that conflicted with the component modules
+   (app-card hover, hover-bg, sidebar active, btn aliases, spinner)
+   were removed — those live only in their component CSS files now.
+   ============================================================ */
+@import url("base/tokens.css");
+
+/* Body base + smooth theme transitions */
+body {
+    background-color: var(--bg-body);
+    color: var(--text-primary);
+    transition: background-color var(--transition-normal), color var(--transition-normal);
+}
+
+/* Language-aware font switching (spec: fa → Vazirmatn, en → Manrope).
+   Set on <body> only; descendants inherit. Utilities like .font-en
+   (LTR snippets inside RTL pages) still win because any direct rule
+   on an element beats inheritance. */
+body { font-family: var(--font-fa); }
+html[lang="en"] body { font-family: var(--font-en); }
+
+/* Form controls follow the active language font */
+[dir="rtl"] .form-control,
+[dir="rtl"] .form-select,
+[dir="rtl"] .btn,
+[dir="rtl"] .badge { font-family: var(--font-fa); }
+[dir="ltr"] .form-control,
+[dir="ltr"] .form-select,
+[dir="ltr"] .btn,
+[dir="ltr"] .badge { font-family: var(--font-en); }

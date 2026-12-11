@@ -1,0 +1,93 @@
+@* Requirement: Stage 13 — Shared partial: Toast container
+   Renders a fixed-position container in the top-end corner.
+   Usage from JS:
+     window.sasToast({ type: 'success', message: 'Saved', title: 'OK' });
+   Types: success | danger | warning | info  (maps to Bootstrap color classes)
+*@
+<div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+    // Lightweight toast helper — no framework needed.
+    (function () {
+        function ensureContainer() {
+            var c = document.getElementById('toastContainer');
+            if (!c) {
+                c = document.createElement('div');
+                c.id = 'toastContainer';
+                c.className = 'toast-container';
+                c.setAttribute('aria-live', 'polite');
+                c.setAttribute('aria-atomic', 'true');
+                document.body.appendChild(c);
+            }
+            return c;
+        }
+
+        function iconFor(type) {
+            switch (type) {
+                case 'success': return 'bi-check-circle-fill';
+                case 'danger':  return 'bi-x-octagon-fill';
+                case 'warning': return 'bi-exclamation-triangle-fill';
+                case 'info':    return 'bi-info-circle-fill';
+                default:        return 'bi-bell-fill';
+            }
+        }
+
+        function colorFor(type) {
+            switch (type) {
+                case 'success': return 'text-success';
+                case 'danger':  return 'text-danger';
+                case 'warning': return 'text-warning';
+                case 'info':    return 'text-primary';
+                default:        return 'text-primary';
+            }
+        }
+
+        function sasToast(opts) {
+            opts = opts || {};
+            var type = opts.type || 'info';
+            var title = opts.title || '';
+            var message = opts.message || '';
+            var delay = opts.delay || 4000;
+            var c = ensureContainer();
+
+            var el = document.createElement('div');
+            el.className = 'toast align-items-center border-0 shadow-sm';
+            el.setAttribute('role', 'alert');
+            el.setAttribute('aria-live', 'assertive');
+            el.setAttribute('aria-atomic', 'true');
+            el.innerHTML =
+                '<div class="d-flex">' +
+                  '<div class="toast-body">' +
+                    '<i class="bi ' + iconFor(type) + ' ' + colorFor(type) + ' me-2"></i>' +
+                    (title ? '<strong class="me-1">' + escapeHtml(title) + '</strong>' : '') +
+                    escapeHtml(message) +
+                  '</div>' +
+                  '<button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>' +
+                '</div>';
+
+            c.appendChild(el);
+
+            if (window.bootstrap && bootstrap.Toast) {
+                var t = new bootstrap.Toast(el, { delay: delay });
+                t.show();
+                el.addEventListener('hidden.bs.toast', function () {
+                    el.remove();
+                });
+            } else {
+                // Fallback: auto-remove after delay if Bootstrap JS not loaded
+                setTimeout(function () { el.remove(); }, delay);
+            }
+        }
+
+        function escapeHtml(s) {
+            return String(s)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        window.sasToast = sasToast;
+    })();
+</script>

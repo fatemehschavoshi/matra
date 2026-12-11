@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Matra brand mark — monogram "M" whose deep center valley echoes
+       the Persian "م" of «مترا». Violet → teal brand gradient. -->
+  <defs>
+    <linearGradient id="matraGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5546D9"/>
+      <stop offset="1" stop-color="#159F9C"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#matraGrad)"/>
+  <path d="M16 46 L26 20 L38 52 L50 20 L60 46"
+        fill="none" stroke="#FFFFFF" stroke-width="8"
+        stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

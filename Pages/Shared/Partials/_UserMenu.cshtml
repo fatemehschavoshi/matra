@@ -1,0 +1,20 @@
+@* FR-02, FR-03: account navigation and POST sign-out. *@
+@{
+    var userId = Context.Session.GetString("UserId");
+    var userName = Context.Session.GetString("DisplayName");
+}
+@if (!string.IsNullOrEmpty(userId))
+{
+    <div class="dropdown sas-account-menu">
+        <button type="button" class="icon-btn account-avatar-btn" data-bs-toggle="dropdown" data-i18n-attrs="aria-label=aria.user_menu" aria-label="حساب کاربری" id="sasUserMenuBtn">
+            <span class="user-avatar user-avatar-sm" data-account-avatar><i class="bi bi-person-circle" aria-hidden="true"></i></span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow-sm" id="sasUserMenuList">
+            <li><h6 class="dropdown-header text-wrap">@userName</h6></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="/account/profile"><i class="bi bi-person me-2"></i><span data-i18n="nav.profile">حساب کاربری</span></a></li>
+            <li><button type="button" class="dropdown-item" data-sas-open-settings="1"><i class="bi bi-gear me-2"></i><span data-i18n="nav.settings">تنظیمات</span></button></li>
+            <li><form method="post" asp-page="/Account/Logout"><button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i><span data-i18n="nav.logout">خروج</span></button></form></li>
+        </ul>
+    </div>
+}

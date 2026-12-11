@@ -1,0 +1,83 @@
+@page
+@model Matra.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "page.login::ورود به سامانه";
+    Layout = "~/Pages/Shared/_AuthLayout.cshtml";
+}
+@* Requirement: FR-02 (login) — split-screen brand layout, bilingual, Matra branding. *@
+
+<div class="auth-shell">
+    <div class="auth-split">
+        <!-- Brand visual panel -->
+        <div class="auth-visual">
+            <div class="auth-visual-inner">
+                <div class="auth-logo-row">
+                    @{
+                        ViewData["LogoSize"] = 52;
+                    }
+                    @await Html.PartialAsync("~/Pages/Shared/Partials/_BrandLogo.cshtml", ViewData)
+                    <span>
+                        <span class="auth-logo-name" data-i18n="app.name">مترا</span>
+                        <span class="auth-logo-sub" data-i18n="app.full_name">سامانه مطالعه، خلاصه‌نویسی و ارزیابی مقالات علمی</span>
+                    </span>
+                </div>
+                <h2 data-i18n="auth.split_title">مقالات علمی را هوشمندانه مطالعه کنید</h2>
+                <p data-i18n="auth.split_sub">خلاصه‌نویسی نسخه‌بندی‌شده، اشتراک‌گذاری با مجوز و ارزیابی توسط استاد — همه در یک سامانه یکپارچه.</p>
+                <ul class="auth-feature-list">
+                    <li><i class="bi bi-journal-text"></i><span data-i18n="auth.f1">کتابخانه شخصی مقالات با دسته‌بندی</span></li>
+                    <li><i class="bi bi-pencil-square"></i><span data-i18n="auth.f2">خلاصه‌نویسی با تاریخچه نسخه‌ها</span></li>
+                    <li><i class="bi bi-share"></i><span data-i18n="auth.f3">اشتراک‌گذاری کنترل‌شده با مجوز</span></li>
+                    <li><i class="bi bi-clipboard-check"></i><span data-i18n="auth.f4">ارزیابی خلاصه توسط استاد</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Form panel -->
+        <div class="auth-form-side">
+            <h3 data-i18n="auth.login_title">ورود به حساب کاربری</h3>
+            <div class="auth-sub" data-i18n="auth.welcome_back">خوش آمدید؛ برای ادامه وارد شوید.</div>
+
+            @if (Model.ErrorMessage != null)
+            {
+                <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+            }
+            @if (TempData["Success"] is string successMsg)
+            {
+                <div class="alert alert-success" role="alert">@successMsg</div>
+            }
+
+            <form method="post" novalidate>
+                <input type="hidden" asp-for="ReturnUrl" />
+                <div class="mb-3">
+                    <label class="form-label" for="loginEmail" data-i18n="common.email">آدرس ایمیل</label>
+                    <input type="email" id="loginEmail" name="Email" class="form-control" required dir="ltr"
+                           data-i18n-attrs="placeholder=form.email_ph" placeholder="example@matra.ir" value="@Model.Email" />
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="loginPassword" data-i18n="common.password">گذرواژه</label>
+                    <input type="password" id="loginPassword" name="Password" class="form-control" required dir="ltr"
+                           data-i18n-attrs="placeholder=form.password_ph" placeholder="********" />
+                </div>
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-box-arrow-in-right me-1"></i><span data-i18n="btn.login">ورود به سامانه</span>
+                </button>
+            </form>
+
+            @* FR-02: named sample accounts, no credentials shown. *@
+            <div class="demo-login mt-4 pt-3 border-top">
+                <h6 data-i18n="demo.title">حساب آزمایشی</h6>
+                <p class="small text-secondary" data-i18n="demo.subtitle">برای آشنایی با امکانات مترا، یک حساب انتخاب کنید.</p>
+                <form method="post" asp-page-handler="Demo" class="d-grid gap-2">
+                    <button class="btn demo-choice demo-student" type="submit" name="demo" value="student"><i class="bi bi-mortarboard"></i><span data-i18n="demo.student">ورود به‌عنوان پژوهشگر</span></button>
+                    <button class="btn demo-choice demo-supervisor" type="submit" name="demo" value="supervisor"><i class="bi bi-book"></i><span data-i18n="demo.supervisor">ورود به‌عنوان استاد</span></button>
+                    <button class="btn demo-choice demo-admin" type="submit" name="demo" value="admin"><i class="bi bi-shield-check"></i><span data-i18n="demo.admin">ورود به‌عنوان مدیر</span></button>
+                </form>
+            </div>
+
+            <div class="auth-foot">
+                <span data-i18n="auth.no_account">حساب کاربری ندارید؟</span>
+                <a href="/account/register" data-i18n="auth.register_link">ثبت‌نام کنید</a>
+            </div>
+        </div>
+    </div>
+</div>

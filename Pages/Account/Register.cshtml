@@ -1,0 +1,111 @@
+@page
+@model Matra.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "page.register::ثبت‌نام";
+    Layout = "~/Pages/Shared/_AuthLayout.cshtml";
+}
+@* Requirement: FR-01 — registration (mock-persisted, spec §5). Client-side
+   validation mirrors the server rules; the account is created with the
+   Student role only. Split-screen bilingual layout. *@
+
+<div class="auth-shell">
+    <div class="auth-split">
+        <!-- Brand visual panel -->
+        <div class="auth-visual">
+            <div class="auth-visual-inner">
+                <div class="auth-logo-row">
+                    @{
+                        ViewData["LogoSize"] = 52;
+                    }
+                    @await Html.PartialAsync("~/Pages/Shared/Partials/_BrandLogo.cshtml", ViewData)
+                    <span>
+                        <span class="auth-logo-name" data-i18n="app.name">مترا</span>
+                        <span class="auth-logo-sub" data-i18n="app.full_name">سامانه مطالعه، خلاصه‌نویسی و ارزیابی مقالات علمی</span>
+                    </span>
+                </div>
+                <h2 data-i18n="auth.register_title">ساخت حساب کاربری جدید</h2>
+                <p data-i18n="auth.register_note">با حساب مترا، مقالات خود را جمع‌آوری کنید، خلاصه بنویسید و از استاد خود بازخورد بگیرید.</p>
+                <ul class="auth-feature-list">
+                    <li><i class="bi bi-journal-text"></i><span data-i18n="auth.f1">کتابخانه شخصی مقالات با دسته‌بندی</span></li>
+                    <li><i class="bi bi-pencil-square"></i><span data-i18n="auth.f2">خلاصه‌نویسی با تاریخچه نسخه‌ها</span></li>
+                    <li><i class="bi bi-share"></i><span data-i18n="auth.f3">اشتراک‌گذاری کنترل‌شده با مجوز</span></li>
+                    <li><i class="bi bi-clipboard-check"></i><span data-i18n="auth.f4">ارزیابی خلاصه توسط استاد</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Form panel -->
+        <div class="auth-form-side">
+            <h3 data-i18n="auth.register_title">ساخت حساب کاربری جدید</h3>
+            <div class="auth-sub" data-i18n="auth.register_sub">چند ثانیه طول می‌کشد؛ اطلاعات پایه را وارد کنید.</div>
+
+            <form method="post" novalidate>
+                <div class="mb-3">
+                    <label class="form-label" for="regName" data-i18n="form.display_name">نام نمایشی</label>
+                    <input type="text" id="regName" name="DisplayName" class="form-control" required
+                           data-i18n-attrs="placeholder=form.name_ph" placeholder="نام و نام خانوادگی" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="regEmail" data-i18n="common.email">آدرس ایمیل</label>
+                    <input type="email" id="regEmail" name="Email" class="form-control" required dir="ltr"
+                           data-i18n-attrs="placeholder=form.email_ph" placeholder="example@matra.ir" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="regPassword" data-i18n="common.password">گذرواژه</label>
+                    <input type="password" id="regPassword" name="Password" class="form-control" required minlength="8" dir="ltr"
+                           data-i18n-attrs="placeholder=form.password_ph" placeholder="********" />
+                    <div class="form-text" data-i18n="form.password_hint8">حداقل ۸ کاراکتر.</div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="regConfirm" data-i18n="form.confirm_password">تکرار گذرواژه</label>
+                    <input type="password" id="regConfirm" name="ConfirmPassword" class="form-control" required minlength="8" dir="ltr"
+                           data-i18n-attrs="placeholder=form.confirm_ph" placeholder="********" />
+                </div>
+                <div class="alert alert-danger py-2 small" id="regClientError" style="display:none;"></div>
+                @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                {
+                    <div class="alert alert-danger py-2 small" role="alert">@Model.ErrorMessage</div>
+                }
+                <button type="submit" class="btn btn-primary w-100" id="regSubmitBtn">
+                    <i class="bi bi-person-plus me-1"></i><span data-i18n="btn.register">ثبت‌نام</span>
+                </button>
+            </form>
+
+            <div class="auth-foot">
+                <span data-i18n="auth.have_account">از قبل حساب دارید؟</span>
+                <a href="/account/login" data-i18n="auth.login_link">وارد شوید</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // FR-01 — interactive validation mirroring the server rules (spec §5.5)
+        (function () {
+            var form = document.querySelector('.auth-form-side form');
+            if (!form) return;
+            var err = document.getElementById('regClientError');
+            var submitBtn = document.getElementById('regSubmitBtn');
+            var submitting = false; // prevent duplicate submissions (spec §5.4)
+
+            form.addEventListener('submit', function (e) {
+                err.style.display = 'none';
+                var t = window.i18n ? window.i18n.t.bind(window.i18n) : function (k, fb) { return fb || k; };
+                var name = document.getElementById('regName').value.trim();
+                var email = document.getElementById('regEmail').value.trim();
+                var pass = document.getElementById('regPassword').value;
+                var conf = document.getElementById('regConfirm').value;
+
+                function fail(msg) { e.preventDefault(); err.textContent = msg; err.style.display = ''; }
+
+                if (!name || !email || !pass) return fail(t('auth.err_required', 'همه فیلدها الزامی هستند.'));
+                if (pass.length < 8) return fail(t('auth.err_password', 'گذرواژه باید حداقل ۸ کاراکتر باشد.'));
+                if (pass !== conf) return fail(t('auth.err_confirm', 'تکرار گذرواژه با گذرواژه یکسان نیست.'));
+                if (submitting) return fail(t('auth.err_submitting', 'در حال ارسال؛ لطفاً صبر کنید.'));
+                submitting = true;
+                submitBtn.disabled = true;
+            });
+        })();
+    </script>
+}

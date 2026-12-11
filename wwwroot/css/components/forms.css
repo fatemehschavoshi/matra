@@ -1,0 +1,345 @@
+/* ============================================================
+   forms.css — MatDash Pro form controls
+   Inputs, floating labels, validation states, file drop, switches
+   ============================================================ */
+.form-label,
+.form-label-text {
+    font-weight: var(--fw-semibold);
+    color: var(--text-primary);
+    margin-bottom: var(--space-2);
+    font-size: var(--fs-body-sm);
+}
+.form-label .text-danger { margin-inline-start: 2px; }
+
+.form-text {
+    color: var(--text-tertiary);
+    font-size: var(--fs-sm);
+    margin-top: var(--space-1);
+}
+
+/* ===== Inputs / selects / textareas ===== */
+.form-control,
+.form-select,
+.form-control-sm,
+.form-control-lg {
+    --input-height: var(--input-height);
+    height: var(--input-height);
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-card);
+    color: var(--text-primary);
+    font-size: var(--fs-body);
+    font-family: inherit;
+    transition: border-color var(--transition-fast),
+                box-shadow var(--transition-fast),
+                background-color var(--transition-fast);
+    width: 100%;
+}
+.form-control-sm { --input-height: 32px; font-size: var(--fs-sm); }
+.form-control-lg { --input-height: 50px; font-size: 1rem; }
+
+textarea.form-control {
+    height: auto;
+    min-height: 96px;
+    padding: var(--space-3) var(--space-4);
+    line-height: var(--lh-normal);
+    resize: vertical;
+}
+
+.form-control::placeholder,
+.form-select::placeholder { color: var(--text-tertiary); }
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--brand-primary);
+    box-shadow: 0 0 0 4px rgba(var(--brand-primary-rgb), 0.14);
+    background-color: var(--bg-card);
+    color: var(--text-primary);
+    outline: none;
+}
+
+.form-control:disabled,
+.form-control[readonly],
+.form-select:disabled {
+    background-color: var(--bg-muted);
+    color: var(--text-tertiary);
+    cursor: not-allowed;
+}
+
+/* ===== Select arrow — sits on the INLINE-END side in both directions ===== */
+.form-select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%237C8FAC' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M4 6l4 4 4-4'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right var(--space-4) center; /* LTR: end side */
+    background-size: 14px 10px;
+    padding-inline-start: var(--space-4);
+    padding-inline-end: var(--space-8);
+}
+[dir="rtl"] .form-select {
+    background-position: left var(--space-4) center; /* RTL: end side is left */
+}
+
+/* ===== Floating label ===== */
+.form-floating {
+    position: relative;
+}
+.form-floating > .form-control,
+.form-floating > .form-select {
+    height: calc(3.5rem + 2px);
+    padding: 1.1rem var(--space-4) 0.4rem;
+    line-height: 1.4;
+}
+.form-floating > .form-select { padding-top: 1.1rem; padding-bottom: 0.4rem; }
+.form-floating > label {
+    position: absolute;
+    top: 50%;
+    inset-inline-start: var(--space-4);
+    transform: translateY(-50%);
+    color: var(--text-tertiary);
+    font-size: var(--fs-body);
+    pointer-events: none;
+    transition: all var(--transition-fast);
+    padding: 0;
+}
+.form-floating > .form-control:focus ~ label,
+.form-floating > .form-control:not(:placeholder-shown) ~ label,
+.form-floating > .form-select ~ label {
+    top: 12px;
+    transform: translateY(0);
+    font-size: 11px;
+    color: var(--brand-primary);
+    font-weight: var(--fw-semibold);
+}
+
+/* ===== Input with leading/trailing icon ===== */
+.input-icon { position: relative; }
+.input-icon .form-control {
+    padding-inline-start: 2.75rem;
+}
+.input-icon.input-icon-end .form-control {
+    padding-inline-start: var(--space-4);
+    padding-inline-end: 2.75rem;
+}
+.input-icon .input-icon-side {
+    position: absolute;
+    inset-inline-start: var(--space-4);
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-tertiary);
+    pointer-events: none;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+}
+.input-icon.input-icon-end .input-icon-side {
+    inset-inline-start: auto;
+    inset-inline-end: var(--space-4);
+    pointer-events: auto;
+}
+
+/* ===== Input groups ===== */
+.input-group .btn {
+    height: var(--input-height);
+}
+.input-group > .form-control,
+.input-group > .form-select {
+    border-radius: var(--radius-sm);
+}
+.input-group > .form-control:not(:first-child),
+.input-group > .form-select:not(:first-child) {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+}
+.input-group > .btn:not(:last-child) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+}
+.input-group > .btn:not(:first-child) {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+}
+
+/* ===== Validation states ===== */
+.was-validated .form-control:invalid,
+.form-control.is-invalid {
+    border-color: var(--brand-danger);
+    background-image: none;
+    padding-inline-end: var(--space-8);
+}
+.was-validated .form-control:invalid:focus,
+.form-control.is-invalid:focus {
+    box-shadow: 0 0 0 4px rgba(var(--brand-danger-rgb), 0.16);
+}
+.was-validated .form-control:valid,
+.form-control.is-valid {
+    border-color: var(--brand-success);
+    background-image: none;
+    padding-inline-end: var(--space-8);
+}
+.was-validated .form-control:valid:focus,
+.form-control.is-valid:focus {
+    box-shadow: 0 0 0 4px rgba(var(--brand-success-rgb), 0.16);
+}
+
+.invalid-feedback,
+.text-error {
+    color: var(--brand-danger);
+    font-size: var(--fs-sm);
+    margin-top: var(--space-1);
+}
+.invalid-feedback { display: none; }
+.was-validated :invalid ~ .invalid-feedback, .is-invalid ~ .invalid-feedback { display: block; }
+.text-error:not([hidden]) { display: block; }
+.valid-feedback {
+    color: var(--brand-success);
+    font-size: var(--fs-sm);
+    margin-top: var(--space-1);
+}
+
+/* ===== Toggle switch ===== */
+.form-check-input {
+    width: 1.15em;
+    height: 1.15em;
+    margin-block-start: 0.15em;
+    border-color: var(--border-strong);
+    background-color: var(--bg-card);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+.form-check-input:focus {
+    border-color: var(--brand-primary);
+    box-shadow: 0 0 0 4px rgba(var(--brand-primary-rgb), 0.15);
+}
+.form-check-input:checked {
+    background-color: var(--brand-primary);
+    border-color: var(--brand-primary);
+}
+.form-switch .form-check-input {
+    width: 2.5em;
+    height: 1.4em;
+    border-radius: var(--radius-pill);
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='rgba%280, 0, 0, 0.25%29'/%3e%3c/svg%3e");
+    background-position: 0;
+    transition: background-position var(--transition-fast), background-color var(--transition-fast);
+}
+.form-switch .form-check-input:checked {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e");
+    background-position: 100%;
+}
+.form-check-label {
+    color: var(--text-primary);
+    font-weight: var(--fw-medium);
+    font-size: var(--fs-body-sm);
+    cursor: pointer;
+}
+
+/* ===== Range slider ===== */
+.form-range::-webkit-slider-thumb {
+    background: var(--brand-primary);
+    border-color: var(--brand-primary);
+}
+.form-range::-moz-range-thumb {
+    background: var(--brand-primary);
+    border-color: var(--brand-primary);
+}
+.form-range:focus { box-shadow: none; }
+
+/* ===== File upload drag-drop area ===== */
+.file-drop {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: var(--space-8) var(--space-6);
+    border: 2px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--bg-muted);
+    color: var(--text-secondary);
+    text-align: center;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+.file-drop:hover,
+.file-drop.dragover {
+    border-color: var(--brand-primary);
+    background: var(--pastel-primary);
+    color: var(--brand-primary);
+}
+.file-drop .file-drop-icon {
+    font-size: 2.25rem;
+    color: var(--brand-primary);
+}
+.file-drop .file-drop-title {
+    font-weight: var(--fw-semibold);
+    color: var(--text-primary);
+    margin: 0;
+}
+.file-drop .file-drop-hint {
+    font-size: var(--fs-sm);
+    color: var(--text-tertiary);
+    margin: 0;
+}
+.file-drop input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+/* ===== Form section (group of fields) ===== */
+.form-section + .form-section { margin-top: var(--space-6); }
+.form-section .form-section-title {
+    font-size: var(--fs-card-title);
+    font-weight: var(--fw-bold);
+    color: var(--text-primary);
+    margin-bottom: var(--space-4);
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--border-color);
+}
+
+/* ===== Checkbox / radio card (clickable form option) ===== */
+.form-check-card {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    background: var(--bg-card);
+}
+.form-check-card:hover {
+    border-color: var(--brand-primary);
+    background: var(--pastel-primary);
+}
+.form-check-card input[type="checkbox"],
+.form-check-card input[type="radio"] {
+    margin-block-start: 4px;
+}
+
+/* ===== Dark mode tweaks ===== */
+[data-bs-theme="dark"] .form-control,
+[data-bs-theme="dark"] .form-select {
+    background-color: var(--bg-elevated);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+[data-bs-theme="dark"] .form-control::placeholder { color: var(--text-tertiary); }
+[data-bs-theme="dark"] .form-control:disabled,
+[data-bs-theme="dark"] .form-control[readonly],
+[data-bs-theme="dark"] .form-select:disabled {
+    background-color: var(--bg-muted);
+    color: var(--text-tertiary);
+}
+[data-bs-theme="dark"] .file-drop {
+    background: var(--bg-muted);
+}
+[data-bs-theme="dark"] .file-drop:hover,
+[data-bs-theme="dark"] .file-drop.dragover {
+    background: rgba(var(--brand-primary-rgb), 0.18);
+}

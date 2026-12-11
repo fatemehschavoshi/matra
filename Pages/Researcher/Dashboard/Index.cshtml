@@ -1,0 +1,175 @@
+@page
+@model Matra.Pages.Researcher.Dashboard.IndexModel
+@{
+    ViewData["Title"] = "page.researcher_dashboard::داشبورد پژوهشگر";
+    ViewData["Breadcrumb"] = new Tuple<string, string?>[]
+        {
+            new Tuple<string, string?>("page.home::صفحه اصلی", "/"),
+            new Tuple<string, string?>("page.researcher_dashboard::داشبورد پژوهشگر", null),
+        };
+    Layout = "~/Pages/Shared/_ResearcherLayout.cshtml";
+}
+@* Requirement: FR-17, FR-31 — Researcher dashboard with KPIs, charts, timeline *@
+
+<div class="dashboard-content">
+
+    <!-- ===== Welcome banner ===== -->
+    <section class="welcome-banner fade-up">
+        <div class="welcome-content">
+            <div>
+                <h2 class="welcome-title">
+                    <span data-i18n="dashboard.welcome_researcher">سلام</span><span id="welcomeUserName"></span>
+                </h2>
+                <p class="welcome-subtitle" data-i18n="dashboard.subtitle">
+                    نمای کلی از فعالیت‌ها و وضعیت مطالعه مقالات شما.
+                </p>
+            </div>
+            <img class="welcome-research-art" src="/images/research-welcome.svg" width="220" height="152" alt="" aria-hidden="true">
+            <a href="/researcher/articles" class="btn btn-light welcome-cta btn-lg">
+                <i class="bi bi-book-half"></i>
+                <span data-i18n="btn.start_study">ادامه مطالعه</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- ===== KPI stat cards ===== -->
+    <section class="kpi-grid">
+        <div class="stat-card stat-card-primary fade-up-1">
+            <div class="stat-top">
+                <div>
+                    <p class="stat-label" data-i18n="dashboard.articles">مقالات شخصی</p>
+                    <h3 class="stat-value" id="totalArticles">0</h3>
+                </div>
+                <div class="stat-icon"><i class="bi bi-journal-text"></i></div>
+            </div>
+            <div class="stat-bottom">
+                <div class="stat-spark"><canvas id="sparkArticles" aria-hidden="true"></canvas></div>
+            </div>
+        </div>
+
+        <div class="stat-card stat-card-secondary fade-up-2">
+            <div class="stat-top">
+                <div>
+                    <p class="stat-label" data-i18n="dashboard.reading_studies">در حال مطالعه</p>
+                    <h3 class="stat-value" id="readingStudies">0</h3>
+                </div>
+                <div class="stat-icon"><i class="bi bi-book-half"></i></div>
+            </div>
+            <div class="stat-bottom">
+                <div class="stat-spark"><canvas id="sparkReading" aria-hidden="true"></canvas></div>
+            </div>
+        </div>
+
+        <div class="stat-card stat-card-accent fade-up-3">
+            <div class="stat-top">
+                <div>
+                    <p class="stat-label" data-i18n="dashboard.queued_studies">در صف مطالعه</p>
+                    <h3 class="stat-value" id="queuedStudies">0</h3>
+                </div>
+                <div class="stat-icon"><i class="bi bi-hourglass-split"></i></div>
+            </div>
+            <div class="stat-bottom">
+                <div class="stat-spark"><canvas id="sparkQueued" aria-hidden="true"></canvas></div>
+            </div>
+        </div>
+
+        <div class="stat-card stat-card-success fade-up-4">
+            <div class="stat-top">
+                <div>
+                    <p class="stat-label" data-i18n="dashboard.completed_studies">تکمیل‌شده</p>
+                    <h3 class="stat-value" id="completedStudies">0</h3>
+                </div>
+                <div class="stat-icon"><i class="bi bi-check-circle"></i></div>
+            </div>
+            <div class="stat-bottom">
+                <div class="stat-spark"><canvas id="sparkCompleted" aria-hidden="true"></canvas></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="sas-extra-kpis" aria-label="Study overview">
+        <div class="app-card kpi-compact"><span data-i18n="dashboard.completion_rate">نرخ تکمیل مطالعه</span><strong id="myCompletionRate">—</strong><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Completion"><div id="myCompletionProgress" class="progress-bar bg-success" style="width:0"></div></div></div>
+        <div class="app-card kpi-compact"><i class="bi bi-journal-check text-brand-primary"></i><span data-i18n="dashboard.summaries_count">خلاصه‌های من</span><strong id="mySummaryCount">—</strong></div>
+        <div class="app-card kpi-compact"><i class="bi bi-inbox text-brand-secondary"></i><span data-i18n="dashboard.received_count">مقالات دریافتی</span><strong id="myReceivedCount">—</strong></div>
+        <div class="app-card kpi-compact"><i class="bi bi-clock-history text-brand-warning"></i><span data-i18n="dashboard.history_count">مطالعات تاریخی</span><strong id="myHistoryCount">—</strong></div>
+    </section>
+    <!-- ===== Charts row ===== -->
+    <section class="chart-row">
+        <div class="chart-card fade-up">
+            <div class="chart-card-header">
+                <div>
+                    <h3 class="chart-card-title">
+                        <i class="bi bi-graph-up-arrow text-brand-primary"></i>
+                        <span data-i18n="dashboard.study_trend">روند مطالعه</span>
+                    </h3>
+                    <p class="chart-card-subtitle" data-i18n="dashboard.study_trend_sub">آمار مطالعات در ۷ روز اخیر</p>
+                </div>
+                <span class="badge badge-soft-primary badge-pill">
+                    <i class="bi bi-calendar3"></i> <span data-i18n="dashboard.last_30_days">۳۰ روز</span>
+                </span>
+            </div>
+            <div class="chart-wrap">
+                <canvas id="trendChart" aria-label="نمودار روند مطالعه" role="img" data-i18n-attrs="aria-label=dashboard.study_trend"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card fade-up-2">
+            <div class="chart-card-header">
+                <div>
+                    <h3 class="chart-card-title">
+                        <i class="bi bi-pie-chart text-brand-secondary"></i>
+                        <span data-i18n="dashboard.study_status_chart">وضعیت مطالعات</span>
+                    </h3>
+                    <p class="chart-card-subtitle" data-i18n="dashboard.study_status_sub">توزیع وضعیت مطالعات شما</p>
+                </div>
+            </div>
+            <div class="chart-wrap">
+                <canvas id="studyStatusChart" aria-label="نمودار وضعیت مطالعات" role="img" data-i18n-attrs="aria-label=dashboard.study_status_chart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== Recent studies + Activity timeline ===== -->
+    <section class="chart-row">
+        <div class="recent-list fade-up">
+            <div class="recent-list-header">
+                <h3 class="card-title" data-i18n="dashboard.recent_studies">مطالعات اخیر</h3>
+                <a href="/researcher/studies" class="btn btn-soft-primary btn-sm">
+                    <span data-i18n="dashboard.view_all">مشاهده همه</span> <i class="bi bi-arrow-left"></i>
+                </a>
+            </div>
+            <div id="recentStudiesList">
+                <div class="text-center py-4 text-secondary">
+                    <div class="spinner-border spinner-border-sm text-secondary" role="status"></div>
+                    <span class="ms-2" data-i18n="common.loading">در حال بارگذاری...</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="activity-card fade-up-2">
+            <div class="activity-header">
+                <h3 class="card-title" data-i18n="dashboard.activity">فعالیت‌های اخیر</h3>
+                <i class="bi bi-activity text-brand-accent"></i>
+            </div>
+            <ul class="timeline" id="activityTimeline">
+                <li class="timeline-item">
+                    <p class="timeline-title" data-i18n="common.loading">در حال بارگذاری...</p>
+                    <p class="timeline-meta">—</p>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+<section id="matraActivityAnalytics" class="matra-analysis mt-4" data-role="researcher" aria-label="Activity analytics"></section>
+</div>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.min.js"></script>
+    <script src="~/lib/chartjs/chartjs-helpers-shim.js"></script>
+    <script src="~/js/core/chart-theme.js"></script>
+    <script src="~/lib/chartjs/hammer.min.js"></script>
+    <script src="~/lib/chartjs/chartjs-plugin-zoom.min.js"></script>
+    <script src="~/js/core/chart-extras.js"></script>
+    <script src="~/js/features/researcher-dashboard.js"></script>
+    <script src="~/js/features/activity-dashboard.js" asp-append-version="true"></script>
+}

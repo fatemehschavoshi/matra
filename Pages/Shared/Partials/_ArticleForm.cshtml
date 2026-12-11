@@ -1,0 +1,120 @@
+@* Requirement: P-15/P-17 — SHARED article form partial (spec: "فرم مشترک
+   _ArticleForm به‌جای دو نسخه تکراری"). Fields + validations per spec 5.2:
+   title* (≤500) · authors (≤2000) · year (1900..currentYear+1) · DOI (format
+   + BR-04 unique per owner) · abstract (≤20000) · categories* (active only) ·
+   sourceUrl (http/https) · FR-10 PDF upload (drag&drop, ≤25MB, PDF only).
+   Usage:
+     ViewData["FormMode"] = "create" | "edit"
+     Model fields are hydrated client-side by article-form.js (edit mode). *@
+@{
+    var mode = (ViewData["FormMode"] as string) ?? "create";
+    var isEdit = mode == "edit";
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <!-- Bibliographic info -->
+        <div class="app-card p-4 mb-4">
+            <h5 class="fw-bold mb-3" data-i18n="form.biblio_title">اطلاعات کتابشناختی</h5>
+
+            <div class="mb-3">
+                <label class="form-label" for="articleTitle"><span data-i18n="form.title_article">عنوان مقاله</span> <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="articleTitle" maxlength="500" required
+                       data-i18n-attrs="placeholder=form.title_ph" placeholder="عنوان کامل مقاله" />
+                <div class="invalid-feedback" data-i18n="form.title_required">عنوان مقاله الزامی است.</div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <div class="mb-3">
+                        <label class="form-label" for="articleAuthors" data-i18n="form.authors">نویسندگان</label>
+                        <input type="text" class="form-control" id="articleAuthors" maxlength="2000"
+                               data-i18n-attrs="placeholder=form.authors_ph" placeholder="نام نویسندگان" />
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label" for="articleYear" data-i18n="form.year">سال انتشار</label>
+                        <input type="number" class="form-control" id="articleYear" min="1900" />
+                        <div class="invalid-feedback" data-i18n="form.year_invalid">سال باید بین ۱۹۰۰ و سال آینده باشد.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="articleDoi">DOI</label>
+                <input type="text" class="form-control" id="articleDoi" dir="ltr"
+                       data-i18n-attrs="placeholder=form.doi_ph" placeholder="10.xxxx/xxxxx" />
+                <div class="form-text" data-i18n="form.doi_hint">اختیاری؛ برای هر مالک یکتاست و در قالب استاندارد 10.xxxx/xxxxx.</div>
+                <div class="invalid-feedback" data-i18n="form.doi_taken">این DOI قبلاً برای مقاله دیگری از شما ثبت شده است.</div>
+                <div class="invalid-feedback" data-i18n="form.doi_invalid">قالب DOI معتبر نیست.</div>
+            </div>
+
+            <div class="mb-0">
+                <label class="form-label" for="articleAbstract" data-i18n="form.abstract">چکیده</label>
+                <textarea class="form-control" id="articleAbstract" rows="4" maxlength="20000"
+                          data-i18n-attrs="placeholder=form.abstract_ph" placeholder="متن چکیده مقاله"></textarea>
+            </div>
+        </div>
+
+        <!-- Source + PDF (FR-10) -->
+        <div class="app-card p-4">
+            <h5 class="fw-bold mb-3" data-i18n="form.source_title">منبع مقاله</h5>
+
+            <div class="mb-3">
+                <label class="form-label" for="articleSourceUrl" data-i18n="form.source_url">لینک منبع</label>
+                <input type="url" class="form-control" id="articleSourceUrl" dir="ltr"
+                       data-i18n-attrs="placeholder=form.source_ph" placeholder="https://..." />
+                <div class="invalid-feedback" data-i18n="form.url_invalid">آدرس باید با http یا https شروع شود.</div>
+            </div>
+
+            <div id="pdfCurrentWrap" style="display:none;" class="mb-3">
+                <label class="form-label" data-i18n="form.current_pdf">فایل فعلی</label>
+                <div class="d-flex align-items-center gap-2 border rounded p-2">
+                    <i class="bi bi-file-earmark-pdf-fill text-brand-danger fs-5"></i>
+                    <span class="flex-grow-1 small" id="pdfCurrentName">—</span>
+                    <button type="button" class="btn btn-sm btn-outline-danger" id="removePdfBtn" data-i18n="form.remove_pdf">حذف فایل</button>
+                </div>
+            </div>
+
+            <div id="pdfUploadWrap">
+                <label class="form-label" data-i18n="form.upload_pdf">انتخاب فایل PDF</label>
+                <div class="dropzone p-4 text-center rounded border border-2 border-dashed" id="pdfDropZone">
+                    <i class="bi bi-cloud-arrow-up display-6 text-brand-primary d-block mb-2"></i>
+                    <p class="mb-1" data-i18n="workspace.drop_hint">فایل را اینجا رها کنید یا انتخاب کنید</p>
+                    <p class="small text-secondary mb-3" data-i18n="form.pdf_rules">فقط PDF · حداکثر ۲۵ مگابایت</p>
+                    <input type="file" id="pdfFileInput" class="d-none" accept=".pdf,application/pdf" />
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="browsePdfBtn" data-i18n="workspace.browse_file">انتخاب فایل</button>
+                </div>
+                <div class="small mt-2" id="pdfFeedback"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Categories -->
+        <div class="app-card p-4 mb-4">
+            <h5 class="fw-bold mb-3" data-i18n="form.categories_title">دسته‌بندی علمی</h5>
+            <p class="small text-secondary mb-3" data-i18n="form.categories_hint">حداقل یک دسته‌بندی فعال انتخاب کنید.</p>
+            <div id="categoryChecks" class="d-flex flex-column gap-2"></div>
+            <div class="text-danger small mt-2" id="categoriesError" style="display:none;" data-i18n="form.categories_required">انتخاب حداقل یک دسته‌بندی فعال الزامی است.</div>
+        </div>
+
+        <!-- Actions -->
+        <div class="app-card p-4">
+            <button type="button" class="btn btn-primary w-100 mb-2" id="submitArticleBtn">
+                <i class="bi bi-check2 me-1"></i>
+                <span data-i18n="@(isEdit ? "btn.save_changes" : "btn.create_article")">@(isEdit ? "ذخیره تغییرات" : "ثبت مقاله")</span>
+            </button>
+            <a href="/researcher/articles" class="btn btn-outline-secondary w-100" data-i18n="common.cancel">انصراف</a>
+            @if (isEdit)
+            {
+                <hr>
+                <div class="d-flex gap-2">
+                    <a href="#" class="btn btn-outline-warning w-100" id="archiveArticleBtn"><i class="bi bi-archive me-1"></i><span data-i18n="btn.archive">بایگانی</span></a>
+                    <button type="button" class="btn btn-outline-danger w-100" id="deleteArticleBtn"><i class="bi bi-trash me-1"></i><span data-i18n="common.delete">حذف</span></button>
+                </div>
+            }
+        </div>
+    </div>
+</div>

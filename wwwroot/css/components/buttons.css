@@ -1,0 +1,339 @@
+/* ============================================================
+   buttons.css — MatDash Pro button system
+   Variants: primary, secondary, success, danger, warning, info
+   Styles: solid, outline, soft (pastel bg)
+   Sizes: sm, md, lg
+   States: hover, focus, active, disabled, loading
+   ============================================================ */
+.btn {
+    --btn-bg: var(--bg-card);
+    --btn-color: var(--text-primary);
+    --btn-border: var(--border-color);
+    --btn-hover-bg: var(--bg-muted);
+    --btn-hover-color: var(--text-primary);
+    --btn-hover-border: var(--border-strong);
+    --btn-height: var(--button-height);
+    --btn-radius: var(--radius-sm);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    height: var(--btn-height);
+    padding: 0 var(--space-5);
+    font-family: var(--font-fa);
+    font-size: var(--fs-body-sm);
+    font-weight: var(--fw-semibold);
+    line-height: 1;
+    color: var(--btn-color);
+    background-color: var(--btn-bg);
+    border: 1px solid var(--btn-border);
+    border-radius: var(--btn-radius);
+    cursor: pointer;
+    transition: background-color var(--transition-fast),
+                color var(--transition-fast),
+                border-color var(--transition-fast),
+                box-shadow var(--transition-fast),
+                transform var(--transition-instant);
+    -webkit-user-select: none;
+    user-select: none;
+    text-decoration: none;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+[dir="rtl"] .btn { font-family: var(--font-fa); }
+html[lang="en"] .btn { font-family: var(--font-en); }
+
+.btn:hover {
+    color: var(--btn-hover-color);
+    background-color: var(--btn-hover-bg);
+    border-color: var(--btn-hover-border);
+    text-decoration: none;
+    transform: translateY(-1px);
+}
+.btn:focus-visible {
+    outline: none;
+    box-shadow: var(--shadow-glow);
+}
+.btn:active {
+    transform: scale(0.98);
+}
+.btn:disabled,
+.btn.disabled,
+.btn[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: none !important;
+    pointer-events: none;
+}
+
+/* ===== Sizes ===== */
+.btn-sm  { --btn-height: 32px; padding: 0 var(--space-3); font-size: var(--fs-sm); }
+.btn-md  { --btn-height: var(--button-height); }
+.btn-lg  { --btn-height: 50px; padding: 0 var(--space-6); font-size: 1rem; }
+.btn-xl  { --btn-height: 56px; padding: 0 var(--space-8); font-size: 1.05rem; border-radius: var(--radius-md); }
+
+/* ===== Primary (brand violet) ===== */
+.btn-primary {
+    --btn-bg: var(--brand-primary);
+    --btn-color: #fff;
+    --btn-border: var(--brand-primary);
+    --btn-hover-bg: var(--brand-primary-dark);
+    --btn-hover-color: #fff;
+    --btn-hover-border: var(--brand-primary-dark);
+}
+.btn-primary:hover {
+    box-shadow: var(--shadow-brand);
+}
+
+/* ===== Secondary (teal) ===== */
+.btn-secondary,
+.btn-secondary-brand {
+    --btn-bg: var(--brand-secondary);
+    --btn-color: #fff;
+    --btn-border: var(--brand-secondary);
+    --btn-hover-bg: var(--brand-secondary-dark);
+    --btn-hover-color: #fff;
+    --btn-hover-border: var(--brand-secondary-dark);
+}
+.btn-secondary:hover,
+.btn-secondary-brand:hover {
+    box-shadow: 0 8px 24px rgba(var(--brand-secondary-rgb), 0.28);
+}
+
+/* ===== Success (green) ===== */
+.btn-success {
+    --btn-bg: var(--brand-success);
+    --btn-color: #fff;
+    --btn-border: var(--brand-success);
+    --btn-hover-bg: var(--brand-success-dark);
+    --btn-hover-color: #fff;
+    --btn-hover-border: var(--brand-success-dark);
+}
+.btn-success:hover {
+    box-shadow: 0 8px 24px rgba(var(--brand-success-rgb), 0.28);
+}
+
+/* ===== Danger (rose) ===== */
+.btn-danger {
+    --btn-bg: var(--brand-danger);
+    --btn-color: #fff;
+    --btn-border: var(--brand-danger);
+    --btn-hover-bg: var(--brand-danger-dark);
+    --btn-hover-color: #fff;
+    --btn-hover-border: var(--brand-danger-dark);
+}
+.btn-danger:hover {
+    box-shadow: 0 8px 24px rgba(var(--brand-danger-rgb), 0.28);
+}
+
+/* ===== Warning (amber) ===== */
+.btn-warning {
+    --btn-bg: var(--brand-warning);
+    --btn-color: #2A2300;
+    --btn-border: var(--brand-warning);
+    --btn-hover-bg: var(--brand-warning-dark);
+    --btn-hover-color: #fff;
+    --btn-hover-border: var(--brand-warning-dark);
+}
+
+/* ===== Info (cyan) ===== */
+.btn-info {
+    --btn-bg: var(--brand-info);
+    --btn-color: #08243A;
+    --btn-border: var(--brand-info);
+    --btn-hover-bg: var(--brand-info-dark);
+    --btn-hover-color: #fff;
+    --btn-hover-border: var(--brand-info-dark);
+}
+
+/* ===== Outline variants ===== */
+.btn-outline-primary {
+    --btn-bg: transparent;
+    --btn-color: var(--brand-primary);
+    --btn-border: var(--brand-primary);
+    --btn-hover-bg: var(--brand-primary);
+    --btn-hover-color: #fff;
+    --btn-hover-border: var(--brand-primary);
+}
+.btn-outline-secondary {
+    --btn-bg: transparent;
+    --btn-color: var(--brand-secondary);
+    --btn-border: var(--brand-secondary);
+    --btn-hover-bg: var(--brand-secondary);
+    --btn-hover-color: #fff;
+    --btn-hover-border: var(--brand-secondary);
+}
+.btn-outline-success {
+    --btn-bg: transparent;
+    --btn-color: var(--brand-success);
+    --btn-border: var(--brand-success);
+    --btn-hover-bg: var(--brand-success);
+    --btn-hover-color: #fff;
+    --btn-hover-border: var(--brand-success);
+}
+.btn-outline-danger {
+    --btn-bg: transparent;
+    --btn-color: var(--brand-danger);
+    --btn-border: var(--brand-danger);
+    --btn-hover-bg: var(--brand-danger);
+    --btn-hover-color: #fff;
+    --btn-hover-border: var(--brand-danger);
+}
+.btn-outline-warning {
+    --btn-bg: transparent;
+    --btn-color: var(--brand-warning-dark);
+    --btn-border: var(--brand-warning);
+    --btn-hover-bg: var(--brand-warning);
+    --btn-hover-color: #2A2300;
+    --btn-hover-border: var(--brand-warning);
+}
+
+/* ===== Soft variants (pastel bg + colored text) ===== */
+.btn-soft,
+.btn-soft-primary {
+    --btn-bg: var(--pastel-primary);
+    --btn-color: var(--brand-primary);
+    --btn-border: transparent;
+    --btn-hover-bg: var(--brand-primary);
+    --btn-hover-color: #fff;
+    --btn-hover-border: var(--brand-primary);
+}
+.btn-soft-secondary {
+    --btn-bg: var(--pastel-secondary);
+    --btn-color: var(--brand-secondary-dark);
+    --btn-border: transparent;
+    --btn-hover-bg: var(--brand-secondary);
+    --btn-hover-color: #fff;
+    --btn-hover-border: var(--brand-secondary);
+}
+.btn-soft-success {
+    --btn-bg: var(--pastel-success);
+    --btn-color: var(--brand-success-dark);
+    --btn-border: transparent;
+    --btn-hover-bg: var(--brand-success);
+    --btn-hover-color: #fff;
+    --btn-hover-border: var(--brand-success);
+}
+.btn-soft-danger,
+.btn-soft-accent {
+    --btn-bg: var(--pastel-danger);
+    --btn-color: var(--brand-danger-dark);
+    --btn-border: transparent;
+    --btn-hover-bg: var(--brand-danger);
+    --btn-hover-color: #fff;
+    --btn-hover-border: var(--brand-danger);
+}
+.btn-soft-warning {
+    --btn-bg: var(--pastel-warning);
+    --btn-color: var(--brand-warning-dark);
+    --btn-border: transparent;
+    --btn-hover-bg: var(--brand-warning);
+    --btn-hover-color: #2A2300;
+    --btn-hover-border: var(--brand-warning);
+}
+.btn-soft-info {
+    --btn-bg: var(--pastel-info);
+    --btn-color: var(--brand-info-dark);
+    --btn-border: transparent;
+    --btn-hover-bg: var(--brand-info);
+    --btn-hover-color: #fff;
+    --btn-hover-border: var(--brand-info);
+}
+
+/* ===== Gradient button ===== */
+.btn-gradient {
+    --btn-bg: var(--gradient-primary);
+    --btn-color: #fff;
+    --btn-border: transparent;
+    --btn-hover-bg: linear-gradient(135deg, var(--brand-primary-dark) 0%, var(--brand-primary) 100%);
+    --btn-hover-color: #fff;
+    --btn-hover-border: transparent;
+}
+.btn-gradient:hover {
+    box-shadow: 0 10px 22px rgba(var(--brand-primary-rgb), 0.32);
+}
+
+/* ===== Ghost button (no bg, soft hover) ===== */
+.btn-ghost {
+    --btn-bg: transparent;
+    --btn-color: var(--text-secondary);
+    --btn-border: transparent;
+    --btn-hover-bg: var(--bg-muted);
+    --btn-hover-color: var(--text-primary);
+    --btn-hover-border: transparent;
+}
+
+/* ===== Link button ===== */
+.btn-link {
+    --btn-bg: transparent;
+    --btn-color: var(--brand-primary);
+    --btn-border: transparent;
+    --btn-hover-bg: transparent;
+    --btn-hover-color: var(--brand-primary-dark);
+    --btn-hover-border: transparent;
+    text-decoration: none;
+    box-shadow: none;
+}
+.btn-link:hover { text-decoration: underline; }
+
+/* ===== Light button (for use on dark/gradient backgrounds) ===== */
+.btn-light {
+    --btn-bg: #FFFFFF;
+    --btn-color: var(--brand-primary);
+    --btn-border: #FFFFFF;
+    --btn-hover-bg: var(--bg-muted);
+    --btn-hover-color: var(--brand-primary-dark);
+    --btn-hover-border: var(--bg-muted);
+}
+
+/* ===== Icon-only button ===== */
+.btn-icon-only {
+    width: var(--btn-height);
+    padding: 0;
+    flex-shrink: 0;
+}
+
+/* ===== Loading state (with spinner) ===== */
+.btn.is-loading,
+.btn.loading {
+    position: relative;
+    color: transparent !important;
+    pointer-events: none;
+}
+.btn.is-loading::after,
+.btn.loading::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    color: #fff;
+    animation: sas-spin 600ms linear infinite;
+}
+.btn.is-loading.color-inherit::after,
+.btn.loading.color-inherit::after { color: var(--btn-color); }
+
+/* ===== Button group spacing fix ===== */
+.btn-group > .btn + .btn { margin-inline-start: -1px; }
+.btn-group > .btn:not(:last-child) { border-end-end-radius: 0; border-start-end-radius: 0; }
+.btn-group > .btn:not(:first-child) { border-end-start-radius: 0; border-start-start-radius: 0; }
+
+/* ===== Dark mode tweaks ===== */
+[data-bs-theme="dark"] .btn-warning { --btn-color: #2A2300; }
+[data-bs-theme="dark"] .btn-info    { --btn-color: #08243A; }
+[data-bs-theme="dark"] .btn-light   { --btn-color: var(--brand-primary); }
+[data-bs-theme="dark"] .btn-soft,
+[data-bs-theme="dark"] .btn-soft-primary   { --btn-color: var(--brand-primary-light); }
+[data-bs-theme="dark"] .btn-soft-secondary { --btn-color: var(--brand-secondary-light); }
+[data-bs-theme="dark"] .btn-soft-success   { --btn-color: var(--brand-success-light); }
+[data-bs-theme="dark"] .btn-soft-danger,
+[data-bs-theme="dark"] .btn-soft-accent    { --btn-color: var(--brand-accent-light); }
+[data-bs-theme="dark"] .btn-soft-warning   { --btn-color: var(--brand-warning-light); }
+[data-bs-theme="dark"] .btn-soft-info      { --btn-color: var(--brand-info-light); }

@@ -1,0 +1,30 @@
+@page "/errors/403"
+@{
+    ViewData["Title"] = "error.403_title::دسترسی غیرمجاز";
+    Layout = "~/Pages/Shared/_BaseLayout.cshtml";
+    Response.StatusCode = 403;
+}
+@* Requirement: Stage 18 — 403 (bilingual, i18n wired) *@
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 text-center">
+            <div class="app-card p-5 hover-lift">
+                <div class="mb-2">
+                    @{
+                        ViewData["LogoSize"] = 64;
+                    }
+                    @await Html.PartialAsync("~/Pages/Shared/Partials/_BrandLogo.cshtml", ViewData)
+                </div>
+                <h1 class="display-1 fw-bold text-gradient">403</h1>
+                <h3 class="fw-bold mb-3" data-i18n="error.403_title">دسترسی غیرمجاز</h3>
+                <p class="text-secondary mb-4" data-i18n="error.403_body">
+                    شما مجوز دسترسی به این بخش را ندارید.
+                </p>
+                <a href="/" class="btn btn-gradient">
+                    <i class="bi bi-house me-1"></i><span data-i18n="common.back_home">بازگشت به صفحه اصلی</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

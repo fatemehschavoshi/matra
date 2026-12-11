@@ -1,0 +1,90 @@
+/* ============================================================
+   blog.css — Public educational blog (P-08 list + P-09 details)
+   Requirement: Stage 14 §9–§10 — static educational content.
+   Uses the approved palette: pastel surfaces + brand gradient accents.
+   ============================================================ */
+
+/* --- P-08: post card cover (decorative icon tile; coverImage is null) --- */
+.blog-cover {
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.25rem;
+    color: var(--brand-primary);
+    background: linear-gradient(135deg, var(--pastel-primary) 0%, var(--pastel-secondary) 100%);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-bottom: 1px solid var(--border-color);
+}
+.app-card .blog-cover { margin: -1px -1px 0; }
+.blog-cover i { opacity: 0.9; }
+
+/* Category chip row */
+.blog-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+/* --- P-09: details layout --- */
+.blog-post-header {
+    border-radius: var(--radius-lg);
+    background:
+        radial-gradient(120% 140% at 85% -20%, var(--brand-primary-soft) 0%, transparent 55%),
+        var(--bg-card);
+    border: 1px solid var(--border-color);
+}
+
+.blog-section-heading {
+    padding-inline-start: var(--space-3);
+    border-inline-start: 2px solid rgba(var(--brand-primary-rgb), 0.55);
+}
+
+/* Table of contents */
+.toc-list {
+    padding-inline-start: 1.25rem;
+    margin: 0;
+}
+.toc-list li {
+    margin-bottom: var(--space-2);
+    line-height: 1.7;
+}
+.toc-list a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    border-bottom: 1px dashed transparent;
+    transition: color var(--transition-fast), border-color var(--transition-fast);
+}
+.toc-list a:hover {
+    color: var(--brand-primary);
+    border-bottom-color: var(--brand-primary);
+}
+
+/* Reading progress bar (display-only; unrelated to study progress) */
+.blog-progress-track {
+    position: sticky;
+    top: 64px; /* under the public navbar */
+    z-index: 10;
+    height: 4px;
+    background: var(--border-color);
+    border-radius: 0 0 4px 4px;
+    overflow: hidden;
+}
+.blog-progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--gradient-primary, var(--brand-primary));
+    transition: width 80ms linear;
+}
+
+/* Hero-ish CTA band on the blog list */
+.blog-cta {
+    border-radius: var(--radius-lg);
+    background: var(--gradient-primary, var(--brand-primary));
+    color: #fff;
+}
+
+@media (max-width: 575.98px) {
+    .blog-cover { height: 96px; font-size: 1.75rem; }
+    .blog-progress-track { top: 60px; }
+}

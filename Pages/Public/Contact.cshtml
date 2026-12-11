@@ -1,0 +1,61 @@
+@page "/contact"
+@model Matra.Pages.Public.ContactModel
+@{
+    ViewData["Title"] = "page.contact::تماس با ما";
+    ViewData["Breadcrumb"] = new Tuple<string, string?>[]
+        {
+            new Tuple<string, string?>("page.home::صفحه اصلی", "/"),
+            new Tuple<string, string?>("page.contact::تماس با ما", null),
+        };
+    Layout = "~/Pages/Shared/_PublicLayout.cshtml";
+}
+@* Requirement: P-05 (public contact page) per the Route Registry.
+   Spec explicitly FORBIDS building a contact form/ticket here — the page
+   shows contact information plus links to the guide and FAQ only. *@
+
+
+<div class="app-container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="app-card p-5 mb-4 hover-lift">
+                <h1 class="fw-bold mb-3" data-i18n="page.contact">تماس با ما</h1>
+                <p class="lead-2 mb-0" data-i18n="public.contact_lead">
+                    برای پاسخ به پرسش‌های خود، از راهنمای سامانه و پرسش‌های متداول استفاده کنید.
+                </p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="feature-card feature-success h-100">
+                        <div class="feature-icon"><i class="bi bi-question-circle"></i></div>
+                        <h5 class="feature-title" data-i18n="public.contact_help">پرسش‌های متداول</h5>
+                        <p class="feature-desc mb-2" data-i18n="public.contact_help_desc">پیش از تماس، پاسخ پرسش خود را در بخش سؤالات متداول جست‌وجو کنید.</p>
+                        <a href="/faq" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-box-arrow-up-right me-1"></i><span data-i18n="nav.faq">سؤالات متداول</span>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="feature-card feature-info h-100">
+                        <div class="feature-icon"><i class="bi bi-lifebuoy"></i></div>
+                        <h5 class="feature-title" data-i18n="public.contact_guide">راهنمای استفاده</h5>
+                        <p class="feature-desc mb-2" data-i18n="public.contact_guide_desc">راهنمای گام‌به‌گام کار با سامانه در راهنمای استفاده موجود است.</p>
+                        <a href="/help" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-box-arrow-up-right me-1"></i><span data-i18n="nav.guide">راهنمای استفاده</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="app-card p-4 mt-4">
+                <div class="d-flex align-items-start gap-3">
+                    <i class="bi bi-clock-history text-brand-warning fs-4"></i>
+                    <p class="mb-0 text-secondary small" data-i18n="public.contact_hours">
+                        این نسخه برای آزمون دانشگاهی است. کانال ارتباطی رسمی هنوز تعریف نشده است.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

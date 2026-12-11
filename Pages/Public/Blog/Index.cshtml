@@ -1,0 +1,87 @@
+@page "/blog"
+@model Matra.Pages.Public.Blog.IndexModel
+@{
+    ViewData["Title"] = "page.blog::وبلاگ آموزشی";
+    ViewData["Breadcrumb"] = new Tuple<string, string?>[]
+        {
+            new Tuple<string, string?>("page.home::صفحه اصلی", "/"),
+            new Tuple<string, string?>("page.blog::وبلاگ آموزشی", null),
+        };
+    Layout = "~/Pages/Shared/_PublicLayout.cshtml";
+}
+@* Requirement: P-08 (Stage 14 §9) — public educational blog list.
+   Static educational content only: 6 fixed posts, 4 fixed categories,
+   search + category filter + featured post + result counter + empty
+   state. No CMS, no public comments, no fake view/like counters. *@
+
+
+<div class="app-container py-5" id="blogRoot">
+
+    <!-- Page header + introduction -->
+    <div class="app-card p-5 mb-4">
+        <h1 class="fw-bold mb-3" data-i18n="page.blog">وبلاگ آموزشی</h1>
+        <p class="lead-2 mb-0" data-i18n="blog.intro">
+            مطالب آموزشی کوتاه درباره مطالعه مقالات علمی، خلاصه‌نویسی، DOI و مدیریت منابع پژوهشی.
+        </p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+
+            <!-- Featured post -->
+            <div class="mb-4" id="blogFeatured"></div>
+
+            <!-- Search + categories + counter -->
+            <div class="app-card p-4 mb-4">
+                <div class="d-flex flex-wrap gap-3 align-items-center justify-content-between mb-3">
+                    <div class="flex-grow-1" style="min-width: 220px;">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                            <input type="search" id="blogSearch" class="form-control" aria-label=""
+                                   data-i18n-attrs="aria-label=blog.search_placeholder" placeholder="جستجو در مطالب آموزشی..." />
+                        </div>
+                    </div>
+                    <span class="badge status-badge-primary" id="blogCount">0</span>
+                </div>
+                <div class="blog-chips" id="blogCategories"></div>
+            </div>
+
+            <!-- Article grid -->
+            <div class="row g-4" id="blogGrid"></div>
+
+            <!-- Empty state -->
+            <div class="app-card p-5 text-center" id="blogEmpty" style="display:none;">
+                <i class="bi bi-inbox display-5 text-secondary d-block mb-3"></i>
+                <h5 class="fw-bold mb-2" data-i18n="blog.empty_title">مطلبی یافت نشد</h5>
+                <p class="text-secondary mb-0" data-i18n="blog.empty_body">عبارت دیگری را جست‌وجو کنید یا فیلتر موضوعی را تغییر دهید.</p>
+            </div>
+        </div>
+
+        <!-- Side CTA -->
+        <div class="col-lg-4">
+            <div class="blog-cta p-4 mb-4">
+                <h5 class="fw-bold mb-2" data-i18n="blog.cta_title">آماده مطالعه علمی هستید؟</h5>
+                <p class="small mb-3" data-i18n="blog.cta_body">
+                    مطالب را بخوانید و سپس مقالات خود را در سامانه ثبت، مطالعه و خلاصه کنید.
+                </p>
+                <a href="/account/register" class="btn btn-light btn-sm fw-bold">
+                    <i class="bi bi-rocket-takeoff me-1"></i><span data-i18n="btn.register">ثبت‌نام</span>
+                </a>
+                <a href="/help" class="btn btn-outline-light btn-sm">
+                    <i class="bi bi-lifebuoy me-1"></i><span data-i18n="nav.guide">راهنمای استفاده</span>
+                </a>
+            </div>
+            <div class="app-card p-4">
+                <h6 class="fw-bold mb-3" data-i18n="blog.about_title">درباره این بلاگ</h6>
+                <p class="small text-secondary mb-0" data-i18n="blog.about_body">
+                    این مطالب بخشی از مستندات آموزشی سامانه‌اند و صرفاً جنبه آموزشی دارند؛ برای ثبت نظر عمومی یا مدیریت محتوا طراحی نشده‌اند.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script src="~/js/features/blog.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,115 @@
+@page "/blog/{slug}"
+@model Matra.Pages.Public.Blog.DetailsModel
+@{
+    ViewData["Title"] = "page.blog_details::جزئیات مطلب";
+    ViewData["Breadcrumb"] = new Tuple<string, string?>[]
+        {
+            new Tuple<string, string?>("page.home::صفحه اصلی", "/"),
+            new Tuple<string, string?>("page.blog::وبلاگ آموزشی", "/blog"),
+            new Tuple<string, string?>("page.blog_details::جزئیات مطلب", null),
+        };
+    Layout = "~/Pages/Shared/_PublicLayout.cshtml";
+}
+@* Requirement: P-09 (Stage 14 §10) — blog post details.
+   Breadcrumb (خانه ← وبلاگ ← عنوان)، TOC، متن کامل، کپی نشانی،
+   مطالب مرتبط، بازگشت به بلاگ و CTA متناسب با نقش.
+   Reading Progress فقط نمایشی است و با وضعیت مطالعه مقالات بی‌ربط است. *@
+
+
+<!-- Reading progress (display-only) -->
+<div class="app-container">
+    <div class="blog-progress-track" role="progressbar" aria-label=""
+         data-i18n-attrs="aria-label=blog.progress_aria" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="blog-progress-bar" id="blogProgress"></div>
+    </div>
+</div>
+
+<div class="app-container py-5">
+
+    <!-- Skeleton while content loads -->
+    <div id="blogDetailSkeleton">
+        <div class="app-card p-5">
+            <div class="placeholder-glow">
+                <span class="placeholder col-3 d-block mb-3"></span>
+                <span class="placeholder col-9 d-block mb-2"></span>
+                <span class="placeholder col-6 d-block mb-2"></span>
+                <span class="placeholder col-12 d-block mb-2"></span>
+                <span class="placeholder col-10 d-block mb-2"></span>
+                <span class="placeholder col-8 d-block"></span>
+            </div>
+        </div>
+    </div>
+
+    <div id="blogPostRoot" style="display:none;" data-slug="@Model.Slug">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <!-- Post header -->
+                <div class="blog-post-header p-5 mb-4">
+                    <span class="badge status-badge-secondary mb-3" id="blogPostCategory"></span>
+                    <h1 class="fw-bold mb-3" id="blogPostTitle"></h1>
+                    <div class="d-flex flex-wrap align-items-center gap-2 small text-secondary">
+                        <span id="blogPostMeta"></span>
+                        <button type="button" class="btn btn-sm btn-outline-secondary ms-auto" id="blogCopyLink"
+                                data-i18n-attrs="aria-label=blog.copy_link;title=blog.copy_link" aria-label="کپی نشانی مطلب" title="کپی نشانی مطلب">
+                            <i class="bi bi-link-45deg"></i> <span data-i18n="blog.copy_link">کپی نشانی</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Full content (client-rendered; text-safe, no injected HTML) -->
+                <article class="app-card p-5" id="blogPostBody"></article>
+
+                <!-- Back + related -->
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <a href="/blog" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-right me-1"></i><span data-i18n="blog.back_to_blog">بازگشت به وبلاگ</span>
+                    </a>
+                    <a href="/faq" class="btn btn-outline-secondary">
+                        <i class="bi bi-question-circle me-1"></i><span data-i18n="nav.faq">سؤالات متداول</span>
+                    </a>
+                </div>
+
+                <div class="mt-4" id="blogRelated"></div>
+            </div>
+
+            <!-- Side column: TOC + CTA -->
+            <div class="col-lg-4">
+                <div class="app-card p-4 mb-4" id="blogTocCard">
+                    <div id="blogToc"></div>
+                </div>
+
+                <div class="blog-cta p-4 mb-4">
+                    <h5 class="fw-bold mb-2" data-i18n="blog.detail_cta_title">از همین حالا شروع کنید.</h5>
+                    <p class="small mb-3" data-i18n="blog.detail_cta_body">
+                        مسیر ورود به امکانات مطالعه، خلاصه‌نویسی و بازخورد علمی.
+                    </p>
+                    <div id="blogCtaLogin">
+                        <a href="/account/register" class="btn btn-light btn-sm fw-bold mb-2 d-block text-center">
+                            <i class="bi bi-rocket-takeoff me-1"></i><span data-i18n="btn.register">ثبت‌نام</span>
+                        </a>
+                        <a href="/account/login" class="btn btn-outline-light btn-sm d-block text-center">
+                            <i class="bi bi-box-arrow-in-right me-1"></i><span data-i18n="btn.login">ورود به سامانه</span>
+                        </a>
+                    </div>
+                    <div id="blogCtaPanel" style="display:none;">
+                        <a href="/researcher/dashboard" class="btn btn-light btn-sm fw-bold d-block text-center">
+                            <i class="bi bi-speedometer2 me-1"></i><span data-i18n="blog.go_dashboard">ورود به داشبورد</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="app-card p-4">
+                    <h6 class="fw-bold mb-3" data-i18n="blog.about_title">درباره این بلاگ</h6>
+                    <p class="small text-secondary mb-0" data-i18n="blog.about_body">
+                        این مطالب بخشی از مستندات آموزشی سامانه‌اند و صرفاً جنبه آموزشی دارند؛ برای ثبت نظر عمومی یا مدیریت محتوا طراحی نشده‌اند.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script src="~/js/features/blog.js" asp-append-version="true"></script>
+}

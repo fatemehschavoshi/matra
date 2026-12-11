@@ -1,0 +1,15 @@
+@* Requirement: Stage 18 — Shared partial: Loading state
+   Usage:
+     Html.PartialAsync("_LoadingState", new { Message = "در حال بارگذاری..." })
+   Or use ViewData["LoadingMessage"]
+*@
+@{
+    var msg = (ViewData["LoadingMessage"] as string) ?? "در حال بارگذاری...";
+    var id = ViewData["LoadingId"] as string ?? "sasLoadingState";
+}
+<div id="@id" class="text-center py-5">
+    <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;">
+        <span class="visually-hidden">@msg</span>
+    </div>
+    <p class="text-secondary mb-0">@msg</p>
+</div>

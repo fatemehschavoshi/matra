@@ -1,0 +1,36 @@
+@* Requirement: Stage 13 — Shared partial: Pagination
+   Usage:
+     ViewData["Pagination"] = new { Page = 1, TotalPages = 5, BaseUrl = "/researcher/articles?page=" };
+*@
+@{
+    var p = ViewData["Pagination"] as dynamic;
+    if (p != null)
+    {
+        int totalPages = (int)p.TotalPages;
+        if (totalPages > 1)
+        {
+            int page = (int)p.Page;
+            string baseUrl = (string?)(p.BaseUrl ?? "") ?? "";
+            <nav aria-label="Pagination" class="d-flex justify-content-center mt-4">
+                <ul class="pagination">
+                    <li class="page-item @(page <= 1 ? "disabled" : "")">
+                        <a class="page-link" href="@(baseUrl)@(page - 1)" aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+                    @for (int i = 1; i <= totalPages; i++)
+                    {
+                        <li class="page-item @(i == page ? "active" : "")">
+                            <a class="page-link" href="@(baseUrl)@i">@i</a>
+                        </li>
+                    }
+                    <li class="page-item @(page >= totalPages ? "disabled" : "")">
+                        <a class="page-link" href="@(baseUrl)@(page + 1)" aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    }
+}

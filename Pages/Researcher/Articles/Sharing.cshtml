@@ -1,0 +1,251 @@
+@page "/researcher/articles/sharing/{id:int}"
+@model Matra.Pages.Researcher.Articles.SharingModel
+@{
+    ViewData["Title"] = "page.article_sharing::مدیریت اشتراک مقاله";
+    ViewData["Breadcrumb"] = new Tuple<string, string?>[]
+        {
+            new Tuple<string, string?>("page.home::صفحه اصلی", "/"),
+            new Tuple<string, string?>("page.articles::کتابخانه مقالات", "/researcher/articles"),
+            new Tuple<string, string?>("page.article_details::جزئیات مقاله", "/researcher/articles/details/" + Model.Id),
+            new Tuple<string, string?>("page.article_sharing::مدیریت اشتراک مقاله", null),
+        };
+    Layout = "~/Pages/Shared/_ResearcherLayout.cshtml";
+}
+@* Requirement: FR-23, FR-24, FR-25 — P-23 article sharing (OWNER ONLY).
+   BR-21..BR-26: unique active share per recipient, permission change on the
+   SAME record, cancel with confirmation, re-share creates an independent
+   period (BR-25) whose previous discussion never comes back. *@
+
+<div class="container-fluid">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title" data-i18n="page.article_sharing">مدیریت اشتراک مقاله</h1>
+            <p class="page-subtitle" id="shareArticleTitle" data-i18n="common.loading">در حال بارگذاری...</p>
+        </div>
+        <a href="/researcher/articles/details/@Model.Id" class="btn btn-outline-secondary">
+            <i class="bi bi-info-circle me-1"></i><span data-i18n="common.view">مشاهده مقاله</span>
+        </a>
+    </div>
+
+    <div id="sharingForbidden" style="display:none;">
+        <div class="app-card p-5 text-center">
+            <i class="bi bi-shield-lock display-5 text-danger d-block mb-3"></i>
+            <h5 class="fw-bold mb-2" data-i18n="error.403_title">دسترسی غیرمجاز</h5>
+            <p class="text-secondary mb-0" data-i18n="sharing.owner_only">مدیریت اشتراک فقط برای مالک مقاله امکان‌پذیر است.</p>
+        </div>
+    </div>
+
+    <div class="row g-4" id="sharingContent">
+        <!-- Create share -->
+        <div class="col-lg-5">
+            <div class="app-card p-4 h-100">
+                <h5 class="fw-bold mb-3"><i class="bi bi-person-plus me-1"></i><span data-i18n="sharing.new">ایجاد اشتراک جدید</span></h5>
+                <div class="mb-3">
+                    <label class="form-label" for="shareRecipientSelect" data-i18n="form.recipient">گیرنده</label>
+                    <select id="shareRecipientSelect" class="form-select"></select>
+                    <div class="form-text" data-i18n="sharing.recipient_hint">فقط پژوهشگران فعال (دانشجو یا استاد) که هم‌اکنون اشتراک فعال این مقاله را ندارند.</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" data-i18n="form.permission">سطح دسترسی</label>
+                    <div class="d-flex gap-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="sharePermission" id="permView" value="View" checked />
+                            <label class="form-check-label" for="permView"><span data-i18n="share.permission.View">فقط مشاهده</span></label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="sharePermission" id="permViewComment" value="ViewComment" />
+                            <label class="form-check-label" for="permViewComment"><span data-i18n="share.permission.ViewComment">مشاهده و ثبت نظر</span></label>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-primary" id="createShareBtn">
+                    <i class="bi bi-share me-1"></i><span data-i18n="btn.share">اشتراک‌گذاری</span>
+                </button>
+                <div id="noRecipientsNote" class="alert alert-info mt-3 mb-0" style="display:none;" data-i18n="sharing.no_candidates">
+                    همه گیرندگان مجاز این مقاله در حال حاضر اشتراک فعال دارند.
+                </div>
+            </div>
+        </div>
+
+        <!-- Current shares + history -->
+        <div class="col-lg-7">
+            <div class="app-card p-4 mb-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-people me-1"></i><span data-i18n="sharing.current_title">اشتراک‌های فعلی</span></h5>
+                <div id="activeSharesList"></div>
+            </div>
+
+            <div class="app-card p-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-clock-history me-1"></i><span data-i18n="sharing.history_title">سوابق دوره‌های قبلی</span></h5>
+                <div id="pastSharesList"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // FR-23..FR-25 / BR-21..BR-26 — per-article sharing management (P-23)
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!window.db) return;
+            await window.db.init();
+            var articleId = @Model.Id;
+            var userId = window.db.getCurrentUserId();
+            var t = window.i18n ? window.i18n.t.bind(window.i18n) : function (k, fb) { return fb || k; };
+            var fd = window.i18n && window.i18n.formatDate ? window.i18n.formatDate.bind(window.i18n) : function (d) { return new Date(d).toLocaleDateString(); };
+
+            var article = window.db.getArticleWithCategories(articleId);
+            if (!article) {
+                document.getElementById('shareArticleTitle').textContent = t('error.not_found', 'یافت نشد');
+                document.getElementById('sharingContent').style.display = 'none';
+                return;
+            }
+            document.getElementById('shareArticleTitle').textContent =
+                t('common.article', 'مقاله') + ': ' + article.title;
+
+            // Owner-only gate (P-23 spec: "این صفحه فقط در اختیار مالک همان مقاله است")
+            if (!article.isOwner) {
+                document.getElementById('sharingContent').style.display = 'none';
+                document.getElementById('sharingForbidden').style.display = '';
+                return;
+            }
+
+            function esc(s) {
+                return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            }
+
+            function fillRecipients() {
+                var sel = document.getElementById('shareRecipientSelect');
+                var note = document.getElementById('noRecipientsNote');
+                sel.innerHTML = '';
+                // BR-21: active users with Student role (excludes admins), not the owner;
+                // 13.2: exclude recipients that already hold an ACTIVE share of this article.
+                var candidates = window.db.getActiveStudents().filter(function (u) {
+                    var hasActive = (window.db.data.articleShares || []).some(function (s) {
+                        return s.articleId === articleId && s.recipientUserId === u.id && !s.revokedAt;
+                    });
+                    return !hasActive;
+                });
+                candidates.forEach(function (u) {
+                    var opt = document.createElement('option');
+                    opt.value = u.id;
+                    var roles = (u.roles || []).map(function (r) { return t('role.' + r, r); }).join(' + ');
+                    opt.textContent = u.displayName + ' — ' + roles;
+                    sel.appendChild(opt);
+                });
+                if (candidates.length === 0) {
+                    note.style.display = '';
+                    document.getElementById('createShareBtn').disabled = true;
+                } else {
+                    note.style.display = 'none';
+                    document.getElementById('createShareBtn').disabled = false;
+                }
+            }
+
+            function renderShares() {
+                var shares = window.db.getSharesForArticle(articleId);
+                var active = shares.filter(function (s) { return !s.revokedAt; });
+                var past = shares.filter(function (s) { return !!s.revokedAt; }).sort(function (a, b) {
+                    return new Date(b.revokedAt) - new Date(a.revokedAt);
+                });
+
+                // --- active list ---
+                var activeList = document.getElementById('activeSharesList');
+                activeList.innerHTML = '';
+                if (active.length === 0) {
+                    activeList.innerHTML = '<p class="text-secondary text-center py-3 mb-0">' + t('empty.shares', 'اشتراکی ثبت نشده است.') + '</p>';
+                }
+                active.forEach(function (s) {
+                    var item = document.createElement('div');
+                    item.className = 'border-bottom pb-3 mb-3';
+                    item.innerHTML =
+                        '<div class="d-flex justify-content-between align-items-start flex-wrap gap-2">' +
+                            '<div>' +
+                                '<strong>' + esc(s.recipientName) + '</strong>' +
+                                '<div class="small text-secondary"><i class="bi bi-calendar3 me-1"></i>' + fd(s.sharedAt) + '</div>' +
+                            '</div>' +
+                            '<div class="d-flex align-items-center gap-2 flex-wrap">' +
+                                '<span class="badge status-badge-primary permBadge">' + esc(t('share.permission.' + s.permission, s.permission)) + '</span>' +
+                            '</div>' +
+                        '</div>';
+                    var actions = document.createElement('div');
+                    actions.className = 'mt-2 d-flex gap-2 flex-wrap';
+
+                    // FR-24: change permission on the SAME share record (BR-23)
+                    var permBtn=document.createElement('button');permBtn.type='button';permBtn.className='btn btn-sm btn-outline-secondary';
+                    permBtn.textContent=t('sharing.edit_access','Change access');
+                    permBtn.addEventListener('click',()=>window.sasChooseSharePermission(s.permission,function(perm){
+                        if(perm&&perm!==s.permission&&window.db.updateSharePermission(s.id,perm)){renderShares();fillRecipients();if(window.sasToast)window.sasToast({type:'success',message:t('toast.saved','Saved')});}
+                    }));
+                    actions.appendChild(permBtn);
+
+                    // FR-25: revoke with confirmation (13.4)
+                    var revokeBtn = document.createElement('button');
+                    revokeBtn.type = 'button';
+                    revokeBtn.className = 'btn btn-sm btn-outline-danger';
+                    revokeBtn.innerHTML = '<i class="bi bi-x-circle me-1"></i>' + t('btn.revoke', 'لغو اشتراک');
+                    revokeBtn.addEventListener('click', function () {
+                        window.sasConfirm({
+                            title: t('btn.revoke', 'لغو اشتراک'),
+                            message: t('sharing.confirm_revoke', 'پس از لغو، فایل مقاله و گفت‌وگوی همین دوره برای گیرنده غیرقابل دسترس می‌شود؛ مطالعه شخصی، خلاصه و یادداشت‌های او حفظ خواهد شد. سایر اشتراک‌های این مقاله تغییری نمی‌کنند.'),
+                            danger: true,
+                            confirmText: t('btn.revoke', 'لغو اشتراک'), delaySeconds:3
+                        }, function (ok) {
+                            if (ok && window.db.revokeShare(s.id)) {
+                                renderShares();
+                                fillRecipients();
+                                if (window.sasToast) window.sasToast({ type: 'success', message: t('toast.share_revoked', 'اشتراک لغو شد.') });
+                            }
+                        });
+                    });
+                    actions.appendChild(revokeBtn);
+                    item.appendChild(actions);
+                    activeList.appendChild(item);
+                });
+
+                // --- past periods (13.1: مشاهده سوابق مجاز دوره‌های قبلی) ---
+                var pastList = document.getElementById('pastSharesList');
+                pastList.innerHTML = '';
+                if (past.length === 0) {
+                    pastList.innerHTML = '<p class="text-secondary text-center py-3 mb-0">' + t('sharing.no_history', 'دوره لغوشده‌ای وجود ندارد.') + '</p>';
+                }
+                past.forEach(function (s) {
+                    var item = document.createElement('div');
+                    item.className = 'border-bottom pb-2 mb-2';
+                    item.innerHTML =
+                        '<div class="d-flex justify-content-between align-items-center flex-wrap gap-2">' +
+                            '<div>' +
+                                '<strong>' + esc(s.recipientName) + '</strong> ' +
+                                '<span class="badge status-badge-neutral ms-1">' + esc(t('share.permission.' + s.permission, s.permission)) + '</span>' +
+                                '<div class="small text-secondary">' + fd(s.sharedAt) + ' ← ' + fd(s.revokedAt) + '</div>' +
+                            '</div>' +
+                            '<span class="badge status-badge-neutral"><i class="bi bi-slash-circle me-1"></i>' + t('sharing.revoked', 'لغوشده') + '</span>' +
+                        '</div>';
+                    pastList.appendChild(item);
+                });
+            }
+
+            // FR-23: create a new share
+            document.getElementById('createShareBtn').addEventListener('click', function () {
+                var recId = document.getElementById('shareRecipientSelect').value;
+                var perm = document.querySelector('input[name="sharePermission"]:checked').value;
+                if (!recId) {
+                    if (window.sasToast) window.sasToast({ type: 'warning', message: t('error.required_field', 'انتخاب گیرنده الزامی است.') });
+                    return;
+                }
+                var result = window.db.createShare(articleId, recId, perm);
+                if (result) {
+                    renderShares();
+                    fillRecipients();
+                    if (window.sasToast) window.sasToast({ type: 'success', message: t('toast.share_created', 'اشتراک ایجاد شد.') });
+                } else if (window.sasToast) {
+                    window.sasToast({ type: 'danger', message: t('error.generic', 'خطا در ایجاد اشتراک.') });
+                }
+            });
+
+            fillRecipients();
+            renderShares();
+            if (window.i18n) window.i18n.onLangChange(function () { fillRecipients(); renderShares(); });
+        });
+    </script>
+}

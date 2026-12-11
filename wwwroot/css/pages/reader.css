@@ -1,0 +1,171 @@
+/* ============================================================
+   reader.css — PDF reader toolbar & viewer styling
+   Requirement: FR-33..FR-35, BR-44
+   The viewer surround is a neutral dark in every theme (standard
+   document-viewer chrome); AMOLED goes pure black. The canvas itself
+   keeps the white paper background defined here.
+   ============================================================ */
+.reader-toolbar {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+    margin: var(--space-3);
+    box-shadow: var(--shadow-card);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+}
+.reader-toolbar .reader-pageinput {
+    width: 60px;
+    text-align: center;
+}
+.reader-canvas-wrap {
+    background: #525659;
+    padding: var(--space-5);
+    min-height: 75vh;
+    display: flex;
+    justify-content: center;
+    border-radius: var(--radius-md);
+    margin: 0 var(--space-3) var(--space-3);
+    overflow: auto;
+}
+#pdfCanvas {
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    max-width: 100%;
+    background: #fff;
+}
+.reader-search-result {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: var(--space-4);
+    margin: 0 var(--space-3) var(--space-3);
+    box-shadow: var(--shadow-card);
+}
+
+/* Theme reactions */
+[data-theme="amoled"] .reader-canvas-wrap { background: #000; }
+[data-theme="ivory"] .reader-canvas-wrap { background: #EDE7DA; }
+[data-theme="midnight"] .reader-canvas-wrap,
+[data-theme="graphite"] .reader-canvas-wrap,
+[data-theme="ocean"] .reader-canvas-wrap,
+[data-theme="violet"] .reader-canvas-wrap { background: #232A33; }
+
+/* ============================================================
+   Focus / Reading Mode (issue 16, spec §7 "حالت مطالعه متمرکز"):
+   the reader can present itself in Paper / Sepia / Night paper tones,
+   independently of the dashboard theme, plus a focus mode that hides
+   the toolbar and panel chrome around the page canvas.
+   Controlled by data-reading="paper|sepia|night" and
+   data-focus="on" on <html>; persisted in localStorage
+   (sas_reading_theme, sas_reader_focus).
+   ============================================================ */
+html[data-reading="sepia"] .reader-canvas-wrap {
+    background: #F3E9D2 !important;
+}
+html[data-reading="night"] .reader-canvas-wrap {
+    background: #1B232D !important;
+}
+/* Focus mode: hide chrome, center the page, calm the background */
+html[data-focus="on"] .reader-toolbar { display: none; }
+html[data-focus="on"] .reader-panel { display: none; }
+html[data-focus="on"] .reader-body { grid-template-columns: 1fr; }
+html[data-focus="on"] .reader-canvas-wrap {
+    background: transparent !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+}
+/* Exit chip so the user is never trapped in focus mode */
+.reader-exit-focus {
+    position: fixed;
+    inset-inline-end: 16px;
+    bottom: 16px;
+    z-index: 30;
+    display: none;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--bg-card, #fff);
+    border: 1px solid var(--border-color, #DFE5EF);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+}
+html[data-focus="on"] .reader-exit-focus { display: inline-flex; }
+
+/* ===== PDF overlays: search highlights, private highlights, text layer =====
+   BUG-10: the real PDF.js text layer sits exactly over the canvas —
+   transparent text, selectable & copyable, hidden from pointer hit-testing
+   except where text exists. Without this the FR-36 highlight flow silently
+   degraded to a canvas approximation. */
+.pdf-highlight-layer {
+    position: absolute;
+    z-index: 5;
+    pointer-events: none;
+    overflow: hidden;
+}
+.pdf-highlight-layer .hl-rect {
+    position: absolute;
+    background: rgba(213, 164, 60, 0.35);
+    border-radius: 3px;
+    pointer-events: none;
+}
+.pdf-highlight-layer .hl-rect .hl-del {
+    position: absolute;
+    inset-inline-end: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid var(--border-color, #DFE5EF);
+    background: var(--bg-card, #fff);
+    color: var(--text-primary, #1B232D);
+    font-size: 14px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 150ms ease;
+}
+.pdf-highlight-layer .hl-rect:hover .hl-del { opacity: 1; }
+
+.pdf-text-layer {
+    position: absolute;
+    z-index: 4;
+    overflow: hidden;
+    line-height: 1;
+    text-align: initial;
+    unicode-bidi: isolate;
+    direction: ltr; /* the PDF page itself decides glyph direction */
+    opacity: 1;
+}
+/* PDF.js text-layer spans: transparent glyphs precisely over the canvas */
+.pdf-text-layer span,
+.pdf-text-layer br {
+    color: transparent;
+    position: absolute;
+    white-space: pre;
+    transform-origin: 0 0;
+    cursor: text;
+    pointer-events: auto;
+}
+.pdf-text-layer ::selection {
+    background: rgba(66, 159, 200, 0.4);
+}
+/* dark reading themes keep the selection visible */
+html[data-reading="night"] .pdf-text-layer ::selection {
+    background: rgba(122, 168, 255, 0.5);
+}
+
+/* PDF.js selectable layer. Positioning is maintained by pdf-reader.js. */
+.pdf-text-layer { direction:ltr; text-align:initial; line-height:1; transform-origin:0 0; forced-color-adjust:none; }
+.pdf-text-layer span, .pdf-text-layer br { position:absolute; color:transparent; white-space:pre; cursor:text; transform-origin:0% 0%; }
+.pdf-text-layer { --min-font-size:1; --text-scale-factor:calc(var(--total-scale-factor,1) * var(--min-font-size)); --min-font-size-inv:calc(1 / var(--min-font-size)); }
+.pdf-text-layer > :not(.markedContent), .pdf-text-layer .markedContent span:not(.markedContent) { font-size:calc(var(--text-scale-factor) * var(--font-height)); transform:rotate(var(--rotate,0deg)) scaleX(var(--scale-x,1)) scale(var(--min-font-size-inv)); }
+.pdf-text-layer .markedContent { display:contents; }
+#pdfCanvas { max-width:none; height:auto; }

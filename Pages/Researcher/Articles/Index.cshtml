@@ -1,0 +1,153 @@
+@page
+@model Matra.Pages.Researcher.Articles.IndexModel
+@{
+    ViewData["Title"] = "page.articles::کتابخانه مقالات";
+    ViewData["Breadcrumb"] = new Tuple<string, string?>[]
+        {
+            new Tuple<string, string?>("page.home::صفحه اصلی", "/"),
+            new Tuple<string, string?>("page.articles::کتابخانه مقالات", null),
+        };
+    Layout = "~/Pages/Shared/_ResearcherLayout.cshtml";
+}
+@* Requirement: P-14 Article Library — FR-07, FR-13, FR-14, FR-16.
+   Tabs (all/owned/received) · search (title/authors/DOI/abstract + PDF
+   full-text FR-14) · category + study-status + unread filters · sort with
+   direction · card/table view · page size 10/20/50 · pagination · reset. *@
+
+<div class="container-fluid">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title" data-i18n="page.articles">کتابخانه مقالات</h1>
+            <p class="page-subtitle" data-i18n="library.subtitle">مقالات شما و مقالاتی که با شما به اشتراک گذاشته شده‌اند.</p>
+        </div>
+        <a href="/researcher/articles/create" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i> <span data-i18n="btn.create_article">ثبت مقاله جدید</span>
+        </a>
+    </div>
+
+    <!-- Tabs (spec 4.2) -->
+    <ul class="nav nav-tabs mb-4" id="libraryTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" type="button" data-tab="all" data-i18n="library.tab_all">همه مقالات مجاز</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" type="button" data-tab="owned" data-i18n="library.tab_owned">مقالات من</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" type="button" data-tab="received" data-i18n="library.tab_received">مقالات دریافتی</button>
+        </li>
+    </ul>
+
+    <!-- Filters (spec 4.3) -->
+    <div class="app-card p-3 mb-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-lg-4 col-md-6">
+                <label class="form-label small text-secondary" for="searchInput" data-i18n="library.search_label">عبارت جستجو</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" id="searchInput" class="form-control"
+                           data-i18n-attrs="placeholder=library.search_ph" placeholder="جستجو در عنوان، نویسندگان، DOI یا چکیده..." />
+                </div>
+                <div class="form-check form-check-inline mt-2">
+                    <input class="form-check-input" type="checkbox" id="searchPdfText" />
+                    <label class="form-check-label small" for="searchPdfText" data-i18n="library.search_pdf_text">جستجو در متن PDFها</label>
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-6 col-6">
+                <label class="form-label small text-secondary" for="categoryFilter" data-i18n="filter.category">دسته‌بندی</label>
+                <select id="categoryFilter" class="form-select">
+                    <option value="all" data-i18n="filter.all_categories">همه دسته‌ها</option>
+                </select>
+            </div>
+            <div class="col-lg-2 col-md-6 col-6">
+                <label class="form-label small text-secondary" for="statusFilter" data-i18n="library.study_status">وضعیت مطالعه</label>
+                <select id="statusFilter" class="form-select">
+                    <option value="all" data-i18n="filter.all_status">همه وضعیت‌ها</option>
+                    <option value="Queued" data-i18n="study.status.Queued">در صف مطالعه</option>
+                    <option value="Reading" data-i18n="study.status.Reading">در حال مطالعه</option>
+                    <option value="Completed" data-i18n="study.status.Completed">تمام‌شده</option>
+                    <option value="none" data-i18n="filter.unstudied">بدون مطالعه</option>
+                </select>
+            </div>
+            <div class="col-lg-2 col-md-6 col-6">
+                <label class="form-label small text-secondary" for="sortBy" data-i18n="library.sort_by">مرتب‌سازی</label>
+                <select id="sortBy" class="form-select">
+                    <option value="createdAt" data-i18n="library.sort_created">تاریخ ثبت</option>
+                    <option value="title" data-i18n="library.sort_title">عنوان</option>
+                    <option value="updatedAt" data-i18n="library.sort_updated">آخرین تغییر</option>
+                </select>
+            </div>
+            <div class="col-lg-2 col-md-6 col-6">
+                <label class="form-label small text-secondary" for="sortDir" data-i18n="library.sort_dir">جهت</label>
+                <div class="d-flex gap-2">
+                    <select id="sortDir" class="form-select">
+                        <option value="desc" data-i18n="library.sort_desc">نزولی</option>
+                        <option value="asc" data-i18n="library.sort_asc">صعودی</option>
+                    </select>
+                    
+                </div>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between mt-3 pt-3 border-top">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="small text-secondary"><span data-i18n="library.per_page">تعداد در صفحه</span>:</span>
+                <select id="pageSize" class="form-select form-select-sm w-auto">
+                    <option value="10">10</option>
+                    <option value="20" selected>20</option>
+                    <option value="50">50</option>
+                </select>
+                <span class="badge status-badge-primary" id="resultCount">0</span>
+                <span class="small text-secondary" id="pdfSearchNote" style="display:none;"></span>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="resetFilters">
+                <i class="bi bi-arrow-counterclockwise me-1"></i><span data-i18n="library.reset_filters">بازنشانی فیلترها</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mb-3" id="libraryViewModes" role="group" aria-label="Library view">
+        <button type="button" class="btn btn-outline-primary" data-library-view="card"><i class="bi bi-grid me-1"></i><span data-i18n="library.cards">کارت‌ها</span></button>
+        <button type="button" class="btn btn-outline-primary" data-library-view="folder"><i class="bi bi-folder me-1"></i><span data-i18n="library.folders">دسته‌بندی‌ها</span></button>
+        <button type="button" class="btn btn-outline-primary" data-library-view="table"><i class="bi bi-list-ul me-1"></i><span data-i18n="library.table">فهرست</span></button>
+    </div>
+    <!-- Card view -->
+    <div id="articlesGrid" class="row g-4"></div>
+
+    <!-- Table view -->
+    <div class="app-card p-0" id="articlesTableWrap" style="display:none;">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th data-i18n="form.title_article">عنوان مقاله</th>
+                        <th data-i18n="form.authors">نویسندگان</th>
+                        <th data-i18n="form.year">سال</th>
+                        <th data-i18n="library.ownership">مالکیت</th>
+                        <th data-i18n="common.status">وضعیت مطالعه</th>
+                        <th data-i18n="common.actions">عملیات</th>
+                    </tr>
+                </thead>
+                <tbody id="articlesTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Empty state -->
+    <div class="app-card p-0" id="articlesEmpty" style="display:none;">
+        <div class="empty-state text-center py-5">
+            <i class="bi bi-inbox display-5 text-secondary d-block mb-3"></i>
+            <h5 class="fw-bold mb-2" data-i18n="library.empty_title">موردی یافت نشد</h5>
+            <p class="text-secondary mb-0" data-i18n="library.empty_body">عبارت دیگری را جست‌وجو کنید یا فیلترها را بازنشانی کنید.</p>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <nav aria-label="Pagination" class="d-flex justify-content-center mt-4" id="libraryPagination" style="display:none;">
+        <ul class="pagination" id="libraryPaginationList"></ul>
+    </nav>
+</div>
+
+@section Scripts {
+    <script src="~/js/core/url-tabs.js" defer></script>
+    <script src="~/js/features/article-library.js"></script>
+}

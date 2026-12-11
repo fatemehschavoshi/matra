@@ -1,0 +1,94 @@
+@* Requirement: Stage 17 / Task 3 + 10 — Admin layout (refactored)
+   Admin-only sidebar (Dashboard, Users, Categories, Reports with 4 sub-links,
+   Settings, Profile, Logout). NO researcher links are rendered.
+   Uses the same _Sidebar partial by setting ViewData["SidebarRole"] = "admin".
+*@
+@{
+    Layout = "~/Pages/Shared/_BaseLayout.cshtml";
+    ViewData["SidebarRole"] = "admin";
+}
+
+
+<div class="app-shell">
+    @await Html.PartialAsync("~/Pages/Shared/Partials/_Sidebar.cshtml", ViewData)
+
+    <div class="app-main">
+        <header class="app-topbar">
+            <button type="button" class="icon-btn sidebar-toggle" data-sidebar-toggle data-i18n-attrs="aria-label=aria.toggle_sidebar;title=aria.toggle_sidebar" aria-label="باز و بسته کردن سایدبار" title="سایدبار">
+                <i class="bi bi-list"></i>
+            </button>
+            <a href="/" class="topbar-home text-secondary" data-i18n-attrs="aria-label=aria.brand_home"><i class="bi bi-house" aria-hidden="true"></i></a>
+            <div class="ms-auto d-flex align-items-center gap-2">
+                <button type="button" class="icon-btn" id="sasLangToggle" data-i18n-attrs="aria-label=aria.toggle_language;title=aria.toggle_language" aria-label="تغییر زبان" title="زبان">
+                    <i class="bi bi-globe2"></i>
+                </button>
+                <button type="button" class="icon-btn" id="sasThemeToggle" data-i18n-attrs="aria-label=aria.toggle_theme;title=aria.toggle_theme" aria-label="تغییر تم" title="تم">
+                    <i class="bi bi-moon-stars"></i>
+                </button>
+                @await Html.PartialAsync("~/Pages/Shared/Partials/_UserMenu.cshtml")
+            </div>
+        </header>
+
+        <main class="app-content">
+            @await Html.PartialAsync("~/Pages/Shared/Partials/_Breadcrumb.cshtml", ViewData)
+            @RenderBody()
+        </main>
+
+        @await Html.PartialAsync("~/Pages/Shared/Partials/_PanelFooter.cshtml")
+    </div>
+</div>
+
+<!-- Inline layout scripts -->
+<script>
+    (function () {
+        function applyIcons() {
+            var themeBtn = document.getElementById('sasThemeToggle');
+            if (!themeBtn || !window.settings) return;
+            var cur = window.settings.getCurrent().theme;
+            var icon = themeBtn.querySelector('i');
+            if (icon) {
+                if (cur === 'system') icon.className = 'bi bi-circle-half';
+                else {
+                    var light = ['classic', 'lavender', 'ivory'].indexOf(cur) >= 0;
+                    icon.className = light ? 'bi bi-moon-stars' : 'bi bi-sun';
+                }
+            }
+        }
+        function bindToggles() {
+            var langBtn = document.getElementById('sasLangToggle');
+            if (langBtn) {
+                langBtn.addEventListener('click', function () {
+                    if (!window.i18n) return;
+                    var next = window.i18n.getLang() === 'fa' ? 'en' : 'fa';
+                    window.i18n.setLang(next);
+                });
+            }
+            var themeBtn = document.getElementById('sasThemeToggle');
+            if (themeBtn) {
+                themeBtn.addEventListener('click', function () {
+                    if (!window.settings) return;
+                    // cycle: classic → midnight → system → classic
+                    window.settings.setTheme(document.documentElement.dataset.bsTheme==='dark'?'classic':'midnight');
+                    applyIcons();
+                });
+            }
+            applyIcons();
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', bindToggles);
+        } else {
+            bindToggles();
+        }
+        if (window.i18n) window.i18n.onLangChange(applyIcons);
+        new MutationObserver(applyIcons).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+    })();
+</script>
+
+
+
+@section Styles {
+    @await RenderSectionAsync("Styles", required: false)
+}
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

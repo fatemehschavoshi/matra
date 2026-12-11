@@ -1,0 +1,197 @@
+@page "/reader/{articleId:int}"
+@model Matra.Pages.Reader.IndexModel
+@{
+    ViewData["Title"] = "page.reader::مطالعه PDF";
+    Layout = "~/Pages/Shared/_ReaderLayout.cshtml";
+}
+@* Requirement: P-28 PDF Reader Workspace — FR-33..FR-38, BR-06, BR-44.
+   Compact reader layout: toolbar + canvas + side tool panel (search,
+   bookmarks, highlights, anchored comments). Annotations are stored with
+   page-normalized coordinates so they never move when zoom changes. *@
+
+<div class="container-fluid p-0 reader-root">
+    <!-- Toolbar -->
+    <div class="reader-toolbar">
+        <div class="min-w-0">
+            <h5 class="fw-bold mb-0 text-truncate" id="articleTitle" data-i18n="reader.title_default">عنوان مقاله</h5>
+            <small class="text-secondary" id="articleInfo"></small>
+        </div>
+        <div class="d-flex gap-2 align-items-center flex-wrap">
+            <button class="btn btn-sm btn-outline-secondary" id="prevPage" data-i18n-attrs="aria-label=reader.prev" aria-label="صفحه قبلی"><i class="bi bi-chevron-right"></i> <span data-i18n="common.previous">قبلی</span></button>
+            <span class="text-nowrap" data-i18n-attrs="title=reader.page" title="شماره صفحه">
+                <span data-i18n="reader.page_word">صفحه</span>
+                <input type="number" id="currentPage" class="reader-pageinput form-control form-control-sm d-inline-block" min="1" value="1" />
+                <span data-i18n="reader.of">از</span> <span id="totalPages">۰</span>
+            </span>
+            <button class="btn btn-sm btn-outline-secondary" id="nextPage" data-i18n-attrs="aria-label=reader.next" aria-label="صفحه بعدی"><span data-i18n="common.next">بعدی</span> <i class="bi bi-chevron-left"></i></button>
+
+            <div class="vr mx-1 d-none d-sm-block"></div>
+            <button class="btn btn-sm btn-outline-secondary" id="zoomOut" data-i18n-attrs="aria-label=reader.zoom_out;title=reader.zoom_out" aria-label="کوچک‌نمایی" title="کوچک‌نمایی">−</button>
+            <span id="zoomLevel" class="text-secondary small" style="min-width:44px;text-align:center;">100%</span>
+            <button class="btn btn-sm btn-outline-secondary" id="zoomIn" data-i18n-attrs="aria-label=reader.zoom_in;title=reader.zoom_in" aria-label="بزرگ‌نمایی" title="بزرگ‌نمایی">+</button>
+            <button class="btn btn-sm btn-outline-secondary" id="fitWidth" data-i18n-attrs="title=reader.fit_width" title="تطبیق عرض"><i class="bi bi-arrows-angle-expand"></i></button>
+            <button class="btn btn-sm btn-outline-secondary" id="fitPage" data-i18n-attrs="title=reader.fit_page" title="تطبیق صفحه"><i class="bi bi-aspect-ratio"></i></button>
+
+            <div class="vr mx-1 d-none d-sm-block"></div>
+            <button class="btn btn-sm btn-outline-secondary" id="bookmarkBtn" data-i18n-attrs="title=reader.add_bookmark" title="نشانک این صفحه"><i class="bi bi-bookmark-plus"></i></button>
+
+            <!-- Reading tone (issue 16): Paper / Sepia / Night for the paper area,
+                 independent of the dashboard theme. -->
+            <div class="btn-group btn-group-sm" role="group" aria-label="حالت مطالعه" data-i18n-attrs="aria-label=reader.reading_theme" id="readingThemeGroup">
+                <input type="radio" class="btn-check" name="readingTheme" id="rtPaper" value="paper" autocomplete="off" checked />
+                <label class="btn btn-outline-secondary" for="rtPaper" title="کاغذ"><i class="bi bi-file-text"></i></label>
+                <input type="radio" class="btn-check" name="readingTheme" id="rtSepia" value="sepia" autocomplete="off" />
+                <label class="btn btn-outline-secondary" for="rtSepia" title="کهربایی" data-i18n-attrs="title=reader.theme_sepia"><i class="bi bi-circle-half"></i></label>
+                <input type="radio" class="btn-check" name="readingTheme" id="rtNight" value="night" autocomplete="off" />
+                <label class="btn btn-outline-secondary" for="rtNight" title="شب" data-i18n-attrs="title=reader.theme_night"><i class="bi bi-moon-stars"></i></label>
+            </div>
+
+            <!-- Focus mode (issue 16): hide chrome, keep only the page -->
+            <button class="btn btn-sm btn-outline-secondary" id="focusModeBtn" data-i18n-attrs="title=reader.focus_mode;aria-label=reader.focus_mode" title="حالت مطالعه متمرکز"><i class="bi bi-binoculars"></i></button>
+            <a href="#" id="backLink" class="btn btn-sm btn-outline-primary" data-i18n="common.back">بازگشت</a>
+        </div>
+    </div>
+    <button type="button" class="btn btn-sm reader-exit-focus" id="exitFocusBtn" data-i18n="reader.exit_focus">خروج از حالت متمرکز</button>
+
+    <div class="reader-body">
+        <!-- PDF canvas -->
+        <div id="pdfContainer" class="reader-canvas-wrap">
+            <canvas id="pdfCanvas"></canvas>
+            <div class="reader-selection-tip" id="selectionTip" style="display:none;">
+                <button type="button" class="btn btn-sm btn-warning" id="highlightSelBtn" data-i18n-attrs="title=reader.highlight_sel" title="هایلایت متن انتخابی"><i class="bi bi-highlighter"></i></button>
+                <button type="button" class="btn btn-sm btn-primary" id="commentSelBtn" data-i18n-attrs="title=reader.comment_sel" title="نظر روی همین بخش"><i class="bi bi-chat-left-text"></i></button>
+            </div>
+        </div>
+
+        <!-- Side tool panel -->
+        <aside class="reader-panel" id="readerPanel">
+            <div class="reader-panel-head d-flex align-items-center justify-content-between">
+                <h6 class="fw-bold mb-0" data-i18n="reader.tools_title">ابزارهای مطالعه</h6>
+                <button type="button" class="btn-close btn-sm" id="panelCloseBtn" data-i18n-attrs="aria-label=common.close" aria-label="بستن"></button>
+            </div>
+
+            <ul class="nav nav-pills nav-fill mx-2 mt-2" id="panelTabs" role="tablist">
+                <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#panel-search" type="button"><i class="bi bi-search"></i></button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#panel-bookmarks" type="button"><i class="bi bi-bookmarks"></i></button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#panel-highlights" type="button"><i class="bi bi-highlighter"></i></button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#panel-comments" type="button"><i class="bi bi-chat-left-text"></i></button></li>
+            </ul>
+
+            <div class="tab-content p-2" id="panelTabsContent">
+                <!-- Search -->
+                <div class="tab-pane fade show active" id="panel-search">
+                    <div class="input-group input-group-sm mb-2">
+                        <input type="text" id="searchText" class="form-control" data-i18n-attrs="placeholder=reader.search_ph" placeholder="جستجو در متن..." />
+                        <button class="btn btn-outline-secondary" id="searchGo" data-i18n-attrs="aria-label=common.search" aria-label="جستجو"><i class="bi bi-search"></i></button>
+                    </div>
+                    <div class="small text-secondary mb-2 d-flex align-items-center justify-content-between">
+                        <span id="searchCount"></span>
+                        <span class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-secondary" id="searchPrev" data-i18n-attrs="title=common.previous" title="قبلی">↑</button>
+                            <button class="btn btn-outline-secondary" id="searchNext" data-i18n-attrs="title=common.next" title="بعدی">↓</button>
+                        </span>
+                    </div>
+                    <div id="searchResults" class="reader-search-results"></div>
+                </div>
+
+                <!-- Bookmarks -->
+                <div class="tab-pane fade" id="panel-bookmarks">
+                    <div id="bookmarksList" class="reader-scroll-list"></div>
+                </div>
+
+                <!-- Highlights -->
+                <div class="tab-pane fade" id="panel-highlights">
+                    <div id="highlightsList" class="reader-scroll-list"></div>
+                </div>
+
+                <!-- Anchored comments -->
+                <div class="tab-pane fade" id="panel-comments">
+                    <p class="small text-secondary mb-2" data-i18n="reader.comments_hint">
+                        نظر متصل به متن PDF در گفت‌وگوی مجاز مقاله ثبت می‌شود؛ متن انتخابی را نشانه‌گذاری کنید و دکمه نظر را بزنید.
+                    </p>
+                    <div id="pdfCommentsList" class="reader-scroll-list"></div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- panel toggle (when closed) -->
+        <button type="button" class="reader-panel-toggle" id="panelToggle" data-i18n-attrs="aria-label=reader.tools_title" aria-label="ابزارهای مطالعه">
+            <i class="bi bi-tools"></i>
+        </button>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .min-w-0 { min-width: 0; }
+        /* Reader body: canvas + collapsible side panel (spec: compact Reader layout) */
+        .reader-root { --reader-panel-w: 320px; }
+        .reader-body { display: flex; position: relative; min-height: calc(100vh - 96px); }
+        .reader-canvas-wrap { flex: 1 1 auto; overflow: auto; padding: var(--space-3); display: flex; justify-content: center; align-items: flex-start; }
+        .reader-panel { width: var(--reader-panel-w); flex: 0 0 var(--reader-panel-w); border-inline-start: 1px solid var(--border-color); background: var(--bg-card); }
+        .reader-panel-head { padding: var(--space-3) var(--space-3) 0; }
+        .reader-panel .tab-content { overflow: visible; }
+        .reader-scroll-list { max-height: calc(100vh - 230px); overflow-y: auto; }
+        .reader-panel-toggle { position: absolute; top: var(--space-3); inset-inline-end: var(--space-3); z-index: 5; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--brand-primary); display: none; align-items: center; justify-content: center; }
+        .reader-body.panel-closed .reader-panel { display: none; }
+        .reader-body.panel-closed .reader-panel-toggle { display: inline-flex; }
+        .reader-search-results .search-hit { cursor: pointer; }
+        /* selection tip floating above the canvas */
+        .reader-selection-tip { position: absolute; z-index: 20; display: flex; gap: 4px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md, 8px); padding: 4px; box-shadow: var(--shadow-md, 0 4px 16px rgba(0,0,0,.12)); }
+        /* highlight overlays */
+        .pdf-highlight-layer { position: absolute; inset: 0; pointer-events: none; }
+        .pdf-highlight-layer .hl-rect { position: absolute; background: rgba(213, 164, 60, 0.38); border-radius: 2px; }
+        .pdf-highlight-layer .hl-rect .hl-del { pointer-events: auto; position: absolute; inset-inline-end: -14px; top: -10px; width: 20px; height: 20px; border-radius: 50%; border: none; background: var(--brand-danger, #E5484D); color: #fff; font-size: 11px; line-height: 18px; cursor: pointer; opacity: 0; transition: opacity .12s; }
+        .pdf-highlight-layer .hl-rect:hover .hl-del { opacity: 1; }
+        @@media (max-width: 767.98px) {
+            .reader-panel { position: fixed; inset-block: 0; inset-inline-end: 0; z-index: 1050; box-shadow: var(--shadow-lg); }
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        window.articleId = @Model.ArticleId;
+    </script>
+    <!-- PDF.js 6.5.438 — local, ESM build -->
+    <script type="module">
+        import * as pdfjsLib from '/lib/pdfjs/reader.mjs';
+        window.pdfjsLib = pdfjsLib;
+        document.dispatchEvent(new Event('pdfjs-ready'));
+    </script>
+    <script>
+        // Reading tone + focus mode (issue 16) — persisted per user, applied on <html>.
+        (function () {
+            var root = document.documentElement;
+            function apply() {
+                var tone = localStorage.getItem('sas_reading_theme') || 'paper';
+                root.setAttribute('data-reading', tone);
+                var rb = document.querySelector('input[name="readingTheme"][value="' + tone + '"]');
+                if (rb) rb.checked = true;
+                var focus = localStorage.getItem('sas_reader_focus') === 'on';
+                root.setAttribute('data-focus', focus ? 'on' : 'off');
+            }
+            document.addEventListener('DOMContentLoaded', function () {
+                apply();
+                document.querySelectorAll('input[name="readingTheme"]').forEach(function (r) {
+                    r.addEventListener('change', function () {
+                        if (r.checked) { localStorage.setItem('sas_reading_theme', r.value); apply(); }
+                    });
+                });
+                var fb = document.getElementById('focusModeBtn');
+                var xb = document.getElementById('exitFocusBtn');
+                function setFocus(on) {
+                    localStorage.setItem('sas_reader_focus', on ? 'on' : 'off');
+                    apply();
+                }
+                if (fb) fb.addEventListener('click', function () { setFocus(true); });
+                if (xb) xb.addEventListener('click', function () { setFocus(false); });
+                document.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape') setFocus(false);
+                });
+            });
+        })();
+    </script>
+    <script src="~/js/features/pdf-reader.js" defer></script>
+    <script src="~/js/features/reader-session.js" defer></script>
+}

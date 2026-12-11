@@ -1,0 +1,383 @@
+@page "/researcher/articles/discussion/{id:int}"
+@model Matra.Pages.Researcher.Articles.DiscussionModel
+@{
+    ViewData["Title"] = "page.discussion::گفت‌وگوی مقاله";
+    ViewData["Breadcrumb"] = new Tuple<string, string?>[]
+        {
+            new Tuple<string, string?>("page.home::صفحه اصلی", "/"),
+            new Tuple<string, string?>("page.articles::کتابخانه مقالات", "/researcher/articles"),
+            new Tuple<string, string?>("page.article_details::جزئیات مقاله", "/researcher/articles/details/" + Model.Id),
+            new Tuple<string, string?>("page.discussion::گفت‌وگوی مقاله", null),
+        };
+    Layout = "~/Pages/Shared/_ResearcherLayout.cshtml";
+}
+@* Requirement: FR-26, FR-27 — P-24 article discussion.
+   BR-27..BR-31: two independent scopes — the owner's private notes
+   (OwnerOnly) and one conversation PER SHARE PERIOD; no receiver ever
+   sees another receiver's discussion. Owner: add/reply/edit-own/delete-own/
+   hide. Recipient with an ACTIVE ViewComment share: sees and writes in
+   their own period only. Revoked periods stay visible to the owner
+   (read-only archive) and disappear for the receiver. *@
+
+<div class="container-fluid">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title" data-i18n="page.discussion">گفت‌وگوی مقاله</h1>
+            <p class="page-subtitle" id="discussionArticleTitle" data-i18n="common.loading">در حال بارگذاری...</p>
+        </div>
+        <a href="/researcher/articles/details/@Model.Id" class="btn btn-outline-secondary">
+            <i class="bi bi-info-circle me-1"></i><span data-i18n="common.view">مشاهده مقاله</span>
+        </a>
+    </div>
+
+    <div id="discussionForbidden" style="display:none;">
+        <div class="app-card p-5 text-center">
+            <i class="bi bi-shield-lock display-5 text-danger d-block mb-3"></i>
+            <h5 class="fw-bold mb-2" data-i18n="error.403_title">دسترسی غیرمجاز</h5>
+            <p class="text-secondary mb-0" data-i18n="discussion.no_access">گفت‌وگو فقط برای مالک مقاله یا گیرنده دارای مجوز «مشاهده و ثبت نظر» فعال در دسترس است.</p>
+        </div>
+    </div>
+
+    <div class="row g-4" id="discussionContent" style="display:none;">
+        <!-- Thread selector -->
+        <div class="col-lg-4">
+            <div class="app-card p-4">
+                <h6 class="fw-bold mb-3" data-i18n="discussion.scopes">محدوده‌های گفت‌وگو</h6>
+                <div class="list-group list-group-flush" id="threadSelector"></div>
+                <div class="alert alert-info small mt-3 mb-0" data-i18n="discussion.scope_note">
+                    گفت‌وگوی هر دوره اشتراک مستقل است؛ هیچ گیرنده‌ای گفت‌وگوی گیرنده دیگر را مشاهده نمی‌کند.
+                </div>
+            </div>
+        </div>
+
+        <!-- Active thread -->
+        <div class="col-lg-8">
+            <div class="app-card p-4">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                    <div>
+                        <h5 class="fw-bold mb-1" id="threadTitle">—</h5>
+                        <div class="small text-secondary" id="threadSub"></div>
+                    </div>
+                    <span class="badge status-badge-primary" id="threadPermBadge"></span>
+                </div>
+                <div id="threadMessages"></div>
+
+                <!-- Composer -->
+                <div id="threadComposer" class="mt-4 pt-3 border-top">
+                    <input type="hidden" id="replyToId" value="" />
+                    <div class="d-flex align-items-center gap-2 mb-2" id="replyBanner" style="display:none;">
+                        <span class="small text-secondary" id="replyBannerText"></span>
+                        <button type="button" class="btn btn-sm btn-link p-0" id="cancelReply" data-i18n="common.cancel">انصراف</button>
+                    </div>
+                    <textarea id="newCommentContent" class="form-control mb-2" rows="3" maxlength="5000"
+                              data-i18n-attrs="placeholder=discussion.composer_ph" placeholder="متن نظر خود را وارد کنید..."></textarea>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-secondary"><span id="charCount">0</span> / <span class="charLimit">5000</span></small>
+                        <button type="button" class="btn btn-primary" id="submitCommentBtn">
+                            <i class="bi bi-send me-1"></i><span data-i18n="discussion.submit">ارسال نظر</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // FR-26 / FR-27 — article discussion (P-24)
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!window.db) return;
+            await window.db.init();
+            var articleId = @Model.Id;
+            var userId = window.db.getCurrentUserId();
+            var t = window.i18n ? window.i18n.t.bind(window.i18n) : function (k, fb) { return fb || k; };
+            var fdt = window.i18n && window.i18n.formatDateTime ? window.i18n.formatDateTime.bind(window.i18n) : function (d) { return new Date(d).toLocaleString(); };
+
+            var article = window.db.getArticleWithCategories(articleId);
+            if (!article) {
+                document.getElementById('discussionArticleTitle').textContent = t('error.not_found', 'یافت نشد');
+                return;
+            }
+            document.getElementById('discussionArticleTitle').textContent = article.title;
+
+            function esc(s) {
+                return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            }
+
+            // --- Build the list of visible scopes (owner: all; recipient: own active share only)
+            var isOwner = article.isOwner;
+            var shares = window.db.getSharesForArticle(articleId);
+            var myActiveShare = shares.find(function (s) {
+                return s.recipientUserId === userId && !s.revokedAt && s.permission === 'ViewComment';
+            });
+            if (!isOwner && !myActiveShare) {
+                document.getElementById('discussionForbidden').style.display = '';
+                return;
+            }
+            document.getElementById('discussionContent').style.display = '';
+
+            var scopes = [];
+            if (isOwner) {
+                scopes.push({ key: 'owner', type: 'owner-only', label: t('discussion.owner_scope', 'یادداشت خصوصی من'), sub: t('discussion.owner_scope_sub', 'فقط خودتان می‌بینید'), active: true });
+                shares.forEach(function (s) {
+                    scopes.push({
+                        key: 'share-' + s.id, type: 'share', share: s, active: !s.revokedAt,
+                        label: s.recipientName,
+                        sub: (s.revokedAt ? t('sharing.revoked', 'لغوشده') : t('sharing.active', 'فعال')) + ' · ' + t('share.permission.' + s.permission, s.permission)
+                    });
+                });
+            } else {
+                scopes.push({
+                    key: 'share-' + myActiveShare.id, type: 'share', share: myActiveShare, active: true,
+                    label: t('discussion.with_owner', 'گفت‌وگو با مالک') + ' — ' + (article.ownerName || ''),
+                    sub: t('share.permission.' + myActiveShare.permission, myActiveShare.permission)
+                });
+            }
+            var currentScope = scopes[0];
+
+            function commentsForScope(scope) {
+                var shareId = scope.type === 'share' ? scope.share.id : null;
+                return (window.db.data.articleComments || []).filter(function (c) {
+                    if (c.articleId !== articleId) return false;
+                    if (c.isDeleted) return false;
+                    if (c.articleShareId !== shareId) return false;
+                    // Hidden: visible to owner and to the author, marked as hidden
+                    if (c.isHidden && !isOwner && c.authorId !== userId) return false;
+                    return true;
+                }).sort(function (a, b) { return new Date(a.createdAt) - new Date(b.createdAt); });
+            }
+
+            function canWrite(scope) {
+                if (scope.type === 'owner-only') return isOwner;
+                return !scope.share.revokedAt && scope.share.permission === 'ViewComment';
+            }
+
+            function renderSelector() {
+                var sel = document.getElementById('threadSelector');
+                sel.innerHTML = '';
+                scopes.forEach(function (sc) {
+                    var b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'list-group-item list-group-item-action d-flex justify-content-between align-items-center' +
+                        (sc === currentScope ? ' active' : '');
+                    var count = commentsForScope(sc).length;
+                    b.innerHTML =
+                        '<span><i class="bi ' + (sc.type === 'owner-only' ? 'bi-lock' : 'bi-chat-dots') + ' me-2"></i>' + esc(sc.label) +
+                            '<small class="d-block text-secondary">' + esc(sc.sub) + '</small></span>' +
+                        '<span class="badge ' + (sc.active ? 'status-badge-primary' : 'status-badge-neutral') + '">' + count + '</span>';
+                    b.addEventListener('click', function () { currentScope = sc; renderSelector(); renderThread(); });
+                    sel.appendChild(b);
+                });
+            }
+
+            function commentCard(c, isReply) {
+                var author = window.db.getUserById(c.authorId);
+                var name = author ? author.displayName : '?';
+                var isMine = c.authorId === userId;
+                var el = document.createElement('div');
+                el.className = isReply ? 'comment-reply' : 'border-bottom pb-3 mb-3';
+                if (c.isHidden) el.style.opacity = '0.65';
+
+                var head = document.createElement('div');
+                head.className = 'd-flex justify-content-between align-items-center flex-wrap gap-2';
+                head.innerHTML =
+                    '<div class="d-flex align-items-center gap-2 flex-wrap">' +
+                        '<strong>' + esc(name) + '</strong>' +
+                        (isOwner && c.authorId === article.ownerUserId && currentScope.type === 'share'
+                            ? '<span class="badge status-badge-info">' + esc(t('discussion.article_owner', 'مالک مقاله')) + '</span>' : '') +
+                        (c.isHidden ? '<span class="badge status-badge-warning"><i class="bi bi-eye-slash me-1"></i>' + esc(t('discussion.hidden', 'پنهان‌شده')) + '</span>' : '') +
+                        '<small class="text-secondary">' + esc(fdt(c.createdAt)) +
+                            (c.updatedAt ? ' · <i class="bi bi-pencil"></i> ' + esc(t('discussion.edited', 'ویرایش‌شده')) : '') + '</small>' +
+                    '</div>';
+                el.appendChild(head);
+
+                var bodyEl = document.createElement('p');
+                bodyEl.className = 'mb-2 mt-1' + (c.isHidden ? ' text-secondary' : '');
+                bodyEl.textContent = c.content;
+                el.appendChild(bodyEl);
+
+                // Operations (14.4 permission matrix)
+                var ops = document.createElement('div');
+                ops.className = 'd-flex gap-2 flex-wrap';
+
+                if (canWrite(currentScope)) {
+                    var replyBtn = document.createElement('button');
+                    replyBtn.type = 'button';
+                    replyBtn.className = 'btn btn-sm btn-link p-0';
+                    replyBtn.innerHTML = '<i class="bi bi-reply me-1"></i>' + t('discussion.reply', 'پاسخ');
+                    replyBtn.addEventListener('click', function () {
+                        document.getElementById('replyToId').value = c.id;
+                        document.getElementById('replyBanner').style.display = '';
+                        document.getElementById('replyBannerText').textContent = t('discussion.replying_to', 'پاسخ به') + ' ' + name + ': "' + (c.content.length > 60 ? c.content.slice(0, 60) + '…' : c.content) + '"';
+                        document.getElementById('newCommentContent').focus();
+                    });
+                    ops.appendChild(replyBtn);
+                }
+
+                if (isMine && canWrite(currentScope)) {
+                    var editBtn = document.createElement('button');
+                    editBtn.type = 'button';
+                    editBtn.className = 'btn btn-sm btn-link p-0 text-warning';
+                    editBtn.innerHTML = '<i class="bi bi-pencil me-1"></i>' + t('common.edit', 'ویرایش');
+                    editBtn.addEventListener('click', function () { startEdit(c, el); });
+                    ops.appendChild(editBtn);
+
+                    var delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'btn btn-sm btn-link p-0 text-danger';
+                    delBtn.innerHTML = '<i class="bi bi-trash me-1"></i>' + t('common.delete', 'حذف');
+                    delBtn.addEventListener('click', function () {
+                        window.sasConfirm({
+                            title: t('common.delete', 'حذف نظر'),
+                            message: t('discussion.confirm_delete', 'نظر شما حذف منطقی می‌شود؛ رد آن در گفت‌وگو باقی می‌ماند.'),
+                            danger: true,
+                            confirmText: t('common.delete', 'حذف')
+                        }, function (ok) {
+                            if (ok && window.db.deleteComment(c.id)) {
+                                renderSelector(); renderThread();
+                                if (window.sasToast) window.sasToast({ type: 'success', message: t('toast.comment_deleted', 'نظر حذف شد.') });
+                            }
+                        });
+                    });
+                    ops.appendChild(delBtn);
+                }
+
+                // BR-29: owner-only hide/unhide
+                if (isOwner && currentScope.type === 'share' && c.authorId !== userId) {
+                    var hideBtn = document.createElement('button');
+                    hideBtn.type = 'button';
+                    hideBtn.className = 'btn btn-sm btn-link p-0 text-secondary';
+                    hideBtn.innerHTML = c.isHidden
+                        ? '<i class="bi bi-eye me-1"></i>' + t('discussion.unhide', 'نمایش')
+                        : '<i class="bi bi-eye-slash me-1"></i>' + t('discussion.hide', 'پنهان‌سازی');
+                    hideBtn.addEventListener('click', function () {
+                        if (window.db.hideComment(c.id)) { renderSelector(); renderThread(); }
+                    });
+                    ops.appendChild(hideBtn);
+                }
+                el.appendChild(ops);
+                return el;
+            }
+
+            function startEdit(c, cardEl) {
+                var ta = document.createElement('textarea');
+                ta.className = 'form-control mb-2';
+                ta.rows = 3;
+                ta.value = c.content;
+                ta.maxLength = 5000;
+                var save = document.createElement('button');
+                save.type = 'button';
+                save.className = 'btn btn-sm btn-primary me-2';
+                save.textContent = t('common.save', 'ذخیره');
+                var cancel = document.createElement('button');
+                cancel.type = 'button';
+                cancel.className = 'btn btn-sm btn-outline-secondary';
+                cancel.textContent = t('common.cancel', 'انصراف');
+                var wrap = document.createElement('div');
+                wrap.appendChild(ta);
+                wrap.appendChild(save);
+                wrap.appendChild(cancel);
+                cardEl.replaceChildren(wrap);
+                save.addEventListener('click', function () {
+                    if (window.db.editComment(c.id, ta.value)) {
+                        renderSelector(); renderThread();
+                        if (window.sasToast) window.sasToast({ type: 'success', message: t('toast.comment_edited', 'نظر ویرایش شد.') });
+                    } else if (window.sasToast) {
+                        window.sasToast({ type: 'warning', message: t('discussion.edit_failed', 'ویرایش نظر انجام نشد.') });
+                    }
+                });
+                cancel.addEventListener('click', function () { renderThread(); });
+                ta.focus();
+            }
+
+            function renderThread() {
+                var sc = currentScope;
+                document.getElementById('threadTitle').textContent = sc.label;
+                document.getElementById('threadSub').textContent = sc.sub;
+                document.getElementById('threadPermBadge').textContent =
+                    sc.type === 'owner-only' ? t('discussion.owner_only_badge', 'خصوصی مالک')
+                    : t('share.permission.' + sc.share.permission, sc.share.permission);
+
+                var holder = document.getElementById('threadMessages');
+                holder.innerHTML = '';
+
+                if (sc.type === 'share' && sc.share.revokedAt) {
+                    var note = document.createElement('div');
+                    note.className = 'alert alert-secondary small';
+                    note.setAttribute('data-i18n', 'discussion.revoked_notice');
+                    note.textContent = t('discussion.revoked_notice', 'این دوره اشتراک لغو شده است و گفت‌وگوی آن فقط به‌صورت سوابق برای مالک باقی مانده است.');
+                    holder.appendChild(note);
+                }
+
+                var comments = commentsForScope(sc);
+                if (comments.length === 0) {
+                    holder.innerHTML += '<p class="text-secondary text-center py-4">' + t('empty.comments', 'هنوز نظری ثبت نشده است.') + '</p>';
+                } else {
+                    var roots = comments.filter(function (c) { return !c.parentCommentId; });
+                    roots.forEach(function (root) {
+                        holder.appendChild(commentCard(root, false));
+                        comments.filter(function (c) { return c.parentCommentId === root.id; })
+                            .forEach(function (rep) { holder.appendChild(commentCard(rep, true)); });
+                    });
+                }
+
+                // Composer availability
+                var composer = document.getElementById('threadComposer');
+                if (canWrite(sc)) {
+                    composer.style.display = '';
+                } else {
+                    composer.style.display = 'none';
+                }
+            }
+
+            // FR-26: submit a comment (root or reply)
+            document.getElementById('submitCommentBtn').addEventListener('click', function () {
+                var ta = document.getElementById('newCommentContent');
+                var content = (ta.value || '').trim();
+                if (!content) {
+                    if (window.sasToast) window.sasToast({ type: 'warning', message: t('discussion.empty_comment', 'متن نظر نمی‌تواند خالی باشد.') });
+                    return;
+                }
+                if (content.length > 5000) {
+                    if (window.sasToast) window.sasToast({ type: 'warning', message: t('discussion.too_long', 'متن نظر حداکثر ۵۰۰۰ کاراکتر است.') });
+                    return;
+                }
+                var shareId = currentScope.type === 'share' ? currentScope.share.id : null;
+                var replyTo = document.getElementById('replyToId').value || null;
+                var result = window.db.addComment(articleId, shareId, content, replyTo);
+                if (result) {
+                    ta.value = '';
+                    document.getElementById('replyToId').value = '';
+                    document.getElementById('replyBanner').style.display = 'none';
+                    updateCharCount();
+                    renderSelector(); renderThread();
+                    if (window.sasToast) window.sasToast({ type: 'success', message: t('toast.comment_added', 'نظر ثبت شد.') });
+                } else if (window.sasToast) {
+                    window.sasToast({ type: 'danger', message: t('discussion.post_failed', 'ثبت نظر انجام نشد؛ دسترسی دوره اشتراک را بررسی کنید.') });
+                }
+            });
+
+            document.getElementById('cancelReply').addEventListener('click', function () {
+                document.getElementById('replyToId').value = '';
+                document.getElementById('replyBanner').style.display = 'none';
+            });
+
+            var ta = document.getElementById('newCommentContent');
+            function updateCharCount() {
+                document.getElementById('charCount').textContent =
+                    window.i18n && window.i18n.formatNumber ? window.i18n.formatNumber(ta.value.length) : String(ta.value.length);
+                document.querySelectorAll('.charLimit').forEach(function (el) {
+                    el.textContent = window.i18n && window.i18n.formatNumber ? window.i18n.formatNumber(5000) : '5000';
+                });
+            }
+            ta.addEventListener('input', updateCharCount);
+
+            renderSelector();
+            renderThread();
+            updateCharCount();
+            if (window.i18n) window.i18n.onLangChange(function () { renderSelector(); renderThread(); updateCharCount(); });
+        });
+    </script>
+}

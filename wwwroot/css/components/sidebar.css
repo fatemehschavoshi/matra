@@ -1,0 +1,264 @@
+/* ============================================================
+   sidebar.css — MatDash Pro collapsible sidebar
+   RTL: positioned on right; width 270px (expanded) / 78px (mini)
+   Mobile: offcanvas drawer with backdrop
+   ============================================================ */
+.app-sidebar {
+    width: var(--sidebar-width);
+    background: var(--bg-sidebar);
+    border-inline-end: 1px solid var(--border-color);
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    transition: transform var(--transition-normal);
+    z-index: var(--z-sidebar);
+    flex-shrink: 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+}
+.app-sidebar::-webkit-scrollbar { width: 6px; }
+.app-sidebar::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: var(--radius-pill); }
+.app-sidebar::-webkit-scrollbar-track { background: transparent; }
+
+/* Sidebar header (logo + brand) */
+.app-sidebar .sidebar-heading {
+    padding: var(--space-5) var(--space-5) var(--space-4);
+    border-bottom: 1px solid var(--border-color);
+    text-align: start;
+    position: sticky;
+    top: 0;
+    background: var(--bg-sidebar);
+    z-index: 2;
+}
+.app-sidebar .sidebar-heading h4 {
+    font-weight: var(--fw-extrabold);
+    color: var(--brand-primary);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: 1.1rem;
+}
+.app-sidebar .sidebar-heading h4 i {
+    font-size: 1.4rem;
+    color: var(--brand-primary);
+}
+.app-sidebar .sidebar-heading small {
+    color: var(--text-tertiary);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-block-start: 4px;
+    display: inline-block;
+}
+
+/* Sidebar nav */
+.sidebar-nav {
+    list-style: none;
+    padding: var(--space-4) var(--space-3);
+    margin: 0;
+}
+.sidebar-nav li { margin-bottom: 2px; }
+.sidebar-nav .nav-link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 0.65rem 0.9rem;
+    color: var(--text-secondary);
+    border-radius: var(--radius-sm);
+    font-weight: var(--fw-medium);
+    font-size: var(--fs-body-sm);
+    transition: background-color var(--transition-fast),
+                color var(--transition-fast);
+    text-decoration: none;
+    position: relative;
+    overflow: hidden;
+}
+.sidebar-nav .nav-link i {
+    font-size: 1.1rem;
+    width: 24px;
+    text-align: center;
+    color: var(--text-tertiary);
+    transition: color var(--transition-fast);
+    flex-shrink: 0;
+}
+.sidebar-nav .nav-link:hover {
+    background: var(--pastel-primary);
+    color: var(--brand-primary);
+    text-decoration: none;
+}
+.sidebar-nav .nav-link:hover i { color: var(--brand-primary); }
+
+/* Active link — gradient bg or light brand bg with brand text */
+.sidebar-nav .nav-link.active {
+    background: var(--gradient-primary);
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(var(--brand-primary-rgb), 0.28);
+}
+.sidebar-nav .nav-link.active i { color: #fff; }
+.sidebar-nav .nav-link.active::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block: 8px;
+    width: 3px;
+    background: #fff;
+    border-radius: var(--radius-pill);
+}
+
+/* Danger / logout link */
+.sidebar-nav .nav-link.text-danger {
+    color: var(--brand-danger);
+}
+.sidebar-nav .nav-link.text-danger i { color: var(--brand-danger); }
+.sidebar-nav .nav-link.text-danger:hover {
+    background: var(--pastel-danger);
+    color: var(--brand-danger-dark);
+}
+.sidebar-nav .nav-link.text-danger:hover i { color: var(--brand-danger-dark); }
+
+/* Group labels */
+.sidebar-section-title {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-tertiary);
+    padding: var(--space-4) var(--space-5) var(--space-2);
+    margin: 0;
+    font-weight: var(--fw-bold);
+}
+.sidebar-divider {
+    height: 1px;
+    background: var(--border-color);
+    margin: var(--space-3) var(--space-4);
+}
+
+/* Collapsible submenu */
+.sidebar-nav .nav-item.has-sub > .nav-link::after {
+    content: "\F282"; /* bootstrap-chevron-up */
+    font-family: "bootstrap-icons";
+    font-size: 0.8rem;
+    margin-inline-start: auto;
+    color: var(--text-tertiary);
+    transition: transform var(--transition-fast);
+}
+.sidebar-nav .nav-item.has-sub.open > .nav-link::after { transform: rotate(180deg); }
+.sidebar-nav .submenu {
+    list-style: none;
+    padding: 0 0 0 var(--space-6);
+    margin: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height var(--transition-normal);
+}
+.sidebar-nav .nav-item.has-sub.open > .submenu { max-height: 400px; }
+.sidebar-nav .submenu .nav-link {
+    padding: 0.5rem 0.85rem;
+    font-size: var(--fs-sm);
+    color: var(--text-tertiary);
+}
+
+/* Mini sidebar (collapsed state) */
+.app-sidebar.mini {
+    width: var(--sidebar-mini);
+}
+.app-sidebar.mini .sidebar-heading h4 span,
+.app-sidebar.mini .sidebar-heading small,
+.app-sidebar.mini .nav-link span,
+.app-sidebar.mini .sidebar-section-title,
+.app-sidebar.mini .sidebar-divider { display: none; }
+.app-sidebar.mini .sidebar-heading h4 { justify-content: center; }
+.app-sidebar.mini .nav-link {
+    justify-content: center;
+    padding: 0.7rem;
+}
+.app-sidebar.mini .nav-link i { width: auto; }
+
+/* Toggle button on small screens */
+.sidebar-toggle { display: none; }
+
+/* Mobile drawer behavior */
+@media (max-width: 991.98px) {
+    .app-sidebar {
+        position: fixed;
+        inset-inline-start: 0;
+        top: 0;
+        transform: translateX(-100%);
+        box-shadow: var(--shadow-pop);
+    }
+    [dir="rtl"] .app-sidebar { transform: translateX(100%); }
+    .app-sidebar.show { transform: translateX(0) !important; }
+    .sidebar-toggle { display: inline-flex; }
+    .sidebar-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.45);
+        z-index: var(--z-backdrop);
+        backdrop-filter: blur(2px);
+    }
+}
+
+/* Dark mode sidebar */
+[data-bs-theme="dark"] .app-sidebar {
+    background: var(--bg-sidebar);
+    border-inline-end-color: var(--border-color);
+}
+[data-bs-theme="dark"] .app-sidebar .sidebar-heading {
+    background: var(--bg-sidebar);
+    border-bottom-color: var(--border-color);
+}
+[data-bs-theme="dark"] .sidebar-nav .nav-link:hover {
+    background: rgba(var(--brand-primary-rgb), 0.16);
+}
+
+/* ============================================================
+   Sidebar position — PHYSICAL and independent of language direction.
+   (Spec: "جهت زبان و موقعیت سایدبار باید مستقل از یکدیگر باشند".)
+   Default markup (sidebar first + flex row) yields: LTR → left, RTL → right.
+   To move the sidebar to the OTHER physical side we flip the row — but
+   row-reverse means the opposite side in RTL vs LTR, so the flip rule
+   itself must be direction-aware:
+     • LTR + pos=right → row-reverse (sidebar moves to the right)
+     • RTL + pos=left  → row-reverse (sidebar moves to the left)
+   BUGFIX: previously a single [data-sidebar-pos="right"] row-reverse rule
+   ran in both directions, which in RTL moved the sidebar to the LEFT —
+   the exact opposite of the chosen option.
+   ============================================================ */
+[dir="ltr"][data-sidebar-pos="right"] .app-shell,
+[dir="rtl"][data-sidebar-pos="left"] .app-shell { flex-direction: row-reverse; }
+
+/* Border faces the content on whichever side the sidebar ends up:
+   flip needed when the sidebar sits on the inline-END side. */
+[dir="ltr"][data-sidebar-pos="right"] .app-sidebar,
+[dir="rtl"][data-sidebar-pos="left"] .app-sidebar {
+    border-inline-end: none;
+    border-inline-start: 1px solid var(--border-color);
+}
+
+/* ============================================================
+   Sidebar MODE preference (settings panel): full | mini | hidden.
+   data-sidebar-mode lives on <html> next to data-sidebar-pos.
+   Desktop only — on mobile the sidebar is already an offcanvas
+   drawer, so the mode applies to the ≥992px shell only.
+   ============================================================ */
+@media (min-width: 992px) {
+    [data-sidebar-mode="mini"] .app-sidebar {
+        width: var(--sidebar-mini);
+    }
+    [data-sidebar-mode="mini"] .app-sidebar .sidebar-heading h4 span,
+    [data-sidebar-mode="mini"] .app-sidebar .sidebar-heading small,
+    [data-sidebar-mode="mini"] .app-sidebar .nav-link span,
+    [data-sidebar-mode="mini"] .app-sidebar .sidebar-section-title,
+    [data-sidebar-mode="mini"] .app-sidebar .sidebar-divider { display: none; }
+    [data-sidebar-mode="mini"] .app-sidebar .sidebar-heading h4 { justify-content: center; }
+    [data-sidebar-mode="mini"] .app-sidebar .nav-link {
+        justify-content: center;
+        padding: 0.7rem;
+    }
+    [data-sidebar-mode="mini"] .app-sidebar .nav-link i { width: auto; }
+    /* tooltip title still readable via browser title attr on the link */
+    [data-sidebar-mode="mini"] .app-shell { --sidebar-w: var(--sidebar-mini); }
+
+}

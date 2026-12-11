@@ -1,0 +1,231 @@
+/* ============================================================
+   navbar.css — MatDash Pro top navbar
+   72px height, sticky with backdrop blur, search, toggles, avatar
+   ============================================================ */
+.app-topbar {
+    height: var(--topbar-height);
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: saturate(180%) blur(14px);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    padding: 0 var(--space-6);
+    gap: var(--space-3);
+    position: sticky;
+    top: 0;
+    z-index: var(--z-topbar);
+    transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+[data-bs-theme="dark"] .app-topbar {
+    background: rgba(27, 35, 45, 0.85);
+}
+
+.app-topbar .topbar-title {
+    font-weight: var(--fw-bold);
+    color: var(--text-primary);
+    margin: 0;
+    font-size: var(--fs-card-title);
+    line-height: 1;
+}
+.app-topbar .topbar-actions {
+    margin-inline-start: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+.app-topbar .topbar-search {
+    position: relative;
+    flex: 0 1 320px;
+    max-width: 320px;
+}
+.app-topbar .topbar-search .form-control {
+    height: 40px;
+    padding-inline-start: 2.5rem;
+    border-radius: var(--radius-pill);
+    background: var(--bg-muted);
+    border-color: transparent;
+    font-size: var(--fs-body-sm);
+}
+.app-topbar .topbar-search .form-control:focus {
+    background: var(--bg-card);
+    border-color: var(--brand-primary);
+}
+.app-topbar .topbar-search i {
+    position: absolute;
+    inset-inline-start: var(--space-4);
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-tertiary);
+    pointer-events: none;
+}
+@media (max-width: 767.98px) {
+    .app-topbar .topbar-search { display: none; }
+}
+
+/* ===== User avatar ===== */
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--gradient-primary);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: var(--fw-bold);
+    font-size: 0.95rem;
+    border: 2px solid var(--bg-card);
+    box-shadow: var(--shadow-sm);
+    flex-shrink: 0;
+    overflow: hidden;
+}
+.user-avatar-sm { width: 32px; height: 32px; font-size: 0.8rem; }
+.user-avatar-lg { width: 56px; height: 56px; font-size: 1.2rem; }
+.user-avatar-xl { width: 80px; height: 80px; font-size: 1.6rem; }
+
+/* ===== Brandmark (logo) ===== */
+.brandmark {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-weight: var(--fw-extrabold);
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: transform var(--transition-fast);
+}
+.brandmark:hover {
+    text-decoration: none;
+    color: var(--text-primary);
+    transform: translateY(-1px);
+}
+.brandmark .brandmark-icon {
+    width: 40px;
+    height: 40px;
+    background: var(--gradient-primary);
+    color: #fff;
+    border-radius: var(--radius-md);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    box-shadow: 0 6px 14px rgba(var(--brand-primary-rgb), 0.32);
+    flex-shrink: 0;
+}
+.brandmark .brandmark-name {
+    font-size: 1.1rem;
+    font-weight: var(--fw-extrabold);
+    color: var(--text-primary);
+    line-height: 1.1;
+}
+.brandmark .brandmark-sub {
+    font-size: 0.7rem;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    line-height: 1;
+}
+
+/* ===== Navbar variant for public pages ===== */
+.public-navbar {
+    height: var(--topbar-height);
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: saturate(180%) blur(14px);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+    transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+[data-bs-theme="dark"] .public-navbar {
+    background: rgba(20, 26, 33, 0.85);
+}
+
+/* Public navbar nav links */
+.public-navbar .public-nav-links {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+.public-navbar .public-nav-links a {
+    color: var(--text-secondary);
+    font-weight: var(--fw-medium);
+    font-size: var(--fs-body-sm);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    transition: all var(--transition-fast);
+    text-decoration: none;
+}
+.public-navbar .public-nav-links a:hover {
+    color: var(--brand-primary);
+    background: var(--pastel-primary);
+    text-decoration: none;
+}
+@media (max-width: 991.98px) {
+    .public-navbar .public-nav-links { display: none; }
+}
+
+/* ===== Dropdown animations ===== */
+.dropdown-menu {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-pop);
+    padding: var(--space-2);
+    background: var(--bg-card);
+    animation: dropdown-in 200ms ease-out both;
+}
+@keyframes dropdown-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+.dropdown-menu .dropdown-item {
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: var(--fs-body-sm);
+    font-weight: var(--fw-medium);
+    transition: all var(--transition-fast);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+.dropdown-menu .dropdown-item:hover,
+.dropdown-menu .dropdown-item:focus {
+    background: var(--pastel-primary);
+    color: var(--brand-primary);
+}
+.dropdown-menu .dropdown-item.text-danger:hover {
+    background: var(--pastel-danger);
+    color: var(--brand-danger-dark);
+}
+.dropdown-menu .dropdown-divider {
+    margin: var(--space-2) 0;
+    border-color: var(--border-color);
+}
+.dropdown-menu .dropdown-header {
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--fs-sm);
+    color: var(--text-tertiary);
+    font-weight: var(--fw-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+/* ===== Notification bell with badge ===== */
+.nav-notif {
+    position: relative;
+}
+.nav-notif .badge-counter {
+    position: absolute;
+    top: -4px;
+    inset-inline-end: -4px;
+}
+
+/* ===== Mobile topbar adjustments ===== */
+@media (max-width: 575.98px) {
+    .app-topbar {
+        padding: 0 var(--space-4);
+    }
+    .app-topbar .topbar-title { font-size: var(--fs-body); }
+}

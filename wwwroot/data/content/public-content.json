@@ -1,0 +1,1252 @@
+{
+  "_comment": "Static public content: blog posts, FAQs and step-by-step guide. Category display names live in the i18n dictionary (blog.cat.<id>).",
+  "blogCategories": [
+    {
+      "id": "reading-skills"
+    },
+    {
+      "id": "summarization"
+    },
+    {
+      "id": "research-management"
+    },
+    {
+      "id": "collaboration"
+    }
+  ],
+  "blogPosts": [
+    {
+      "slug": "how-to-read-a-paper",
+      "title": "چگونه یک مقاله علمی را مطالعه کنیم؟",
+      "category": "reading-skills",
+      "excerpt": "شناخت ساختار مقاله، مرور چکیده، بررسی روش تحقیق، مطالعه نتایج و ارزیابی نتیجه‌گیری.",
+      "coverImage": null,
+      "publishedAt": "2026-12-02T09:00:00Z",
+      "isFeatured": true,
+      "sections": [
+        {
+          "id": "paper-structure",
+          "heading": "شناخت ساختار مقاله علمی",
+          "paragraphs": [
+            "بیشتر مقالات علمی از الگوی استانداردی پیروی می‌کنند: عنوان، چکیده، مقدمه، پیشینه پژوهش، روش تحقیق، یافته‌ها، بحث و نتیجه‌گیری و فهرست منابع. پیش از شروع مطالعه، چند دقیقه به مرور این بخش‌ها اختصاص دهید تا نقشه کلی مقاله در ذهن شما شکل بگیرد.",
+            "شناخت این ساختار به شما کمک می‌کند بدانید هر پرسش خود را در کدام بخش دنبال کنید؛ مثلاً برای فهم هدف پژوهش به مقدمه و برای اعتبارسنجی داده‌ها به بخش روش تحقیق مراجعه کنید."
+          ]
+        },
+        {
+          "id": "abstract-first",
+          "heading": "مرور چکیده پیش از مطالعه کامل",
+          "paragraphs": [
+            "چکیده، فشرده‌ای از هدف، روش، مهم‌ترین یافته‌ها و نتیجه‌گیری مقاله است. با خواندن دقیق چکیده می‌توانید تشخیص دهید که آیا مقاله با موضوع پژوهش شما مرتبط است یا خیر و از مطالعه کامل مقالات نامرتبط صرفه‌جویی کنید.",
+            "پیشنهاد می‌شود هنگام ثبت مقاله در سامانه، چکیده را در فیلد مربوطه وارد کنید تا بعدها بدون بازکردن فایل اصلی، موضوع مقاله به یاد شما بازگردد."
+          ]
+        },
+        {
+          "id": "method-and-results",
+          "heading": "بررسی روش تحقیق و یافته‌ها",
+          "paragraphs": [
+            "در بخش روش تحقیق به جامعه آماری، حجم نمونه، ابزار گردآوری داده و روش تحلیل توجه کنید. اعتبار یافته‌ها به‌صورت مستقیم به درستی این بخش وابسته است.",
+            "هنگام مطالعه یافته‌ها، جدول‌ها و نمودارها را با دقت بررسی کنید و برای هر یافته مهم، یک یادداشت کوتاه ثبت کنید. در محیط مطالعه سامانه می‌توانید یادداشت‌های شخصی خود را برای هر مقاله به‌صورت جداگانه نگه دارید."
+          ]
+        },
+        {
+          "id": "evaluate-conclusion",
+          "heading": "ارزیابی نتیجه‌گیری و محدودیت‌ها",
+          "paragraphs": [
+            "نتیجه‌گیری مقاله را با یافته‌های ارائه‌شده مقایسه کنید: آیا نویسندگان فراتر از داده‌های خود ادعا کرده‌اند؟ بخش محدودیت‌های پژوهش را جدی بگیرید؛ این بخش نشان می‌دهد نتایج مقاله در چه شرایطی قابل تعمیم است.",
+            "در پایان مطالعه، وضعیت مطالعه خود را در سامانه از «در حال مطالعه» به «تمام‌شده» تغییر دهید تا آمار شخصی شما به‌روز بماند."
+          ]
+        }
+      ],
+      "en": {
+        "title": "How to Read a Scientific Paper",
+        "excerpt": "Understanding paper structure, reviewing the abstract, examining the methodology, studying the results and evaluating the conclusions.",
+        "sections": [
+          {
+            "id": "paper-structure",
+            "heading": "Understanding the Structure of a Paper",
+            "paragraphs": [
+              "Most scientific papers follow a standard pattern: title, abstract, introduction, related work, methodology, results, discussion and conclusion, and references. Before you start reading, spend a few minutes scanning these sections to build a mental map of the paper.",
+              "Knowing this structure helps you look for each question in the right place; for example, go to the introduction for the research aim, and to the methodology section to validate the data."
+            ]
+          },
+          {
+            "id": "abstract-first",
+            "heading": "Review the Abstract Before Reading Fully",
+            "paragraphs": [
+              "The abstract compresses the aim, method, key findings and conclusion of the paper. Reading it carefully tells you whether the paper is relevant to your own research, saving you from fully reading unrelated work.",
+              "When you register an article in the system, paste its abstract into the abstract field so you can recall the topic later without opening the original file."
+            ]
+          },
+          {
+            "id": "method-and-results",
+            "heading": "Examine the Methodology and Results",
+            "paragraphs": [
+              "In the methodology section, pay attention to the population, sample size, data collection instruments and analysis method. The validity of the findings depends directly on this section.",
+              "While studying the results, read tables and charts carefully and jot a short note for each important finding. In the system's study workspace you can keep separate personal notes for every article."
+            ]
+          },
+          {
+            "id": "evaluate-conclusion",
+            "heading": "Evaluate the Conclusions and Limitations",
+            "paragraphs": [
+              "Compare the conclusions with the reported findings: have the authors claimed more than their data supports? Take the limitations section seriously; it tells you under which conditions the results generalize.",
+              "When you finish reading, change your study status from Reading to Completed so your personal statistics stay up to date."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "scientific-summary-guide",
+      "title": "چگونه خلاصه علمی بنویسیم؟",
+      "category": "summarization",
+      "excerpt": "شناسایی هدف پژوهش، استخراج نکات مهم، بازنویسی مفاهیم و ثبت نتیجه‌گیری.",
+      "coverImage": null,
+      "publishedAt": "2026-12-04T09:00:00Z",
+      "isFeatured": false,
+      "sections": [
+        {
+          "id": "research-objective",
+          "heading": "شناسایی هدف پژوهش",
+          "paragraphs": [
+            "خلاصه علمی با پاسخ به این پرسش آغاز می‌شود که نویسندگان به دنبال چه بوده‌اند. هدف پژوهش معمولاً در پایان بخش مقدمه به‌صورت صریح بیان می‌شود؛ آن را با جمله‌های خودتان بازنویسی کنید.",
+            "خلاصه‌ای که هدف پژوهش را ندارد، فقط فهرستی از جملات مقاله است. یک پاراگراف اول کوتاه برای بیان مسئله و هدف، skeleton خلاصه شما می‌سازد."
+          ]
+        },
+        {
+          "id": "key-points",
+          "heading": "استخراج نکات مهم مقاله",
+          "paragraphs": [
+            "پس از مشخص شدن هدف، مهم‌ترین یافته‌ها و استدلال‌ها را استخراج کنید. برای هر نکته، شماره یا عنوان کوتاه در نظر بگیرید تا خلاصه خوانا بماند.",
+            "همیشه میان نکته‌ای که نویسندگان گفته‌اند و برداشت شخصی شما تمایز قائل شوید. در سامانه، خلاصه شما نسخه‌بندی می‌شود؛ هر بار بازنویسی، یک نسخه جدید ثبت می‌شود تا بتوانید تحول خلاصه خود را پیگیری کنید."
+          ]
+        },
+        {
+          "id": "rewrite",
+          "heading": "بازنویسی مفاهیم به زبان خود",
+          "paragraphs": [
+            "خلاصه علمی یعنی بازنویسی مفاهیم با زبان خودتان، نه کپی جملات مقاله. بازنویسی باعث می‌شود مغز شما مفاهیم را پردازش کند و ماندگاری آن‌ها چند برابر شود.",
+            "اصطلاحات تخصصی را با تعریف کوتاه همراه کنید تا خلاصه برای خودِ شما در آینده هم قابل فهم باشد."
+          ]
+        },
+        {
+          "id": "conclusion",
+          "heading": "ثبت نتیجه‌گیری شخصی",
+          "paragraphs": [
+            "در پایان خلاصه، جمع‌بندی خودتان را از مقاله بنویسید: این مقاله به پژوهش شما چه می‌گوید و چه پرسش‌هایی همچنان بی‌پاسخ است.",
+            "اگر خلاصه خود را با استاد به اشتراک بگذارید و برای او مجوز بررسی صادر کنید، می‌توانید بازخورد مشخصی روی همین نسخه دریافت کنید."
+          ]
+        }
+      ],
+      "en": {
+        "title": "How to Write a Scientific Summary",
+        "excerpt": "Identifying the research objective, extracting key points, rewriting concepts and recording your own conclusion.",
+        "sections": [
+          {
+            "id": "research-objective",
+            "heading": "Identify the Research Objective",
+            "paragraphs": [
+              "A scientific summary starts by answering what the authors were after. The research objective is usually stated explicitly at the end of the introduction; rewrite it in your own words.",
+              "A summary without the objective is just a list of sentences from the paper. A short opening paragraph stating the problem and the objective builds the skeleton of your summary."
+            ]
+          },
+          {
+            "id": "key-points",
+            "heading": "Extract the Key Points",
+            "paragraphs": [
+              "Once the objective is clear, extract the most important findings and arguments. Give each point a short heading or number so the summary stays readable.",
+              "Always distinguish between what the authors said and your own interpretation. In the system, your summary is versioned; every rewrite is stored as a new version so you can follow its evolution."
+            ]
+          },
+          {
+            "id": "rewrite",
+            "heading": "Rewrite Concepts in Your Own Words",
+            "paragraphs": [
+              "A scientific summary means rewriting concepts in your own language, not copying sentences. Rewriting forces your brain to process the material and makes it far more memorable.",
+              "Accompany technical terms with a short definition so the summary stays understandable for your future self."
+            ]
+          },
+          {
+            "id": "conclusion",
+            "heading": "Record Your Personal Conclusion",
+            "paragraphs": [
+              "End the summary with your own takeaways: what this paper tells your research and which questions remain open.",
+              "If you share the article with your supervisor and issue a review grant, you can receive specific feedback on exactly this version."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "what-is-doi",
+      "title": "DOI چیست و چه کاربردی دارد؟",
+      "category": "research-management",
+      "excerpt": "معرفی شناسه دیجیتال مقاله، کاربرد آن در پیدا کردن منبع و تفاوت DOI با آدرس معمولی.",
+      "coverImage": null,
+      "publishedAt": "2026-12-06T09:00:00Z",
+      "isFeatured": false,
+      "sections": [
+        {
+          "id": "doi-definition",
+          "heading": "DOI چیست؟",
+          "paragraphs": [
+            "DOI مخفف Digital Object Identifier یا شناسه دیجیتال شیء است؛ رشته‌ای یکتا مانند 10.1000/xyz123 که به یک سند علمی اختصاص می‌یابد. این شناسه توسط بنیاد DOI صادر می‌شود و برای هر مقاله ثابت می‌ماند.",
+            "برخلاف آدرس وب که با جابه‌جایی سایت تغییر می‌کند، DOI یک نشانی پایدار است؛ حتی اگر ناشر وب‌سایت خود را بازطراحی کند، DOI همچنان شما را به همان سند می‌رساند."
+          ]
+        },
+        {
+          "id": "doi-usage",
+          "heading": "کاربرد DOI در پیدا کردن منبع",
+          "paragraphs": [
+            "برای رسیدن به نسخه اصلی یک مقاله، می‌توانید DOI را در آدرس https://doi.org/ قرار دهید. بسیاری از پایگاه‌های علمی نیز امکان جستجو با DOI را دارند که سریع‌ترین راه یافتن یک مقاله مشخص است.",
+            "در فهرست منابع پایان‌نامه و مقالات، ذکر DOI استاندارد رایجی است؛ زیرا خواننده را بی‌واسطه به همان نسخه‌ای می‌رساند که شما مطالعه کرده‌اید."
+          ]
+        },
+        {
+          "id": "doi-vs-url",
+          "heading": "تفاوت DOI با آدرس معمولی",
+          "paragraphs": [
+            "آدرس وب (URL) به مکان یک فایل روی سرور اشاره می‌کند و ممکن است با تغییر ساختار سایت از دسترس خارج شود؛ اما DOI یک شناسه پایدار برای خودِ سند است و سامانه DOI مسیر آن را همواره به‌روز نگه می‌دارد.",
+            "به همین دلیل در سامانه، فیلد DOI جدا از فیلد لینک منبع قرار دارد: DOI برای شناسایی پایدار مقاله و لینک منبع برای دسترسی سریع به محل انتشار استفاده می‌شود."
+          ]
+        },
+        {
+          "id": "doi-in-matra",
+          "heading": "ثبت DOI هنگام افزودن مقاله",
+          "paragraphs": [
+            "هنگام ثبت مقاله جدید، DOI را دقیقاً همان‌گونه که در صفحه ناشر آمده وارد کنید. سامانه این شناسه را نرمال‌سازی می‌کند تا مقالات شما بر اساس آن قابل شناسایی و بازخوانی باشند.",
+            "اگر مقاله‌ای DOI ندارد (مانند برخی گزارش‌های داخلی یا جزوه‌ها)، این فیلد را خالی بگذارید و در عوض لینک منبع را ثبت کنید."
+          ]
+        }
+      ],
+      "en": {
+        "title": "What Is a DOI and What Is It Used For?",
+        "excerpt": "Introducing the digital object identifier, its role in locating sources and how it differs from an ordinary URL.",
+        "sections": [
+          {
+            "id": "doi-definition",
+            "heading": "What Is a DOI?",
+            "paragraphs": [
+              "DOI stands for Digital Object Identifier: a unique string such as 10.1000/xyz123 assigned to a scholarly document. It is issued by the DOI Foundation and stays fixed for the lifetime of the document.",
+              "Unlike a web address that changes when a site moves, a DOI is a stable handle; even if the publisher redesigns its website, the DOI still leads you to the very same document."
+            ]
+          },
+          {
+            "id": "doi-usage",
+            "heading": "Using a DOI to Locate a Source",
+            "paragraphs": [
+              "To reach the original version of a paper, place the DOI after https://doi.org/. Many scholarly databases also let you search by DOI, which is the fastest way to find a specific paper.",
+              "Citing the DOI in bibliographies is a common standard because it takes readers directly to the exact version you studied."
+            ]
+          },
+          {
+            "id": "doi-vs-url",
+            "heading": "DOI versus an Ordinary URL",
+            "paragraphs": [
+              "A URL points to a file location on a server and can break when the site structure changes; a DOI is a persistent identifier for the document itself, and the DOI system keeps its resolution up to date.",
+              "That is why the system keeps a separate DOI field next to the source link: the DOI identifies the paper persistently, while the source link gives quick access to the publication page."
+            ]
+          },
+          {
+            "id": "doi-in-matra",
+            "heading": "Entering the DOI When Adding an Article",
+            "paragraphs": [
+              "When adding a new article, enter the DOI exactly as printed on the publisher's page. The system normalizes it so your articles remain identifiable and retrievable.",
+              "If a document has no DOI (such as some internal reports or lecture notes), leave the field empty and record the source link instead."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "organizing-research-papers",
+      "title": "مدیریت و سازمان‌دهی مقالات علمی",
+      "category": "research-management",
+      "excerpt": "ثبت مشخصات مقاله، دسته‌بندی موضوعی، تنظیم فهرست مطالعه و مرور منابع.",
+      "coverImage": null,
+      "publishedAt": "2026-12-08T09:00:00Z",
+      "isFeatured": false,
+      "sections": [
+        {
+          "id": "register-metadata",
+          "heading": "ثبت مشخصات کامل مقاله",
+          "paragraphs": [
+            "پژوهش منظم با ثبت دقیق مشخصات هر مقاله آغاز می‌شود: عنوان، نویسندگان، سال انتشار، DOI و چکیده. این مشخصات همان چیزی است که بعدها جستجو و بازخوانی منابع شما را ممکن می‌کند.",
+            "ثبت مشخصات را در همان لحظه‌ای که مقاله‌ای را انتخاب می‌کنید انجام دهید؛ به تعویق انداختن آن یعنی انبوهی از فایل‌های بی‌نام در پایان ترم."
+          ]
+        },
+        {
+          "id": "categorize",
+          "heading": "دسته‌بندی موضوعی منابع",
+          "paragraphs": [
+            "برای هر حوزه پژوهشی خود یک دسته‌بندی تعریف کنید و مقالات را هنگام ثبت به دسته‌های مرتبط متصل کنید. یک مقاله می‌تواند هم‌زمان در چند دسته قرار بگیرد.",
+            "در سامانه، دسته‌بندی‌های فعال توسط مدیر سامانه تعریف می‌شوند و فیلتر بر اساس دسته، کتابخانه شما را در چند ثانیه قابل پیمایش می‌کند."
+          ]
+        },
+        {
+          "id": "reading-list",
+          "heading": "تنظیم فهرست مطالعه",
+          "paragraphs": [
+            "همه مقالات ثبت‌شده ارزش مطالعه فوری ندارند. با وضعیت «در صف مطالعه» می‌توانید فهرستی از منابع آینده بسازید و هر بار که فرصت پیش آمد، مقاله بعدی را شروع کنید.",
+            "وضعیت مطالعه سه مقدار دارد: در صف، در حال مطالعه و تمام‌شده. تغییر وضعیت در محیط مطالعه انجام می‌شود و زمان شروع و تکمیل به‌صورت خودکار ثبت می‌گردد."
+          ]
+        },
+        {
+          "id": "review-sources",
+          "heading": "مرور دوره‌ای منابع",
+          "paragraphs": [
+            "هر چند هفته یک‌بار کتابخانه خود را مرور کنید: کدام مقالات تمام شده‌اند، کدام‌ها نیمه‌کاره مانده‌اند و کدام‌ها دیگر به پژوهش شما مربوط نیستند.",
+            "برای مقالاتی که موضوع پژوهش شما را کامل کرده‌اند، قابلیت آرشیو در نظر گرفته شده است؛ مقاله آرشیوشده از فهرست اصلی کنار می‌رود اما مشخصات و مطالعه شخصی شما حفظ می‌شود."
+          ]
+        }
+      ],
+      "en": {
+        "title": "Managing and Organizing Scientific Papers",
+        "excerpt": "Recording article metadata, topical categorization, building a reading list and reviewing your sources.",
+        "sections": [
+          {
+            "id": "register-metadata",
+            "heading": "Record Complete Metadata",
+            "paragraphs": [
+              "Organized research starts with recording precise metadata for every paper: title, authors, year, DOI and abstract. This metadata is what later makes searching and revisiting your sources possible.",
+              "Record the details the moment you pick a paper; postponing it means a pile of nameless files by the end of the term."
+            ]
+          },
+          {
+            "id": "categorize",
+            "heading": "Categorize Your Sources",
+            "paragraphs": [
+              "Define a category for each of your research areas and connect articles to the relevant ones when adding them. A single article can belong to several categories.",
+              "In the system, active categories are defined by the administrator, and category filters make your library browsable in seconds."
+            ]
+          },
+          {
+            "id": "reading-list",
+            "heading": "Build a Reading List",
+            "paragraphs": [
+              "Not every registered paper deserves immediate reading. The Queued status lets you keep a list of future sources and start the next one whenever you find time.",
+              "Study status has three values: Queued, Reading and Completed. Status changes happen in the study workspace, where start and completion times are recorded automatically."
+            ]
+          },
+          {
+            "id": "review-sources",
+            "heading": "Review Your Sources Periodically",
+            "paragraphs": [
+              "Every few weeks, review your library: which papers are finished, which are half-read, and which are no longer relevant to your research.",
+              "For papers that have served their purpose, the archive feature moves them out of the main list while preserving their metadata and your personal study."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "scientific-feedback-guide",
+      "title": "چگونه برای خلاصه مقاله بازخورد بگیریم؟",
+      "category": "collaboration",
+      "excerpt": "آماده‌سازی خلاصه، دریافت بازخورد مشخص و اصلاح نوشته براساس نسخه‌های قبلی.",
+      "coverImage": null,
+      "publishedAt": "2026-12-10T09:00:00Z",
+      "isFeatured": false,
+      "sections": [
+        {
+          "id": "prepare-summary",
+          "heading": "آماده‌سازی خلاصه برای بازخورد",
+          "paragraphs": [
+            "پیش از درخواست بازخورد، از کامل بودن خلاصه مطمئن شوید: هدف پژوهش، نکات کلیدی و جمع‌بندی شخصی باید در آن آمده باشد. خلاصه ناقص، بازخورد ناقص می‌گیرد.",
+            "خلاصه خود را یک بار با چشم استاد بخوانید و پرسش‌های مشخصی که دارید در انتهای آن یا در پیام همراه بنویسید."
+          ]
+        },
+        {
+          "id": "request-feedback",
+          "heading": "درخواست بازخورد مشخص",
+          "paragraphs": [
+            "به‌جای جمله کلی «نظر شما چیست؟»، از استاد بخواهید روی بخش مشخصی تمرکز کند؛ مثلاً دقت استخراج نکات اصلی یا انسجام جمع‌بندی. بازخورد مشخص، قابل اجراست.",
+            "برای دریافت بازخورد در سامانه، از تب «مجوز بررسی» در محیط مطالعه به استاد خود مجوز مشاهده خلاصه بدهید. استاد در پنل بررسی خود، خلاصه و نسخه مربوط را می‌بیند و می‌تواند بازخورد همراه با امتیاز ثبت کند."
+          ]
+        },
+        {
+          "id": "apply-feedback",
+          "heading": "اصلاح نوشته براساس بازخورد",
+          "paragraphs": [
+            "بازخورد را نقد نوشته بدانید، نه نقد خودتان. هر پیشنهاد را با متن خلاصه مقایسه کنید و تصمیم بگیرید که آن را بپذیرید یا با دلیل کنار بگذارید.",
+            "هر بار اصلاح، خلاصه شما را در قالب نسخه جدید ذخیره کنید؛ این تاریخچه باعث می‌شود پیشرفت نوشته خود و مسیر رسیدن به نسخه نهایی قابل ردیابی باشد."
+          ]
+        },
+        {
+          "id": "versioned-feedback",
+          "heading": "پیگیری بازخورد در نسخه‌های مختلف",
+          "paragraphs": [
+            "بازخوردها در سامانه به نسخه مشخصی از خلاصه متصل می‌شوند؛ بنابراین مشخص است هر نظر مربوط به کدام نسخه بوده است. پس از اصلاح، می‌توانید برای نسخه جدید بازخورد تازه بخواهید.",
+            "اگر استاد بازخوردی را پس بگیرد یا اصلاح کند، تاریخچه آن در محیط مطالعه شما قابل مشاهده است تا شفافیت کامل حفظ شود."
+          ]
+        }
+      ],
+      "en": {
+        "title": "How to Get Feedback on Your Summary",
+        "excerpt": "Preparing your summary, requesting specific feedback and revising the text based on previous versions.",
+        "sections": [
+          {
+            "id": "prepare-summary",
+            "heading": "Prepare the Summary for Feedback",
+            "paragraphs": [
+              "Before asking for feedback, make sure the summary is complete: the research objective, key points and your personal conclusion should all be there. An incomplete summary gets incomplete feedback.",
+              "Read your summary once through your supervisor's eyes, and write your specific questions at the end or in the accompanying message."
+            ]
+          },
+          {
+            "id": "request-feedback",
+            "heading": "Ask for Specific Feedback",
+            "paragraphs": [
+              "Instead of a general \"what do you think?\", ask your supervisor to focus on a specific aspect, such as the accuracy of the extracted points or the coherence of the conclusion. Specific feedback is actionable.",
+              "To receive feedback in the system, grant your supervisor summary access from the Review Permission tab of your study workspace. The supervisor then sees the summary and its version in their review panel and can record feedback with a score."
+            ]
+          },
+          {
+            "id": "apply-feedback",
+            "heading": "Revise Based on the Feedback",
+            "paragraphs": [
+              "Treat feedback as criticism of the text, not of yourself. Compare each suggestion with your summary and decide whether to accept it or set it aside with a reason.",
+              "Save every revision as a new version; this history makes the evolution of your writing and the path to the final version traceable."
+            ]
+          },
+          {
+            "id": "versioned-feedback",
+            "heading": "Track Feedback Across Versions",
+            "paragraphs": [
+              "In the system, feedback is bound to a specific summary version, so it is always clear which text a comment referred to. After revising, you can request fresh feedback for the new version.",
+              "If your supervisor retracts or edits a piece of feedback, that history stays visible in your study workspace, keeping the process fully transparent."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "pdf-reading-guide",
+      "title": "راهنمای مطالعه فایل‌های PDF",
+      "category": "reading-skills",
+      "excerpt": "پیمایش صفحات، جستجوی متن، بزرگنمایی و تفاوت فایل متنی با فایل اسکن‌شده.",
+      "coverImage": null,
+      "publishedAt": "2026-12-11T09:00:00Z",
+      "isFeatured": false,
+      "sections": [
+        {
+          "id": "navigation",
+          "heading": "پیمایش صفحات و شماره صفحه",
+          "paragraphs": [
+            "در محیط مطالعه PDF سامانه می‌توانید با دکمه‌های صفحه قبل و بعد، یا با وارد کردن شماره صفحه، به‌سرعت در فایل جابه‌جا شوید. شماره صفحه جاری همیشه در نوار ابزار نمایش داده می‌شود.",
+            "اگر مطالعه‌ای را نیمه‌کاره رها کرده باشید، سامانه آخرین صفحه مطالعه‌شده را به یاد می‌آورد تا دفعه بعد از همان‌جا ادامه دهید."
+          ]
+        },
+        {
+          "id": "search",
+          "heading": "جستجوی متن در فایل",
+          "paragraphs": [
+            "با ابزار جستجو می‌توانید عبارت موردنظر را در کل متن فایل بیابید و میان نتایج جابه‌جا شوید. این قابلیت برای یافتن سریع یک اصطلاح یا یک نویسنده در مقالات طولانی بسیار کاربردی است.",
+            "به یاد داشته باشید که جستجو فقط در متن قابل استخراج انجام می‌شود؛ در فایل‌های اسکن‌شده بدون لایه متنی، نتیجه‌ای یافت نخواهد شد."
+          ]
+        },
+        {
+          "id": "zoom",
+          "heading": "بزرگنمایی و تطبیق عرض",
+          "paragraphs": [
+            "برای مطالعه راحت‌تر، از بزرگنمایی و کوچک‌نمایی استفاده کنید یا عرض صفحه را با عرض صفحه نمایش خود تطبیق دهید. این تنظیمات در متن اصلی فایل هیچ تغییری ایجاد نمی‌کنند.",
+            "برای مقالاتی با جدول‌های ریز، ترکیب تطبیق عرض با بزرگنمایی گام‌به‌گام بهترین نتیجه را می‌دهد."
+          ]
+        },
+        {
+          "id": "text-vs-scanned",
+          "heading": "تفاوت فایل متنی و فایل اسکن‌شده",
+          "paragraphs": [
+            "فایل PDF متنی از متن قابل انتخاب و جستجو تشکیل شده است؛ اما فایل اسکن‌شده تصویری از صفحات کاغذی است و لایه متنی ندارد. به همین دلیل در فایل اسکن‌شده نمی‌توان متن را جستجو یا هایلایت متنی انجام داد.",
+            "سامانه هر دو نوع فایل را پشتیبانی می‌کند و فایل اسکن‌شده را بدون هیچ ادعای نادرست درباره جستجوی متن، مطابق توان واقعی آن نمایش می‌دهد. برای چنین فایل‌هایی می‌توانید از یادداشت شخصی برای ثبت نکات استفاده کنید."
+          ]
+        }
+      ],
+      "en": {
+        "title": "A Guide to Reading PDF Files",
+        "excerpt": "Page navigation, text search, zooming and the difference between text-based and scanned files.",
+        "sections": [
+          {
+            "id": "navigation",
+            "heading": "Navigating Pages and Page Numbers",
+            "paragraphs": [
+              "In the system's PDF workspace you can move through a file with the previous/next buttons or by typing a page number. The current page is always shown in the toolbar.",
+              "If you leave a reading half-finished, the system remembers your last read page so you can continue from the same spot next time."
+            ]
+          },
+          {
+            "id": "search",
+            "heading": "Searching the Text",
+            "paragraphs": [
+              "The search tool finds a phrase across the whole file and lets you jump between matches. It is extremely handy for quickly locating a term or an author in long papers.",
+              "Remember that search only works on extractable text; scanned files without a text layer will return no results."
+            ]
+          },
+          {
+            "id": "zoom",
+            "heading": "Zoom and Fit Width",
+            "paragraphs": [
+              "For comfortable reading, zoom in and out or fit the page to your screen width. These settings never alter the original file.",
+              "For papers with dense tables, combining fit-width with step-by-step zoom works best."
+            ]
+          },
+          {
+            "id": "text-vs-scanned",
+            "heading": "Text-Based versus Scanned Files",
+            "paragraphs": [
+              "A text-based PDF consists of selectable, searchable text; a scanned file is an image of paper pages and has no text layer. That is why you cannot search or highlight text in a scanned file.",
+              "The system supports both kinds and displays scanned files according to their real capabilities, without any false claims about text search. For such files, use personal notes to record your takeaways."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "active-reading-technique",
+      "title": "تکنیک مطالعه فعال: از خواندن تا یادگیری",
+      "category": "reading-skills",
+      "excerpt": "پرسشگری حین مطالعه، نشانه‌گذاری هدفمند و بازگویی محتوا، سه ستون مطالعه فعال در مقالات علمی است.",
+      "coverImage": null,
+      "publishedAt": "2026-11-18T09:00:00Z",
+      "isFeatured": false,
+      "sections": [
+        {
+          "id": "why",
+          "heading": "چرا مطالعه فعال؟",
+          "paragraphs": [
+            "مطالعه غیرفعال یعنی چشم فقط خطوط را دنبال می‌کند؛ مطالعه فعال یعنی ذهن در حال ساختن پرسش و پاسخ است. پژوهش‌های یادگیری نشان می‌دهند بازیابی فعال (Recall) اثر یادگیری را چند برابر می‌کند.",
+            "در سامانه مترا می‌توانید برای هر مطالعه یادداشت ثبت کنید؛ همین کار که ساده به نظر می‌رسد، مغز را وادار می‌کند محتوای خوانده‌شده را بازسازی کند."
+          ]
+        },
+        {
+          "id": "how",
+          "heading": "سه گام عملی",
+          "paragraphs": [
+            "گام اول: قبل از خواندن هر بخش، یک پرسش از خود بپرسید (این بخش چه چیزی را روشن می‌کند؟).",
+            "گام دوم: حین مطالعه، بخش‌های کلیدی را هایلایت و برای آن‌ها یادداشت بنویسید.",
+            "گام سوم: بعد از اتمام، بدون نگاه به متن، خلاصه ده دقیقه‌ای بنویسید؛ سپس با متن مقایسه کنید."
+          ]
+        }
+      ],
+      "en": {
+        "title": "Active Reading: from reading to learning",
+        "excerpt": "Questioning while reading, purposeful highlighting and retelling: the three pillars of active reading of scientific papers.",
+        "sections": [
+          {
+            "id": "why",
+            "heading": "Why active reading?",
+            "paragraphs": [
+              "Passive reading means the eyes just follow lines; active reading means the mind builds questions and answers. Learning research shows active recall multiplies retention.",
+              "In Matra you can attach notes to every study; this simple act forces the brain to reconstruct what was read."
+            ]
+          },
+          {
+            "id": "how",
+            "heading": "Three practical steps",
+            "paragraphs": [
+              "Step 1: before each section, ask yourself what it should clarify.",
+              "Step 2: while reading, highlight key passages and write notes for them.",
+              "Step 3: afterwards, write a ten-minute summary without looking at the text, then compare."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "feedback-with-supervisor",
+      "title": "چطور از استاد خود بازخورد مؤثر بگیریم؟",
+      "category": "collaboration",
+      "excerpt": "زمان‌بندی درست، پرسش‌های مشخص و ارسال نسخه کامل، سه شرط دریافت بازخورد علمی مفید است.",
+      "coverImage": null,
+      "publishedAt": "2026-11-28T09:00:00Z",
+      "isFeatured": false,
+      "sections": [
+        {
+          "id": "timing",
+          "heading": "زمان‌بندی درست",
+          "paragraphs": [
+            "بازخورد وقتی مفید است که کار به میانه راه رسیده باشد، نه در روزهای آخر. با صدور مجوز بررسی در سامانه، استاد شما می‌تواند بدون جلسه حضوری، پیشرفت مطالعه را ببیند."
+          ]
+        },
+        {
+          "id": "questions",
+          "heading": "پرسش‌های مشخص",
+          "paragraphs": [
+            "به جای «نظرتان چیست؟» بپرسید: «روش نمونه‌گیری در بخش ۳ برای جامعه آماری من کافی است؟». پرسش مشخص، پاسخ مشخص می‌گیرد.",
+            "در فرم بازخورد سامانه می‌توانید امتیاز و متن نظر استاد را برای هر نسخه خلاصه ببینید."
+          ]
+        }
+      ],
+      "en": {
+        "title": "How to get effective supervisor feedback",
+        "excerpt": "Right timing, specific questions and complete drafts: three conditions for useful scientific feedback.",
+        "sections": [
+          {
+            "id": "timing",
+            "heading": "Right timing",
+            "paragraphs": [
+              "Feedback works when the work is midway, not in the final days. By issuing a review permission in Matra, your supervisor can follow your study progress without a face-to-face meeting."
+            ]
+          },
+          {
+            "id": "questions",
+            "heading": "Specific questions",
+            "paragraphs": [
+              "Instead of \"what do you think?\", ask \"is the sampling method in section 3 adequate for my population?\". Specific questions get specific answers.",
+              "In the feedback form you can see your supervisor's score and comment for each summary version."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "doi-and-citations",
+      "title": "DOI و استناددهی: چرا مقالات علمی شناسه یکتا دارند؟",
+      "category": "research-management",
+      "excerpt": "شناسه دیجیتال مقاله، کلید بازیابی دقیق منبع است؛ نحوه ثبت درست آن در کتابخانه شخصی را ببینید.",
+      "coverImage": null,
+      "publishedAt": "2026-12-05T09:00:00Z",
+      "isFeatured": true,
+      "sections": [
+        {
+          "id": "what",
+          "heading": "DOI چیست؟",
+          "paragraphs": [
+            "DOI یا شناسه دیجیتال یکتا، رشته‌ای استاندارد است که به هر مقاله علمی اختصاص می‌یابد و هرگز تغییر نمی‌کند؛ حتی اگر مقاله به نشریه دیگری منتقل شود."
+          ]
+        },
+        {
+          "id": "in-matra",
+          "heading": "ثبت DOI در مترا",
+          "paragraphs": [
+            "هنگام ثبت مقاله، DOI را دقیقاً همان‌طور که در صفحه ناشر آمده وارد کنید؛ سامانه DOI یکسانِ هر پژوهشگر را تکراری تشخیص می‌دهد تا کتابخانه شما تمیز بماند."
+          ]
+        }
+      ],
+      "en": {
+        "title": "DOI and citations: why papers have unique identifiers",
+        "excerpt": "The digital object identifier is the key to precise retrieval; see how to record it correctly in your personal library.",
+        "sections": [
+          {
+            "id": "what",
+            "heading": "What is a DOI?",
+            "paragraphs": [
+              "A DOI is a standard string permanently assigned to each scientific paper; it never changes even if the paper moves journals."
+            ]
+          },
+          {
+            "id": "in-matra",
+            "heading": "Recording DOIs in Matra",
+            "paragraphs": [
+              "When adding an article, enter the DOI exactly as printed on the publisher page; the system detects duplicate DOIs per researcher so your library stays clean."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "summary-versioning",
+      "title": "نسخه‌بندی خلاصه: چرا هر بازنویسی باید ذخیره شود؟",
+      "category": "summarization",
+      "excerpt": "تاریخچه نسخه‌ها، مسیر رشد فکری شما را نشان می‌دهد و به استاد اجازه می‌دهد پیشرفت واقعی را ارزیابی کند.",
+      "coverImage": null,
+      "publishedAt": "2026-11-08T09:00:00Z",
+      "isFeatured": false,
+      "sections": [
+        {
+          "id": "why",
+          "heading": "مزیت نسخه‌بندی",
+          "paragraphs": [
+            "هر بازنویسی خلاصه، یک لایه از درک شما از مقاله است. با نگه‌داشتن نسخه‌ها می‌توانید ببینید کدام بخش ابتدا مبهم بود و چطور شفاف شد."
+          ]
+        },
+        {
+          "id": "how",
+          "heading": "در سامانه مترا",
+          "paragraphs": [
+            "محیط مطالعه، هر ذخیره را به‌صورت نسخه مستقل ثبت می‌کند؛ بازخورد استاد نیز به نسخه مشخصی گره می‌خورد تا ارزیابی منصفانه باشد."
+          ]
+        }
+      ],
+      "en": {
+        "title": "Summary versioning: why every rewrite should be saved",
+        "excerpt": "Version history shows your thinking growth and lets the supervisor evaluate real progress.",
+        "sections": [
+          {
+            "id": "why",
+            "heading": "Why versioning matters",
+            "paragraphs": [
+              "Every rewrite is a layer of your understanding of the paper. Keeping versions shows which parts were first unclear and how they became clear."
+            ]
+          },
+          {
+            "id": "how",
+            "heading": "In Matra",
+            "paragraphs": [
+              "The study workspace saves each edit as an independent version; supervisor feedback is tied to a specific version so evaluation stays fair."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "organize-library",
+      "title": "کتابخانه مقالات منظم بسازید در پنج قدم",
+      "category": "research-management",
+      "excerpt": "دسته‌بندی موضوعی، جست‌وجوی سریع، آرشیو مقالات تمام‌شده و مرور دوره‌ای؛ نظم کتابخانه = سرعت پژوهش.",
+      "coverImage": null,
+      "publishedAt": "2026-10-30T09:00:00Z",
+      "isFeatured": false,
+      "sections": [
+        {
+          "id": "steps",
+          "heading": "پنج قدم",
+          "paragraphs": [
+            "۱. برای هر حوزه پژوهشی یک دسته بسازید و مقالات را همان‌جا نگه دارید.",
+            "۲. عنوان و DOI را کامل ثبت کنید تا جست‌وجو همیشه دقیق باشد.",
+            "۳. مقالاتی که مطالعه‌شان تمام شده را آرشیو کنید تا فهرست فعال سبک بماند.",
+            "۴. هفته‌ای یک‌بار فهرست «در صف مطالعه» را مرور و اولویت بدهید.",
+            "۵. برای مقالات کلیدی یادداشت کوتاه بنویسید تا در مرور بعدی سریع یادآوری شود."
+          ]
+        }
+      ],
+      "en": {
+        "title": "Build an organized article library in five steps",
+        "excerpt": "Topic categories, fast search, archiving finished papers and weekly review: an organized library means faster research.",
+        "sections": [
+          {
+            "id": "steps",
+            "heading": "Five steps",
+            "paragraphs": [
+              "1. Create one category per research area and keep papers there.",
+              "2. Record full titles and DOIs so search always stays precise.",
+              "3. Archive completed papers so the active list stays light.",
+              "4. Review the queued list weekly and prioritise.",
+              "5. Write short notes for key papers for fast recall later."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "pdf-search-technique",
+      "title": "جست‌وجوی متن داخل PDF: مهارتی که زمان مطالعه را نصف می‌کند",
+      "category": "reading-skills",
+      "excerpt": "جست‌وجوی واژه‌های کلیدی، پرش هوشمند به نتایج و بازگشت به آخرین صفحه خوانده‌شده.",
+      "coverImage": null,
+      "publishedAt": "2026-12-08T09:00:00Z",
+      "isFeatured": true,
+      "sections": [
+        {
+          "id": "skill",
+          "heading": "چرا جست‌وجوی متن؟",
+          "paragraphs": [
+            "به جای خواندن خط به خط، ابتدا واژه‌های کلیدی پرسش خود را در متن جست‌وجو کنید؛ این کار مسیر مطالعه هدفمند را می‌سازد."
+          ]
+        },
+        {
+          "id": "in-matra",
+          "heading": "در محیط PDF مترا",
+          "paragraphs": [
+            "جست‌وجوی متن، هایلایت خصوصی، نشانک صفحه و ادامه از آخرین صفحه خوانده‌شده، همگی در محیط مطالعه PDF سامانه در دسترس است."
+          ]
+        }
+      ],
+      "en": {
+        "title": "Full-text PDF search: a skill that halves study time",
+        "excerpt": "Keyword search, smart jump to hits and resume from the last read page.",
+        "sections": [
+          {
+            "id": "skill",
+            "heading": "Why full-text search?",
+            "paragraphs": [
+              "Instead of reading line by line, first search the keywords of your question in the text; this builds a purposeful reading path."
+            ]
+          },
+          {
+            "id": "in-matra",
+            "heading": "In Matra's PDF workspace",
+            "paragraphs": [
+              "Text search, private highlights, page bookmarks and resume-from-last-page are all available in the PDF study workspace."
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "id": "faq-01",
+      "category": "account",
+      "q": "چه کسانی می‌توانند در سامانه ثبت‌نام کنند؟",
+      "a": "هر شخص می‌تواند یک حساب پژوهشگری ایجاد کند. نقش استاد توسط مدیر سامانه تعیین می‌شود و ثبت‌نام عمومی برای حساب مدیریت وجود ندارد.",
+      "en": {
+        "q": "Who can register in the system?",
+        "a": "Anyone can create a researcher account. The supervisor role is assigned by the administrator; there is no public sign-up for admin accounts."
+      }
+    },
+    {
+      "id": "faq-02",
+      "category": "account",
+      "q": "آیا استاد می‌تواند از امکانات پژوهشگری استفاده کند؟",
+      "a": "بله؛ استاد هم‌زمان نقش دانشجو را دارد و در کنار بررسی مطالعات دانشجویان، به تمام امکانات پژوهشگری شخصی خود دسترسی دارد.",
+      "en": {
+        "q": "Can a supervisor use the research features too?",
+        "a": "Yes; a supervisor also holds the Student role and, in addition to reviewing studies, has full access to their own personal research features."
+      }
+    },
+    {
+      "id": "faq-03",
+      "category": "articles",
+      "q": "آیا مقالات من برای همه کاربران قابل مشاهده هستند؟",
+      "a": "خیر؛ مقالات به‌صورت پیش‌فرض خصوصی هستند و فقط با صدور اشتراک توسط مالک، برای گیرندگان مشخص قابل مشاهده می‌شوند.",
+      "en": {
+        "q": "Are my articles visible to everyone?",
+        "a": "No; articles are private by default and become visible only to specific recipients when the owner shares them."
+      }
+    },
+    {
+      "id": "faq-04",
+      "category": "articles",
+      "q": "آیا ثبت DOI الزامی است؟",
+      "a": "خیر، اختیاری است؛ اما در صورت ثبت باید معتبر و برای هر مالک یکتا باشد تا از ثبت تکراری جلوگیری شود.",
+      "en": {
+        "q": "Is entering a DOI mandatory?",
+        "a": "No, it is optional; but when provided it must be valid and unique per owner to prevent duplicate registrations."
+      }
+    },
+    {
+      "id": "faq-05",
+      "category": "articles",
+      "q": "حداکثر حجم فایل PDF مقاله چقدر است؟",
+      "a": "حداکثر ۲۵ مگابایت و فقط در قالب PDF معتبر. برای هر خلاصه نیز حداکثر سه پیوست با سقف ۱۰ مگابایت مجاز است.",
+      "en": {
+        "q": "What is the maximum PDF file size?",
+        "a": "At most 25 MB, in valid PDF format only. Each summary may also have up to three attachments of at most 10 MB each."
+      }
+    },
+    {
+      "id": "faq-06",
+      "category": "articles",
+      "q": "آیا آرشیو و حذف مقاله یکسان هستند؟",
+      "a": "خیر؛ آرشیو فقط مقاله را از فهرست اصلی کنار می‌برد و اشتراک‌های معتبر گیرندگان باقی می‌مانند، اما حذف منطقی دسترسی عادی گیرندگان را قطع می‌کند.",
+      "en": {
+        "q": "Are archiving and deleting an article the same?",
+        "a": "No; archiving merely moves the article out of the main list while valid recipient shares remain, whereas logical deletion cuts recipients' normal access."
+      }
+    },
+    {
+      "id": "faq-07",
+      "category": "study",
+      "q": "آیا وضعیت مطالعه من با سایر کاربران مشترک است؟",
+      "a": "خیر؛ وضعیت مطالعه، خلاصه و یادداشت هر پژوهشگر مستقل است؛ حتی وقتی چند کاربر یک مقاله مشترک را مطالعه می‌کنند.",
+      "en": {
+        "q": "Is my study status shared with other users?",
+        "a": "No; each researcher's status, summary and notes are independent — even when several users study the same shared article."
+      }
+    },
+    {
+      "id": "faq-08",
+      "category": "study",
+      "q": "آیا مطالعه باید به ترتیب مشخصی انجام شود؟",
+      "a": "خیر؛ هر سه وضعیت «در صف»، «در حال مطالعه» و «تمام‌شده» آزادانه قابل تغییرند و زمان شروع و تکمیل به‌صورت خودکار ثبت می‌شود.",
+      "en": {
+        "q": "Must studying follow a fixed order?",
+        "a": "No; Queued, Reading and Completed can be switched freely, and start/completion times are recorded automatically."
+      }
+    },
+    {
+      "id": "faq-09",
+      "category": "summary",
+      "q": "آیا سامانه به‌صورت خودکار مقاله را خلاصه می‌کند؟",
+      "a": "خیر؛ خلاصه‌سازی خودکار با هوش مصنوعی در محدوده پروژه نیست. خلاصه علمی توسط خود پژوهشگر نوشته و نسخه‌بندی می‌شود.",
+      "en": {
+        "q": "Does the system summarize articles automatically?",
+        "a": "No; automatic AI summarization is out of scope. Scientific summaries are written and versioned by the researcher."
+      }
+    },
+    {
+      "id": "faq-10",
+      "category": "summary",
+      "q": "چند فایل می‌توانم به خلاصه اضافه کنم؟",
+      "a": "حداکثر سه پیوست فعال با فرمت PDF، DOCX یا PNG و سقف حجم ۱۰ مگابایت برای هر فایل؛ ظرفیت به خلاصه تعلق دارد نه به هر نسخه.",
+      "en": {
+        "q": "How many files can I attach to a summary?",
+        "a": "Up to three active attachments in PDF, DOCX or PNG format, each at most 10 MB; the capacity belongs to the summary, not to each revision."
+      }
+    },
+    {
+      "id": "faq-11",
+      "category": "summary",
+      "q": "چه کسانی می‌توانند یادداشت‌های شخصی مرا ببینند؟",
+      "a": "فقط خودتان؛ یادداشت شخصی حتی برای استادِ دارای مجوز بررسی هم نمایش داده نمی‌شود و در گفت‌وگوی مقاله ظاهر نمی‌شود.",
+      "en": {
+        "q": "Who can see my personal notes?",
+        "a": "Only you; personal notes are hidden even from supervisors holding review grants and never appear in article discussions."
+      }
+    },
+    {
+      "id": "faq-12",
+      "category": "sharing",
+      "q": "تفاوت View و ViewComment چیست؟",
+      "a": "View فقط اجازه مشاهده مقاله را می‌دهد؛ ViewComment علاوه بر مشاهده، امکان ثبت نظر در گفت‌وگوی مستقل آن دوره اشتراک را نیز فراهم می‌کند.",
+      "en": {
+        "q": "What is the difference between View and ViewComment?",
+        "a": "View only allows seeing the article; ViewComment additionally allows commenting in that share period's independent discussion."
+      }
+    },
+    {
+      "id": "faq-13",
+      "category": "sharing",
+      "q": "اگر اشتراک مقاله لغو شود چه اتفاقی می‌افتد؟",
+      "a": "دسترسی گیرنده به مشخصات محافظت‌شده، فایل و گفت‌وگوی همان دوره قطع می‌شود؛ اما مطالعه شخصی، خلاصه و یادداشت‌های او حفظ می‌شوند.",
+      "en": {
+        "q": "What happens when a share is revoked?",
+        "a": "The recipient loses access to protected details, the file and that period's discussion; their personal study, summary and notes are preserved."
+      }
+    },
+    {
+      "id": "faq-14",
+      "category": "sharing",
+      "q": "آیا اشتراک مجدد، گفت‌وگوی قبلی را بازمی‌گرداند؟",
+      "a": "خیر؛ اشتراک مجدد دوره‌ای مستقل با شناسه جدید ایجاد می‌کند. گفت‌وگوی دوره قبل برنمی‌گردد، اما مطالعه شخصی قبلی دوباره قابل استفاده می‌شود.",
+      "en": {
+        "q": "Does re-sharing bring back the previous discussion?",
+        "a": "No; re-sharing creates an independent period with a new id. The previous discussion never returns, but the earlier personal study becomes reusable."
+      }
+    },
+    {
+      "id": "faq-15",
+      "category": "review",
+      "q": "آیا استاد به تمام مقالات دانشجویان دسترسی دارد؟",
+      "a": "خیر؛ استاد فقط مطالعاتی را می‌بیند که برای آن‌ها مجوز بررسی معتبر صادر شده باشد؛ فهرست بررسی‌های او همین موارد را نشان می‌دهد.",
+      "en": {
+        "q": "Do supervisors have access to all students' articles?",
+        "a": "No; a supervisor only sees studies for which a valid review grant has been issued — exactly what their reviews list shows."
+      }
+    },
+    {
+      "id": "faq-16",
+      "category": "review",
+      "q": "آیا مجوز مشاهده خلاصه به استاد اجازه دریافت PDF اصلی را می‌دهد؟",
+      "a": "خیر؛ مشاهده خلاصه مجوز مستقل مقاله نمی‌سازد و دریافت فایل اصلی نیازمند دسترسی مستقل است.",
+      "en": {
+        "q": "Does a summary grant allow downloading the original PDF?",
+        "a": "No; viewing the summary does not create article access — downloading the original file requires independent access."
+      }
+    },
+    {
+      "id": "faq-17",
+      "category": "review",
+      "q": "بعد از ویرایش خلاصه، بازخورد قبلی چه می‌شود؟",
+      "a": "بازخوردها به نسخه مشخصی از خلاصه متصل‌اند؛ با ایجاد نسخه جدید، بازخورد قبلی برای همان نسخه قبلی باقی می‌ماند و به نسخه جدید منتقل نمی‌شود.",
+      "en": {
+        "q": "What happens to earlier feedback after I revise my summary?",
+        "a": "Feedback is bound to a specific version; when a new version is created, the earlier feedback stays with that version and is not transferred."
+      }
+    },
+    {
+      "id": "faq-18",
+      "category": "pdf",
+      "q": "آیا امکان مطالعه فایل PDF اسکن‌شده وجود دارد؟",
+      "a": "بله؛ فایل اسکن‌شده مانند سایر فایل‌ها نمایش داده می‌شود، اما جستجوی متن فقط در فایل‌های دارای لایه متنی انجام می‌شود (OCR در محدوده پروژه نیست).",
+      "en": {
+        "q": "Can I read scanned PDF files?",
+        "a": "Yes; scanned files display like any other, but text search only works on files with a text layer (OCR is out of scope)."
+      }
+    },
+    {
+      "id": "faq-19",
+      "category": "pdf",
+      "q": "آیا هایلایت باعث تغییر فایل اصلی می‌شود؟",
+      "a": "خیر؛ هایلایت‌ها به‌صورت حاشیه‌نویسی شخصی و با مختصات نرمال‌شده ذخیره می‌شوند و اصل فایل PDF هرگز تغییر نمی‌کند.",
+      "en": {
+        "q": "Does highlighting modify the original file?",
+        "a": "No; highlights are stored as personal annotations with normalized coordinates — the original PDF is never altered."
+      }
+    },
+    {
+      "id": "faq-20",
+      "category": "privacy",
+      "q": "آیا مدیر می‌تواند خلاصه‌ها یا یادداشت‌های شخصی را بخواند؟",
+      "a": "خیر؛ مدیر فقط به اطلاعات حساب‌ها، نقش‌ها، دسته‌بندی‌ها و گزارش‌های آماری مجاز دسترسی دارد، نه به محتوای خصوصی پژوهشگران.",
+      "en": {
+        "q": "Can the administrator read my summaries or notes?",
+        "a": "No; the administrator only has access to accounts, roles, categories and permitted statistical reports — not to researchers' private content."
+      }
+    },
+    {
+      "id": "f21",
+      "category": "privacy",
+      "q": "آیا استاد می‌تواند یادداشت‌های شخصی من را ببیند؟",
+      "a": "خیر. مجوز بررسی فقط شامل خلاصه و وضعیت مطالعه است؛ یادداشت‌های شخصی همیشه فقط برای خودتان قابل مشاهده‌اند.",
+      "en": {
+        "q": "Can my supervisor see my personal notes?",
+        "a": "No. Review permission covers only the summary and study status; personal notes always stay visible to you alone."
+      }
+    },
+    {
+      "id": "f22",
+      "category": "study",
+      "q": "اگر مقاله را آرشیو کنم، اطلاعات مطالعه‌ام چه می‌شود؟",
+      "a": "مقاله از فهرست فعال خارج می‌شود اما مطالعات، خلاصه‌ها و یادداشت‌های شما سر جایشان می‌مانند و با خارج‌کردن از آرشیو دوباره در دسترس هستند.",
+      "en": {
+        "q": "If I archive an article, what happens to my study data?",
+        "a": "The article leaves the active list, but your studies, summaries and notes remain and become accessible again once you unarchive it."
+      }
+    },
+    {
+      "id": "f23",
+      "category": "sharing",
+      "q": "تفاوت مجوز «مشاهده» و «مشاهده و نظر» در اشتراک‌گذاری چیست؟",
+      "a": "با مجوز «مشاهده» گیرنده فقط می‌تواند مقاله و گفت‌وگوی آن را بخواند؛ با «مشاهده و نظر» می‌تواند در گفت‌وگو نظر هم ثبت کند. خلاصه و یادداشت‌های شما در هیچ‌کدام به اشتراک گذاشته نمی‌شود.",
+      "en": {
+        "q": "What is the difference between \"View\" and \"View & comment\" permissions?",
+        "a": "With \"View\" the recipient can only read the article and its discussion; with \"View & comment\" they can also post comments. Your summaries and notes are never shared with either."
+      }
+    },
+    {
+      "id": "f24",
+      "category": "account",
+      "q": "نقش من چگونه از پژوهشگر به استاد تغییر می‌کند؟",
+      "a": "نقش‌ها توسط مدیر سامانه تعیین می‌شوند؛ برای دریافت نقش استاد با مدیر سامانه از طریق صفحه ارتباط با مکاتبه کنید.",
+      "en": {
+        "q": "How is my role changed from researcher to supervisor?",
+        "a": "Roles are assigned by the system administrator; contact the administrator through the contact page to request the supervisor role."
+      }
+    },
+    {
+      "id": "f25",
+      "category": "pdf",
+      "q": "حجم مجاز فایل PDF مقاله چقدر است؟",
+      "a": "حداکثر ۲۵ مگابایت برای هر مقاله و ۱۰ مگابایت با فرمت PDF، DOCX یا PNG برای پیوست‌های خلاصه.",
+      "en": {
+        "q": "What is the allowed PDF file size?",
+        "a": "Up to 25 MB per article PDF, and 10 MB per summary attachment in PDF, DOCX or PNG format."
+      }
+    },
+    {
+      "id": "f26",
+      "category": "data",
+      "q": "وضعیت‌های مطالعه به چه معناست؟",
+      "a": "«در صف» هنوز شروع نشده، «در حال مطالعه» فعال است و «تکمیل‌شده» یعنی مطالعه تمام شده و خلاصه نهایی آماده است.",
+      "en": {
+        "q": "What do the study statuses mean?",
+        "a": "\"Queued\" means not started yet, \"Reading\" means active, and \"Completed\" means finished with the final summary ready."
+      }
+    }
+  ],
+  "faqCategories": [
+    {
+      "id": "all"
+    },
+    {
+      "id": "account"
+    },
+    {
+      "id": "articles"
+    },
+    {
+      "id": "study"
+    },
+    {
+      "id": "summary"
+    },
+    {
+      "id": "sharing"
+    },
+    {
+      "id": "review"
+    },
+    {
+      "id": "pdf"
+    },
+    {
+      "id": "privacy"
+    }
+  ],
+  "guides": [
+    {
+      "id": "articles",
+      "title": "مدیریت مقالات",
+      "frs": "FR-06 تا FR-15",
+      "pages": "P-14 تا P-18",
+      "steps": [
+        "وارد «کتابخانه مقالات» شوید.",
+        "گزینه «ثبت مقاله جدید» را انتخاب کنید.",
+        "عنوان، دسته‌بندی و سایر اطلاعات مقاله را وارد کنید.",
+        "در صورت نیاز فایل PDF (حداکثر ۲۵ مگابایت) یا لینک منبع را اضافه کنید.",
+        "اطلاعات معتبر را ذخیره کنید؛ مقاله با وضعیت «در صف مطالعه» به فهرست شما اضافه می‌شود."
+      ],
+      "en": {
+        "title": "Managing Articles",
+        "steps": [
+          "Open the Article Library.",
+          "Choose “Register new article”.",
+          "Enter the title, categories and other details.",
+          "Optionally add a PDF (max 25 MB) or a source link.",
+          "Save the valid record; the article joins your list as Queued."
+        ]
+      }
+    },
+    {
+      "id": "studies",
+      "title": "مطالعه و وضعیت‌ها",
+      "frs": "FR-16 تا FR-19",
+      "pages": "P-19 تا P-21",
+      "steps": [
+        "از منوی «مطالعات من» فهرست مطالعات خود را ببینید.",
+        "روی هر مطالعه بزنید تا «محیط مطالعه» باز شود.",
+        "وضعیت را میان «در صف»، «در حال مطالعه» و «تمام‌شده» تغییر دهید.",
+        "برای مقالات حذف‌شده یا اشتراک‌های لغوشده به «تاریخچه مطالعات» بروید.",
+        "مطالعات تاریخی فقط‌خواندنی هستند و اطلاعات شخصی شما را حفظ می‌کنند."
+      ],
+      "en": {
+        "title": "Study & Statuses",
+        "steps": [
+          "Open “My studies” to see your list.",
+          "Click a study to open its workspace.",
+          "Switch status between Queued, Reading and Completed.",
+          "For deleted articles or revoked shares go to “Study history”.",
+          "Historical studies are read-only and preserve your personal data."
+        ]
+      }
+    },
+    {
+      "id": "summary",
+      "title": "خلاصه‌نویسی علمی",
+      "frs": "FR-20 و FR-21",
+      "pages": "تب خلاصه و پیوست",
+      "steps": [
+        "در محیط مطالعه، تب «خلاصه» را انتخاب کنید.",
+        "متن خلاصه را بنویسید؛ شمارنده کاراکتر و زمان آخرین ذخیره نمایش داده می‌شود.",
+        "با هر ذخیره معتبر، یک نسخه جدید از خلاصه ثبت می‌شود.",
+        "در تب «پیوست‌ها» تا سه فایل PDF/DOCX/PNG به خلاصه اضافه کنید.",
+        "تاریخچه کامل نسخه‌ها را در تب «نسخه‌ها» ببینید."
+      ],
+      "en": {
+        "title": "Scientific Summarization",
+        "steps": [
+          "In the study workspace open the Summary tab.",
+          "Write your summary; a character counter and last-saved time are shown.",
+          "Every valid save records a new version.",
+          "In the Attachments tab add up to three PDF/DOCX/PNG files.",
+          "Review the full version history in the Revisions tab."
+        ]
+      }
+    },
+    {
+      "id": "notes",
+      "title": "یادداشت‌های شخصی",
+      "frs": "FR-22",
+      "pages": "تب یادداشت‌ها",
+      "steps": [
+        "در محیط مطالعه تب «یادداشت‌های شخصی» را باز کنید.",
+        "یادداشت جدید را بنویسید و «افزودن» را بزنید.",
+        "یادداشت‌ها را ویرایش یا حذف کنید.",
+        "یادداشت‌ها فقط برای شما قابل مشاهده‌اند؛ حتی استادِ دارای مجوز هم آن‌ها را نمی‌بیند."
+      ],
+      "en": {
+        "title": "Personal Notes",
+        "steps": [
+          "Open the Personal Notes tab in the workspace.",
+          "Write a new note and press Add.",
+          "Edit or delete notes any time.",
+          "Notes are visible only to you — even supervisors with grants never see them."
+        ]
+      }
+    },
+    {
+      "id": "sharing",
+      "title": "اشتراک‌گذاری مقاله",
+      "frs": "FR-23 تا FR-27",
+      "pages": "P-22 تا P-24",
+      "steps": [
+        "در جزئیات مقاله خود، «مدیریت اشتراک» را انتخاب کنید.",
+        "گیرنده فعال و سطح دسترسی (فقط مشاهده یا مشاهده و ثبت نظر) را تعیین کنید.",
+        "سطح اشتراک در هر زمان روی همان رکورد قابل تغییر است.",
+        "لغو اشتراک با تأیید انجام می‌شود و گفت‌وگوی دوره برای گیرنده قطع می‌گردد.",
+        "گفت‌وگوی هر دوره اشتراک مستقل است؛ از تب گفت‌وگو وارد آن شوید."
+      ],
+      "en": {
+        "title": "Sharing Articles",
+        "steps": [
+          "From your article details choose “Manage sharing”.",
+          "Pick an active recipient and a level (View or View + Comment).",
+          "The level can be changed on the same record at any time.",
+          "Revoking requires confirmation and cuts that period's discussion for the recipient.",
+          "Each share period has an independent discussion; enter it from the Discussion tab."
+        ]
+      }
+    },
+    {
+      "id": "review",
+      "title": "بررسی توسط استاد",
+      "frs": "FR-28 تا FR-32",
+      "pages": "P-25 تا P-27",
+      "steps": [
+        "در محیط مطالعه، تب «مجوز بررسی» را باز کنید.",
+        "استاد و نوع مجوز (مشاهده وضعیت/مشاهده خلاصه) را انتخاب کنید.",
+        "ماتریس دامنه مجوز را پیش از صدور بررسی کنید.",
+        "استاد از «بررسی‌های استاد» وارد جزئیات بررسی می‌شود و بازخورد و امتیاز ۱ تا ۵ ثبت می‌کند.",
+        "لغو مجوز، دسترسی تازه را قطع می‌کند اما بازخوردهای قبلی حفظ می‌شوند."
+      ],
+      "en": {
+        "title": "Supervisor Review",
+        "steps": [
+          "Open the Review Permission tab in your workspace.",
+          "Select the supervisor and grant type (status/summary).",
+          "Check the scope matrix before issuing the grant.",
+          "The supervisor opens the review details and records feedback with a 1–5 score.",
+          "Revoking the grant cuts fresh access but keeps earlier feedback."
+        ]
+      }
+    },
+    {
+      "id": "pdf",
+      "title": "محیط مطالعه PDF",
+      "frs": "FR-33 تا FR-38",
+      "pages": "P-28",
+      "steps": [
+        "از کتابخانه یا محیط مطالعه، «مطالعه PDF» را انتخاب کنید.",
+        "با دکمه‌های قبلی/بعدی یا شماره صفحه، در فایل جابه‌جا شوید.",
+        "زوم را در بازه ۲۵٪ تا ۴۰۰٪ تنظیم کنید یا عرض صفحه را تطبیق دهید.",
+        "عبارت موردنظر را جستجو کنید و میان نتایج پرش کنید.",
+        "متنی را انتخاب و هایلایت یا نشانک ثبت کنید؛ سامانه آخرین صفحه را به یاد دارد."
+      ],
+      "en": {
+        "title": "PDF Reading",
+        "steps": [
+          "Choose “Read PDF” from the library or workspace.",
+          "Navigate with prev/next buttons or a page number.",
+          "Set zoom between 25% and 400% or fit the page width.",
+          "Search a phrase and jump between hits.",
+          "Select text to highlight or bookmark; the system remembers your last page."
+        ]
+      }
+    },
+    {
+      "id": "settings",
+      "title": "تنظیمات و حساب کاربری",
+      "frs": "—",
+      "pages": "تنظیمات و پروفایل",
+      "steps": [
+        "از منوی کاربر، «تنظیمات» را باز کنید (یا از دراور شخصی‌سازی).",
+        "زبان، پوسته، اندازه فونت و موقعیت سایدبار را انتخاب کنید.",
+        "در «پروفایل» نام نمایشی خود را تغییر دهید.",
+        "برای تغییر گذرواژه، بخش امنیت پروفایل را کامل کنید.",
+        "تنظیمات به‌صورت خودکار ذخیره می‌شود."
+      ],
+      "en": {
+        "title": "Settings & Account",
+        "steps": [
+          "Open Settings from the user menu (or the personalization drawer).",
+          "Pick language, theme, font size and sidebar position.",
+          "Change your display name in the Profile page.",
+          "Use the profile security section to change your password.",
+          "Settings are saved automatically."
+        ]
+      }
+    }
+  ]
+}

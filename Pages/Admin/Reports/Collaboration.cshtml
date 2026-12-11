@@ -1,0 +1,103 @@
+@page
+@model Matra.Pages.Admin.Reports.CollaborationModel
+@{
+    ViewData["Title"] = "page.report_collaboration::گزارش اشتراک و بازخورد";
+    ViewData["Breadcrumb"] = new Tuple<string, string?>[]
+        {
+            new Tuple<string, string?>("page.home::صفحه اصلی", "/"),
+            new Tuple<string, string?>("page.admin_dashboard::داشبورد مدیریت", "/admin/dashboard"),
+            new Tuple<string, string?>("page.reports::مرکز گزارش‌ها", "/admin/reports"),
+            new Tuple<string, string?>("page.report_collaboration::گزارش اشتراک و بازخورد", null),
+        };
+    Layout = "~/Pages/Shared/_AdminLayout.cshtml";
+}
+@* Requirement: P-36 (FR-39, Stage 17 §12) — Sharing & feedback report.
+   Each KPI uses ITS OWN time field (§12.4): created shares by sharedAt,
+   revoked by revokedAt, comments by createdAt, grants by createdAt,
+   feedback by createdAt. Active shares = effective right now (§12.2).
+   Counts only — no private content (§12.6). *@
+
+<div class="container-fluid">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title" data-i18n="page.report_collaboration">گزارش اشتراک‌گذاری و بازخورد</h1>
+            <p class="page-subtitle" data-i18n="reports.collaboration_desc">اشتراک‌ها، نظرها، مجوزهای بررسی و بازخوردها</p>
+        </div>
+    </div>
+
+    <div class="app-card p-3 mb-4" id="collabReportFilters">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-3 col-6">
+                <label class="form-label small text-secondary" data-i18n="report.from">از تاریخ (رویداد)</label>
+                <input type="date" class="form-control form-control-sm" data-rf="from" />
+            </div>
+            <div class="col-md-3 col-6">
+                <label class="form-label small text-secondary" data-i18n="report.to">تا تاریخ</label>
+                <input type="date" class="form-control form-control-sm" data-rf="to" />
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex gap-2 justify-content-end">
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button type="button" class="btn btn-outline-secondary" data-rquick="7">۷</button>
+                        <button type="button" class="btn btn-outline-secondary" data-rquick="30">۳۰</button>
+                        <button type="button" class="btn btn-outline-secondary" data-rquick="all" data-i18n="report.all_time">همه</button>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm flex-grow-1" style="max-width:120px" data-rf="apply" data-i18n="common.apply">اعمال</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" style="max-width:120px" data-rf="reset" data-i18n="report.clear">پاک‌کردن</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div class="d-flex flex-wrap gap-1" id="collabFilterSummary"></div>
+        <small class="text-secondary" id="collabCalcTime"></small>
+    </div>
+
+    <div class="row g-3 mb-4" id="collabKpis"></div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-7">
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <h3 class="chart-card-title"><i class="bi bi-graph-up text-brand-primary"></i> <span data-i18n="reports.share_trend">روند ایجاد و لغو اشتراک‌ها</span></h3>
+                </div>
+                <div class="chart-wrap chart-wrap-lg"><canvas id="shareTrendChart" role="img" data-i18n-attrs="aria-label=reports.share_trend"></canvas></div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <h3 class="chart-card-title"><i class="bi bi-people text-brand-secondary"></i> <span data-i18n="reports.activity_chart">فعالیت علمی و همکاری</span></h3>
+                </div>
+                <div class="chart-wrap chart-wrap-lg"><canvas id="activityChart" role="img" data-i18n-attrs="aria-label=reports.activity_chart"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-card p-4 mb-4">
+        <h5 class="fw-bold mb-3" data-i18n="reports.stat_table_title">جدول آماری</h5>
+        <div id="collabStatTable"></div>
+    </div>
+
+    <div class="app-card p-4">
+        <h6 class="fw-bold mb-2" data-i18n="report.calc_notes">توضیح محاسبات</h6>
+        <ul class="small text-secondary mb-0 ps-3">
+            <li data-i18n="reports.note_share_fields">هر شاخص با فیلد زمانی خودش محاسبه می‌شود: ایجاد اشتراک با تاریخ ایجاد، لغو با تاریخ لغو، نظر/مجوز/بازخورد با تاریخ ثبت.</li>
+            <li data-i18n="reports.note_active_share">«اشتراک فعال» یعنی لغونشده + مقاله حذف‌نشده + حساب مالک و گیرنده فعال.</li>
+            <li data-i18n="reports.note_periods">دوره‌های متفاوت اشتراک و بازخوردهای نسخه‌های متفاوت، رکوردهای مستقل شمرده می‌شوند.</li>
+            <li data-i18n="reports.note_privacy">این گزارش فقط «تعداد» می‌بیند؛ متن نظر، بازخورد، خلاصه و فایل‌های کاربران هرگز نمایش داده نمی‌شوند.</li>
+        </ul>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.min.js"></script>
+    <script src="~/lib/chartjs/chartjs-helpers-shim.js"></script>
+    <script src="~/js/core/chart-theme.js"></script>
+    <script src="~/lib/chartjs/hammer.min.js"></script>
+    <script src="~/lib/chartjs/chartjs-plugin-zoom.min.js"></script>
+    <script src="~/js/core/chart-extras.js"></script>
+    <script src="~/js/features/admin-report-core.js"></script>
+    <script src="~/js/features/admin-report-collaboration.js"></script>
+}

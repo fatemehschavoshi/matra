@@ -1,0 +1,42 @@
+@page "/errors/inactive-account"
+@{
+    ViewData["Title"] = "error.inactive_title::حساب غیرفعال";
+    Layout = "~/Pages/Shared/_PublicLayout.cshtml";
+}
+@* Requirement: BR-40 / P-40 — inactive account page.
+   The user must NOT be able to reactivate their own account with a button;
+   reactivation is done only by an administrator. Destinations per spec:
+   login (P-10), home (P-01), contact (P-05). *@
+
+
+<div class="app-container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="app-card p-5 text-center hover-lift">
+                <div class="feature-icon mx-auto mb-3" style="width:64px;height:64px;">
+                    <i class="bi bi-person-x fs-3"></i>
+                </div>
+                <h1 class="fw-bold mb-3" data-i18n="error.inactive_title">حساب کاربری شما غیرفعال است</h1>
+                <p class="text-secondary mb-4" data-i18n="error.inactive_body">
+                    در حال حاضر امکان استفاده از امکانات خصوصی سامانه برای این حساب وجود ندارد.
+                    برای بررسی وضعیت حساب، از طریق راه ارتباطی معرفی‌شده با مسئول سامانه در ارتباط باشید.
+                </p>
+                <div class="d-flex flex-wrap gap-2 justify-content-center">
+                    <a href="/account/login" class="btn btn-primary">
+                        <i class="bi bi-box-arrow-in-right me-1"></i><span data-i18n="error.back_to_login">بازگشت به صفحه ورود</span>
+                    </a>
+                    <a href="/" class="btn btn-outline-secondary">
+                        <i class="bi bi-house me-1"></i><span data-i18n="common.back_home">صفحه اصلی</span>
+                    </a>
+                    <a href="/contact" class="btn btn-outline-secondary">
+                        <i class="bi bi-envelope me-1"></i><span data-i18n="nav.contact">ارتباط با ما</span>
+                    </a>
+                </div>
+                <p class="small text-secondary mt-4 mb-0" data-i18n="error.inactive_note">
+                    فعال‌سازی مجدد حساب فقط توسط مدیر سامانه انجام می‌شود.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+

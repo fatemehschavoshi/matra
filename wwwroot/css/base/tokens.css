@@ -1,0 +1,462 @@
+/* ============================================================
+   tokens.css — Matra Design Token System
+   Palette per approved spec (custom deep/pastel palette):
+     Primary #5546D9 · Teal #159F9C · Rose #D96389
+     Green #299B69 · Yellow #D5A43C · Blue #429FC8
+   Pastels (approved): Lavender #E6E1F8 · Mint #D2F1EB · Rose #F5DBE5
+     Sky #DCECF8 · Sage #DCEFE2 · Cream #F7EDD5
+   Danger is a dedicated red (#E5484D) — distinct from the rose accent
+   so destructive actions never look like decorative brand pink.
+   8 themes: classic | lavender | ivory (light) · midnight | graphite |
+   ocean | violet (dark) · amoled (pure black) + system mode.
+   ============================================================ */
+:root {
+    /* ===== Brand palette (approved custom palette) ===== */
+    --brand-primary: #5546D9;            /* deep violet */
+    --brand-primary-rgb: 85, 70, 217;
+    --brand-primary-dark: #4638B8;
+    --brand-primary-light: #7B6FF0;
+    --brand-primary-soft: #E6E1F8;       /* Lavender pastel */
+
+    --brand-secondary: #159F9C;          /* teal */
+    --brand-secondary-rgb: 21, 159, 156;
+    --brand-secondary-dark: #128A87;
+    --brand-secondary-light: #4FD0CD;
+    --brand-secondary-soft: #D2F1EB;     /* Mint pastel */
+
+    --brand-accent: #D96389;             /* rose */
+    --brand-accent-rgb: 217, 99, 137;
+    --brand-accent-dark: #BD4F73;
+    --brand-accent-light: #F3A8C0;
+    --brand-accent-soft: #F5DBE5;        /* Rose pastel */
+
+    --brand-success: #299B69;            /* green */
+    --brand-success-rgb: 41, 155, 105;
+    --brand-success-dark: #23805A;
+    --brand-success-light: #55C492;
+    --brand-success-soft: #DCEFE2;       /* Sage pastel */
+
+    --brand-warning: #D5A43C;            /* yellow */
+    --brand-warning-rgb: 213, 164, 60;
+    --brand-warning-dark: #B08A30;
+    --brand-warning-light: #E8C67E;
+    --brand-warning-soft: #F7EDD5;       /* Cream pastel */
+
+    --brand-info: #429FC8;               /* blue */
+    --brand-info-rgb: 66, 159, 200;
+    --brand-info-dark: #3686AA;
+    --brand-info-light: #7FC4E2;
+    --brand-info-soft: #DCECF8;          /* Sky pastel */
+
+    /* Dedicated danger red — NOT the rose accent (a11y/spec fix) */
+    --brand-danger: #E5484D;
+    --brand-danger-rgb: 229, 72, 77;
+    --brand-danger-dark: #C93A3E;
+    --brand-danger-light: #F08A8D;
+    --brand-danger-soft: #FDE7E8;
+
+    /* ===== Accent presets (selectable in settings panel — approved palette) ===== */
+    --accent-violet:  #5546D9;
+    --accent-teal:    #159F9C;
+    --accent-rose:    #D96389;
+    --accent-amber:   #D5A43C;
+    --accent-emerald: #299B69;
+    --accent-sky:     #429FC8;
+
+    /* ===== Pastel backgrounds for cards/badges (approved custom pastels) ===== */
+    --pastel-primary:   #E6E1F8;   /* Lavender */
+    --pastel-secondary: #D2F1EB;   /* Mint */
+    --pastel-accent:    #F5DBE5;   /* Rose */
+    --pastel-success:   #DCEFE2;   /* Sage */
+    --pastel-warning:   #F7EDD5;   /* Cream */
+    --pastel-info:      #DCECF8;   /* Sky */
+    --pastel-indigo:    #DCECF8;   /* Sky (legacy alias) */
+    --pastel-danger:    #FDE7E8;   /* soft red */
+
+    /* ===== Neutral colors (Classic Light theme) ===== */
+    --bg-body: #F6F7F9;
+    --bg-body-alt: #EFF4FA;
+    --bg-card: #FFFFFF;
+    --bg-elevated: #FFFFFF;
+    --bg-muted: #F1F3F7;
+    --bg-overlay: rgba(255, 255, 255, 0.72);
+    --bg-sidebar: #FFFFFF;
+
+    --text-primary: #29343D;
+    --text-secondary: #526B7A;
+    --text-tertiary: #8896A4;
+    --text-inverse: #FFFFFF;
+    --text-link: var(--brand-primary);
+
+    --border-color: #DFE5EF;
+    --border-strong: #C6CFDC;
+    --border-focus: var(--brand-primary);
+
+    --gray-100: #F6F7F9;
+    --gray-200: #EFF4FA;
+    --gray-300: #DFE5EF;
+    --gray-400: #7C8FAC;
+    --gray-500: #526B7A;
+    --gray-600: #29343D;
+
+    /* ===== Spacing scale (4px multiples) ===== */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-10: 40px;
+    --space-12: 48px;
+    --space-16: 64px;
+    --space-20: 80px;
+    --space-24: 96px;
+
+    /* ===== Radius scale ===== */
+    --radius-xs: 4px;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 22px;
+    --radius-2xl: 28px;
+    --radius-pill: 999px;
+
+    /* ===== Shadow scale (brand-tinted, follows accent) ===== */
+    --shadow-xs: 0 1px 2px rgba(20, 26, 50, 0.04);
+    --shadow-sm: 0 2px 8px rgba(20, 26, 50, 0.05);
+    --shadow-card: 0 4px 20px rgba(20, 26, 50, 0.04);
+    --shadow-hover: 0 8px 24px rgba(var(--brand-primary-rgb), 0.12);
+    --shadow-pop: 0 18px 40px rgba(20, 26, 50, 0.14);
+    --shadow-glow: 0 0 0 4px rgba(var(--brand-primary-rgb), 0.16);
+    --shadow-brand: 0 8px 24px rgba(var(--brand-primary-rgb), 0.18);
+
+    /* ===== Transition scale ===== */
+    --transition-instant: 80ms ease;
+    --transition-fast: 150ms ease-in-out;
+    --transition-normal: 250ms ease-in-out;
+    --transition-slow: 450ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* ===== Typography scale ===== */
+    --font-fa: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+    --font-en: 'Manrope', system-ui, -apple-system, sans-serif;
+    --font-mono: ui-monospace, 'Cascadia Code', monospace;
+
+    --fs-hero: clamp(2.25rem, 5vw, 3rem);       /* 36-48px hero */
+    --fs-page-title: clamp(1.625rem, 3vw, 1.875rem); /* 26-30px page title */
+    --fs-section: clamp(1.25rem, 2vw, 1.5rem);  /* 20-24px section */
+    --fs-card-title: 1.125rem;                  /* 18px card title */
+    --fs-stat: clamp(1.75rem, 3vw, 2.25rem);    /* 28-36px stat */
+    --fs-body: 0.9375rem;                       /* 15px body */
+    --fs-body-sm: 0.875rem;                     /* 14px */
+    --fs-sm: 0.8125rem;                         /* 13px */
+    --fs-xs: 0.75rem;                           /* 12px */
+
+    --lh-tight: 1.2;
+    --lh-snug: 1.4;
+    --lh-normal: 1.6;
+    --lh-relaxed: 1.7;
+
+    --fw-regular: 400;
+    --fw-medium: 500;
+    --fw-semibold: 600;
+    --fw-bold: 700;
+    --fw-extrabold: 800;
+
+    /* ===== Layout dimensions ===== */
+    --sidebar-width: 270px;
+    --sidebar-mini: 78px;
+    --header-height: 72px;
+    --topbar-height: 72px;
+    --container-max: 1320px;
+    --content-padding: 24px;
+    --card-padding: 24px;
+    --card-gap: 24px;
+    --button-height: 42px;
+    --input-height: 42px;
+
+    /* ===== Gradients (brand-tinted, follow new palette) ===== */
+    --gradient-primary: linear-gradient(135deg, #5546D9 0%, #7B6FF0 100%);
+    --gradient-secondary: linear-gradient(135deg, #159F9C 0%, #4FD0CD 100%);
+    --gradient-accent: linear-gradient(135deg, #D96389 0%, #F3A8C0 100%);
+    --gradient-success: linear-gradient(135deg, #299B69 0%, #55C492 100%);
+    --gradient-warning: linear-gradient(135deg, #D5A43C 0%, #E8C67E 100%);
+    --gradient-danger: linear-gradient(135deg, #E5484D 0%, #F08A8D 100%);
+    --gradient-info: linear-gradient(135deg, #429FC8 0%, #7FC4E2 100%);
+    --gradient-hero: linear-gradient(135deg, rgba(85,70,217,0.10) 0%, rgba(21,159,156,0.08) 100%);
+    --gradient-cta: linear-gradient(135deg, #5546D9 0%, #159F9C 100%);
+    --gradient-banner: linear-gradient(120deg, #5546D9 0%, #4638B8 50%, #159F9C 100%);
+
+    /* ===== Animation durations ===== */
+    --duration-countup: 1000ms;
+    --duration-chart: 1000ms;
+    --duration-stagger: 400ms;
+    --duration-float: 4000ms;
+    --duration-shimmer: 1500ms;
+    --duration-toast: 250ms;
+
+    /* ===== Z-index scale ===== */
+    --z-dropdown: 1000;
+    --z-sticky: 1020;
+    --z-sidebar: 1030;
+    --z-topbar: 1020;
+    --z-backdrop: 1054;
+    --z-drawer: 1055;
+    --z-toast: 1100;
+    --z-modal: 1060;
+    --z-overlay: 9999;
+}
+
+/* ============================================================
+   Theme: Soft Lavender (light, violet-tinted)
+   ============================================================ */
+[data-theme="lavender"] {
+    --bg-body: #F5F3FC;
+    --bg-body-alt: #EFECF9;
+    --bg-card: #FFFFFF;
+    --bg-elevated: #FDFCFF;
+    --bg-muted: #EFECF9;
+    --bg-sidebar: #F8F7FD;
+    --bg-overlay: rgba(245, 243, 252, 0.75);
+
+    --text-primary: #2C2740;
+    --text-secondary: #524C6E;
+    --text-tertiary: #6E6890;
+
+    --border-color: #E2DEF2;
+    --border-strong: #CFC9E8;
+
+    --gray-100: #F5F3FC;
+    --gray-200: #EFECF9;
+    --gray-300: #E2DEF2;
+    --gray-400: #8E88AE;
+    --gray-500: #524C6E;
+    --gray-600: #2C2740;
+
+    --gradient-hero: linear-gradient(135deg, rgba(85,70,217,0.14) 0%, rgba(217,99,137,0.08) 100%);
+}
+
+/* ============================================================
+   Theme: Warm Ivory (light, warm paper — comfortable for reading)
+   ============================================================ */
+[data-theme="ivory"] {
+    --bg-body: #FAF7F0;
+    --bg-body-alt: #F4F0E6;
+    --bg-card: #FFFEFA;
+    --bg-elevated: #FFFDF6;
+    --bg-muted: #F3EFE5;
+    --bg-sidebar: #FBF8F1;
+    --bg-overlay: rgba(250, 247, 240, 0.75);
+
+    --text-primary: #33302A;
+    --text-secondary: #5C574B;
+    --text-tertiary: #8A857A;
+
+    --border-color: #E7E1D3;
+    --border-strong: #D8D2C2;
+
+    --gray-100: #FAF7F0;
+    --gray-200: #F4F0E6;
+    --gray-300: #E7E1D3;
+    --gray-400: #8A857A;
+    --gray-500: #5C574B;
+    --gray-600: #33302A;
+
+    --gradient-hero: linear-gradient(135deg, rgba(85,70,217,0.08) 0%, rgba(41,155,105,0.08) 100%);
+}
+
+/* ============================================================
+   Theme: Midnight (dark, navy-tinted) — also the fallback dark
+   ============================================================ */
+[data-theme="midnight"],
+[data-bs-theme="dark"] {
+    --bg-body: #141A21;
+    --bg-body-alt: #0F1419;
+    --bg-card: #1B232D;
+    --bg-elevated: #242E3A;
+    --bg-muted: #1F2733;
+    --bg-sidebar: #1B232D;
+    --bg-overlay: rgba(15, 20, 25, 0.72);
+
+    --text-primary: #F1F4F8;
+    --text-secondary: #A5B4C7;
+    --text-tertiary: #7C8B9C;
+    --text-inverse: #141A21;
+
+    --border-color: #333F4D;
+    --border-strong: #3A4654;
+
+    --gray-100: #1F2733;
+    --gray-200: #242E3A;
+    --gray-300: #333F4D;
+    --gray-400: #7C8FAC;
+    --gray-500: #A5B4C7;
+    --gray-600: #F1F4F8;
+
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.30);
+    --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.25);
+    --shadow-hover: 0 14px 30px rgba(var(--brand-primary-rgb), 0.30);
+    --shadow-pop: 0 22px 48px rgba(0, 0, 0, 0.45);
+    --shadow-glow: 0 0 0 4px rgba(var(--brand-primary-rgb), 0.22);
+    --shadow-brand: 0 8px 24px rgba(var(--brand-primary-rgb), 0.30);
+
+    /* Dark pastels — translucent brand overlays */
+    --pastel-primary:   rgba(85, 70, 217, 0.20);
+    --pastel-secondary: rgba(21, 159, 156, 0.20);
+    --pastel-accent:    rgba(217, 99, 137, 0.20);
+    --pastel-success:   rgba(41, 155, 105, 0.20);
+    --pastel-warning:   rgba(213, 164, 60, 0.20);
+    --pastel-info:      rgba(66, 159, 200, 0.20);
+    --pastel-indigo:    rgba(66, 159, 200, 0.20);
+    --pastel-danger:    rgba(229, 72, 77, 0.20);
+
+    --gradient-hero: linear-gradient(135deg, rgba(85,70,217,0.18) 0%, rgba(21,159,156,0.12) 100%);
+}
+
+/* ============================================================
+   Theme: Graphite (dark, modern gray)
+   ============================================================ */
+[data-theme="graphite"] {
+    --bg-body: #16181B;
+    --bg-body-alt: #121416;
+    --bg-card: #1E2126;
+    --bg-elevated: #262A31;
+    --bg-muted: #1A1D21;
+    --bg-sidebar: #1A1D21;
+    --bg-overlay: rgba(18, 20, 22, 0.72);
+
+    --text-primary: #EDEEF0;
+    --text-secondary: #A6ABB3;
+    --text-tertiary: #7A8089;
+    --text-inverse: #16181B;
+
+    --border-color: #2E333B;
+    --border-strong: #3A404A;
+
+    --gray-100: #1A1D21;
+    --gray-200: #1E2126;
+    --gray-300: #2E333B;
+    --gray-400: #7A8089;
+    --gray-500: #A6ABB3;
+    --gray-600: #EDEEF0;
+
+    --shadow-hover: 0 14px 30px rgba(var(--brand-primary-rgb), 0.28);
+}
+
+/* ============================================================
+   Theme: Deep Ocean (dark, blue/teal)
+   ============================================================ */
+[data-theme="ocean"] {
+    --bg-body: #0E1D24;
+    --bg-body-alt: #0B171D;
+    --bg-card: #132A33;
+    --bg-elevated: #1B3742;
+    --bg-muted: #10242C;
+    --bg-sidebar: #10242C;
+    --bg-overlay: rgba(11, 23, 29, 0.75);
+
+    --text-primary: #E8F2F5;
+    --text-secondary: #9FBFC9;
+    --text-tertiary: #6E93A0;
+    --text-inverse: #0E1D24;
+
+    --border-color: #23404B;
+    --border-strong: #2E4F5C;
+
+    --gray-100: #10242C;
+    --gray-200: #132A33;
+    --gray-300: #23404B;
+    --gray-400: #6E93A0;
+    --gray-500: #9FBFC9;
+    --gray-600: #E8F2F5;
+
+    --shadow-hover: 0 14px 30px rgba(21, 159, 156, 0.28);
+}
+
+/* ============================================================
+   Theme: Dark Violet (dark, violet)
+   ============================================================ */
+[data-theme="violet"] {
+    --bg-body: #17131F;
+    --bg-body-alt: #130F1A;
+    --bg-card: #1F1A2B;
+    --bg-elevated: #292238;
+    --bg-muted: #1B1626;
+    --bg-sidebar: #1B1626;
+    --bg-overlay: rgba(19, 15, 26, 0.75);
+
+    --text-primary: #EFEDF5;
+    --text-secondary: #B0AAC6;
+    --text-tertiary: #827C99;
+    --text-inverse: #17131F;
+
+    --border-color: #2F2840;
+    --border-strong: #3D3452;
+
+    --gray-100: #1B1626;
+    --gray-200: #1F1A2B;
+    --gray-300: #2F2840;
+    --gray-400: #827C99;
+    --gray-500: #B0AAC6;
+    --gray-600: #EFEDF5;
+
+    --shadow-hover: 0 14px 30px rgba(85, 70, 217, 0.32);
+}
+
+/* ============================================================
+   Theme: AMOLED Black (pure black, OLED friendly)
+   ============================================================ */
+[data-theme="amoled"] {
+    --bg-body: #000000;
+    --bg-body-alt: #000000;
+    --bg-card: #0A0A0A;
+    --bg-elevated: #141414;
+    --bg-muted: #050505;
+    --bg-sidebar: #0A0A0A;
+    --bg-overlay: rgba(0, 0, 0, 0.78);
+
+    --text-primary: #F2F2F2;
+    --text-secondary: #A8A8A8;
+    --text-tertiary: #757575;
+    --text-inverse: #000000;
+
+    --border-color: #1F1F1F;
+    --border-strong: #2E2E2E;
+
+    --gray-100: #050505;
+    --gray-200: #0A0A0A;
+    --gray-300: #1F1F1F;
+    --gray-400: #757575;
+    --gray-500: #A8A8A8;
+    --gray-600: #F2F2F2;
+
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.6);
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.65);
+    --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.6);
+    --shadow-hover: 0 14px 30px rgba(var(--brand-primary-rgb), 0.35);
+    --shadow-pop: 0 22px 48px rgba(0, 0, 0, 0.7);
+}
+
+/* ============================================================
+   Font-size preference driven by [data-font-size] on <html>
+   ============================================================ */
+[data-font-size="sm"] { font-size: 0.875rem; }
+[data-font-size="md"] { font-size: 0.95rem; }
+[data-font-size="lg"] { font-size: 1.05rem; }
+
+/* ============================================================
+   Reduced motion preference
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --transition-instant: 0ms;
+        --transition-fast: 0ms;
+        --transition-normal: 0ms;
+        --transition-slow: 0ms;
+        --duration-countup: 0ms;
+        --duration-chart: 0ms;
+        --duration-float: 0ms;
+        --duration-shimmer: 0ms;
+    }
+}

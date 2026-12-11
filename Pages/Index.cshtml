@@ -1,0 +1,378 @@
+@page
+@{
+    ViewData["Title"] = "page.home::صفحه اصلی";
+    Layout = "~/Pages/Shared/_PublicLayout.cshtml";
+}
+@* Requirement: P-01 (Stage 14 §2) — Home with the FULL 12-section order:
+   01 Header · 02 Hero (with animated vertical marquee columns) ·
+   03 Problem & Solution · 04 Features (8) · 05 How It Works (5 steps) ·
+   06 Target Users · 07 Application Preview (4) · 08 Privacy & Collaboration ·
+   09 Educational Articles (3) · 10 FAQ Preview (5) · 11 Final CTA ·
+   12 Footer + Back-to-Top.
+   Blog/FAQ previews are rendered client-side from public-content.json.
+   CTA targets adapt to the session role (guest → register, user → dashboard). *@
+
+
+<!-- ===== 02. Hero ===== -->
+<section class="home-hero">
+    <div class="app-container">
+        <div class="row align-items-center g-5 hero-row">
+            <div class="col-lg-7">
+                <span class="hero-badge">
+                    <i class="bi bi-stars"></i>
+                    <span data-i18n="app.full_name">سامانه مطالعه، خلاصه‌نویسی و ارزیابی مقالات علمی</span>
+                </span>
+                <h1 class="hero-title">
+                    <span data-i18n="home.title_1">مقالات علمی را</span>
+                    <span class="accent" data-i18n="home.title_2">هدفمندانه</span>
+                    <span data-i18n="home.title_3">مطالعه کنید.</span>
+                </h1>
+                <p class="hero-lead" data-i18n="home.lead">
+                    مقالات خود را سازمان‌دهی کنید، روند مطالعه را مدیریت کنید، خلاصه و یادداشت بنویسید و با همکلاسی‌ها و استادان خود در محیطی منظم همکاری کنید.
+                </p>
+                <div class="hero-cta" id="heroCtas">
+                    <a href="/account/register" class="btn btn-primary btn-lg" id="heroStartBtn">
+                        <i class="bi bi-rocket-takeoff"></i><span data-i18n="home.cta_start">شروع مطالعه</span>
+                    </a>
+                    <a href="#features" class="btn btn-outline-primary btn-lg">
+                        <i class="bi bi-box-arrow-in-right"></i><span data-i18n="home.cta_tour">آشنایی با سامانه</span>
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5 d-none d-lg-block">
+                <!-- Animated vertical marquee columns (spec §4.3):
+                     two seamless columns of real-feature preview cards,
+                     opposite directions, gradient masks, pause on hover. -->
+                <div class="hero-marquee">
+                    <div class="marquee-col marquee-up" data-marquee>
+                        <div class="marquee-track">
+                            @await Html.PartialAsync("~/Pages/Shared/Partials/_HeroMarqueeItems.cshtml")
+                            @await Html.PartialAsync("~/Pages/Shared/Partials/_HeroMarqueeItems.cshtml")
+                        </div>
+                    </div>
+                    <div class="marquee-col marquee-down" data-marquee>
+                        <div class="marquee-track">
+                            @await Html.PartialAsync("~/Pages/Shared/Partials/_HeroMarqueeItems2.cshtml")
+                            @await Html.PartialAsync("~/Pages/Shared/Partials/_HeroMarqueeItems2.cshtml")
+                        </div>
+                    </div>
+                </div>
+                <!-- Hero 3D floating props (spec §4.4, issue 14): pseudo-3D
+                     book · magnifier · chart sheet · paper stack with their own
+                     tilt, colored depth shadows and gentle float. -->
+                <div class="hero-3d-layer" aria-hidden="true">
+                    <div class="hero-3d book"><i class="bi bi-journal-bookmark-fill"></i></div>
+                    <div class="hero-3d magnifier"></div>
+                    <div class="hero-3d chartsheet"><b></b><b></b><b></b></div>
+                    <div class="hero-3d papers"><span></span><span></span><span></span></div>
+                </div>
+                <!-- Pretty v4 hero decorations: floating feature chips over the
+                     marquee, on top of the existing glow orbs. -->
+                <div class="hero-float-card tl">
+                    <i class="bi bi-bookmark-check-fill text-brand-success"></i>
+                    <span data-i18n="home.bento_reader_title">PDF Reader پیشرفته</span>
+                </div>
+                <div class="hero-float-card br">
+                    <i class="bi bi-shield-lock-fill text-brand-primary"></i>
+                    <span data-i18n="home.bento_privacy_title">حریم خصوصی</span>
+                </div>
+                <div class="glow-orb violet" style="width: 180px; height: 180px; top: -40px; inset-inline-end: -40px;"></div>
+                <div class="glow-orb teal"   style="width: 140px; height: 140px; bottom: -30px; inset-inline-start: -30px;"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== Stats (restored from the approved phase-3 design) ===== -->
+<section class="home-stats">
+    <div class="app-container">
+        <div class="stat-grid">
+            <div class="stat-cell">
+                <div class="stat-value" data-stat="articles">0</div>
+                <div class="stat-label" data-i18n="home.stats_articles">مقالات ثبت‌شده</div>
+            </div>
+            <div class="stat-cell">
+                <div class="stat-value" data-stat="summaries">0</div>
+                <div class="stat-label" data-i18n="home.stats_summaries">خلاصه‌های ثبت‌شده</div>
+            </div>
+            <div class="stat-cell">
+                <div class="stat-value" data-stat="completed">0</div>
+                <div class="stat-label" data-i18n="home.stats_completed">مطالعه‌های تکمیل‌شده</div>
+            </div>
+            <div class="stat-cell">
+                <div class="stat-value" data-stat="users">0</div>
+                <div class="stat-label" data-i18n="home.stats_users">پژوهشگر ثبت‌نام‌شده</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 03. Problem & Solution ===== -->
+<!-- ===== 04. Features (8) ===== -->
+<section class="home-features" id="features">
+    <div class="app-container">
+        <div class="section-header">
+            <span class="section-eyebrow" data-i18n="home.badge">دستیار مدیریت مطالعات علمی</span>
+            <h2 data-i18n="home.features_title">امکانات سامانه</h2>
+            <p data-i18n="home.features_lead">هر قابلیت دقیقاً به یک نیاز واقعی پژوهشی پاسخ می‌دهد.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card feature-primary h-100">
+                    <div class="feature-icon"><i class="bi bi-journal-text"></i></div>
+                    <h5 class="feature-title" data-i18n="home.f1_title">کتابخانه شخصی مقالات</h5>
+                    <p class="feature-desc" data-i18n="home.f1_desc">ثبت، ویرایش، دسته‌بندی و جستجوی مقالات.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card feature-secondary h-100">
+                    <div class="feature-icon"><i class="bi bi-list-check"></i></div>
+                    <h5 class="feature-title" data-i18n="home.f2_title">مدیریت روند مطالعه</h5>
+                    <p class="feature-desc" data-i18n="home.f2_desc">برنامه‌ریزی و پیگیری وضعیت مطالعه شخصی.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card feature-accent h-100">
+                    <div class="feature-icon"><i class="bi bi-pencil-square"></i></div>
+                    <h5 class="feature-title" data-i18n="home.f3_title">خلاصه‌نویسی علمی</h5>
+                    <p class="feature-desc" data-i18n="home.f3_desc">نوشتن خلاصه، مدیریت نسخه‌ها و پیوست‌ها.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card feature-success h-100">
+                    <div class="feature-icon"><i class="bi bi-sticky"></i></div>
+                    <h5 class="feature-title" data-i18n="home.f4_title">یادداشت‌های شخصی</h5>
+                    <p class="feature-desc" data-i18n="home.f4_desc">ثبت و مدیریت یادداشت‌های خصوصی مطالعه.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card feature-info h-100">
+                    <div class="feature-icon"><i class="bi bi-share"></i></div>
+                    <h5 class="feature-title" data-i18n="home.f5_title">اشتراک‌گذاری کنترل‌شده</h5>
+                    <p class="feature-desc" data-i18n="home.f5_desc">اشتراک مقاله با مجوز مشاهده یا نظرگذاری.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card feature-primary h-100">
+                    <div class="feature-icon"><i class="bi bi-clipboard-check"></i></div>
+                    <h5 class="feature-title" data-i18n="home.f6_title">بررسی توسط استاد</h5>
+                    <p class="feature-desc" data-i18n="home.f6_desc">صدور مجوز بررسی و دریافت بازخورد علمی.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card feature-secondary h-100">
+                    <div class="feature-icon"><i class="bi bi-file-earmark-pdf"></i></div>
+                    <h5 class="feature-title" data-i18n="home.f7_title">محیط مطالعه PDF</h5>
+                    <p class="feature-desc" data-i18n="home.f7_desc">نمایش فایل، پیمایش، بزرگنمایی و جستجوی متن.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card feature-accent h-100">
+                    <div class="feature-icon"><i class="bi bi-bar-chart-line"></i></div>
+                    <h5 class="feature-title" data-i18n="home.f8_title">مدیریت و گزارش‌گیری</h5>
+                    <p class="feature-desc" data-i18n="home.f8_desc">مدیریت حساب‌ها و مشاهده چهار گزارش آماری.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 05. How It Works (5 steps) ===== -->
+<section class="home-features" id="how">
+    <div class="app-container">
+        <div class="section-header">
+            <span class="section-eyebrow" data-i18n="home.how_eyebrow">نحوه استفاده</span>
+            <h2 data-i18n="home.how_title">پنج قدم تا پژوهش منظم</h2>
+        </div>
+        <div class="row g-4">
+            @for (int i = 1; i <= 5; i++)
+            {
+                <div class="col-md-6 col-lg">
+                    <div class="app-card h-100 p-4 text-center hover-lift">
+                        <div class="how-step-num">@i</div>
+                        <h5 class="fw-bold mb-2" data-i18n="home.how@(i)_title"></h5>
+                        <p class="text-secondary small mb-0" data-i18n="home.how@(i)_desc"></p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ===== 06. Target Users ===== -->
+<section class="home-features" id="users">
+    <div class="app-container">
+        <div class="section-header">
+            <span class="section-eyebrow" data-i18n="home.users_eyebrow">کاربران هدف</span>
+            <h2 data-i18n="home.users_title">برای چه کسانی ساخته شده؟</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card feature-primary h-100">
+                    <div class="feature-icon"><i class="bi bi-person-workspace"></i></div>
+                    <h5 class="feature-title" data-i18n="home.user1_title">پژوهشگر و دانشجو</h5>
+                    <p class="feature-desc" data-i18n="home.user1_desc">مقالات علمی خود را سازمان‌دهی کنید و مطالعه، خلاصه‌ها و یادداشت‌های شخصی خود را مدیریت کنید.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card feature-secondary h-100">
+                    <div class="feature-icon"><i class="bi bi-person-badge"></i></div>
+                    <h5 class="feature-title" data-i18n="home.user2_title">استاد</h5>
+                    <p class="feature-desc" data-i18n="home.user2_desc">در کنار امکانات پژوهشگری، مطالعاتی را که برای بررسی به شما واگذار شده‌اند مشاهده کرده و بازخورد علمی ثبت کنید.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card feature-accent h-100">
+                    <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
+                    <h5 class="feature-title" data-i18n="home.user3_title">مدیر</h5>
+                    <p class="feature-desc" data-i18n="home.user3_desc">کاربران، نقش‌ها و دسته‌بندی‌ها را مدیریت کرده و گزارش‌های آماری سامانه را مشاهده کنید.</p>
+                </div>
+            </div>
+        </div>
+        <p class="text-center small text-secondary mt-3 mb-0" data-i18n="home.users_note">
+            ثبت‌نام عمومی فقط حساب پژوهشگری می‌سازد؛ نقش استاد توسط مدیر تعیین می‌شود.
+        </p>
+    </div>
+</section>
+
+<!-- ===== 07. Application Preview (4) ===== -->
+<!-- ===== 08. Privacy & Collaboration ===== -->
+<section class="home-features" id="privacy">
+    <div class="app-container">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-8">
+                <div class="section-header text-lg-start">
+                    <span class="section-eyebrow" data-i18n="home.privacy_eyebrow">محرمانگی و همکاری</span>
+                    <h2 data-i18n="home.privacy_title">مقاله مشترک، مطالعه مستقل</h2>
+                </div>
+                <p class="text-secondary" data-i18n="home.privacy_lead">
+                    در طراحی سامانه، مقاله‌ها به‌صورت پیش‌فرض خصوصی هستند. اشتراک‌گذاری مقاله به معنای اشتراک‌گذاری خلاصه‌ها و یادداشت‌های شخصی نیست. همچنین دسترسی استاد به اطلاعات مطالعه براساس مجوز مشخصی تعیین می‌شود.
+                </p>
+                <a href="/privacy" class="btn btn-outline-primary">
+                    <i class="bi bi-shield-lock me-1"></i><span data-i18n="home.privacy_btn">مطالعه سیاست حریم خصوصی</span>
+                </a>
+            </div>
+            <div class="col-lg-4">
+                <div class="app-card p-4 text-center hover-lift">
+                    <i class="bi bi-shield-check text-brand-success fs-1"></i>
+                    <p class="small text-secondary mt-2 mb-0" data-i18n="home.privacy_note">
+                        داده‌های شما در سامانه با رعایت سطح دسترسی و مجوزهای مشخص مدیریت می‌شود.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 09. Educational Articles (3, from public-content.json) ===== -->
+<section class="home-features" id="blog">
+    <div class="app-container">
+        <div class="section-header">
+            <span class="section-eyebrow" data-i18n="home.blog_eyebrow">مطالب آموزشی</span>
+            <h2 data-i18n="home.blog_title">یادگیری مطالعه علمی</h2>
+        </div>
+        <div class="row g-4" id="homeBlogPosts"></div>
+        <div class="text-center mt-4">
+            <a href="/blog" class="btn btn-outline-primary" data-i18n="home.blog_all">مشاهده همه مطالب</a>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 10. FAQ Preview (5) ===== -->
+<section class="home-features" id="faq">
+    <div class="app-container">
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="section-header text-lg-start">
+                    <span class="section-eyebrow" data-i18n="home.faq_eyebrow">سوالات متداول</span>
+                    <h2 data-i18n="home.faq_title">پاسخ پرسش‌های رایج</h2>
+                    <p data-i18n="home.faq_lead">پنج پرسش منتخب؛ پاسخ کامل‌تر در صفحه سوالات متداول.</p>
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="/faq" class="btn btn-primary" data-i18n="home.faq_all">مشاهده همه سوالات</a>
+                    <a href="/help" class="btn btn-outline-secondary" data-i18n="home.faq_guide">راهنمای کامل سامانه</a>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="accordion" id="homeFaqAccordion"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 11. Final CTA ===== -->
+<section class="home-cta">
+    <div class="app-container">
+        <div class="cta-band">
+            <h2 data-i18n="home.cta_band_title">مطالعه علمی خود را منظم‌تر کنید.</h2>
+            <p data-i18n="home.cta_band_desc">از ثبت اولین مقاله تا نوشتن خلاصه و دریافت بازخورد، فعالیت‌های پژوهشی خود را در یک محیط مدیریت کنید.</p>
+            <a href="/account/register" class="btn btn-light btn-lg" id="finalCtaBtn">
+                <i class="bi bi-stars"></i><span data-i18n="home.cta_band_btn">همین حالا شروع کنید</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Back-to-top -->
+<button type="button" class="back-to-top" id="backToTop" data-i18n-attrs="aria-label=aria.back_to_top" aria-label="بازگشت به بالا">
+    <i class="bi bi-arrow-up"></i>
+</button>
+
+
+@section Styles {
+    <style>
+        /* How-it-works step number */
+        .how-step-num {
+            width: 44px; height: 44px; margin: 0 auto var(--space-3);
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; font-weight: 800; font-size: 1.15rem;
+            color: #fff; background: var(--gradient-primary, var(--brand-primary));
+        }
+        /* preview frames (fake browser chrome) */
+        .preview-frame {
+            height: 120px; border-radius: var(--radius-md, 10px);
+            border: 1px solid var(--border-color);
+            background:
+                linear-gradient(180deg, var(--brand-primary-soft) 0%, transparent 45%),
+                var(--bg-inset, var(--bg-body));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; color: var(--brand-primary);
+        }
+        .preview-frame::before {
+            content: ''; position: absolute; display: none;
+        }
+        /* hero marquee columns (spec §4.3) */
+        .hero-marquee { display: flex; gap: var(--space-3); height: 420px; overflow: hidden; }
+        .marquee-col { flex: 1 1 50%; display: flex; flex-direction: column; overflow: hidden;
+            -webkit-mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent);
+            mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent); }
+        .marquee-track { display: flex; flex-direction: column; gap: var(--space-3); }
+        .marquee-up .marquee-track { animation: marquee-up 24s linear infinite; }
+        .marquee-down .marquee-track { animation: marquee-down 24s linear infinite; }
+        .marquee-col:hover .marquee-track { animation-play-state: paused; }
+        .marquee-item {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            border-radius: var(--radius-md, 10px); padding: var(--space-3);
+            box-shadow: var(--shadow-sm, 0 2px 8px rgba(0,0,0,.06));
+        }
+        .marquee-item .mi-icon { font-size: 1.3rem; }
+        .marquee-item .mi-title { font-weight: 700; font-size: .9rem; margin: .35rem 0 .15rem; }
+        .marquee-item .mi-sub { font-size: .75rem; color: var(--text-secondary); margin: 0; }
+        @@keyframes marquee-up { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+        @@keyframes marquee-down { from { transform: translateY(-50%); } to { transform: translateY(0); } }
+        @@media (max-width: 991.98px) { .hero-marquee { display: none; } } /* simpler on mobile */
+        /* back-to-top */
+        .back-to-top {
+            position: fixed; bottom: var(--space-4); inset-inline-end: var(--space-4);
+            width: 46px; height: 46px; border-radius: 50%;
+            border: 1px solid var(--border-color); background: var(--bg-card); color: var(--brand-primary);
+            display: none; align-items: center; justify-content: center; z-index: 900;
+            box-shadow: var(--shadow-md, 0 4px 16px rgba(0,0,0,.12));
+        }
+        .back-to-top.show { display: inline-flex; }
+    </style>
+}
+
+@section Scripts {
+    <script src="~/js/features/home.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,50 @@
+@* Requirement: Stage 14 §11.2 — Footer standard (Matra branding, bilingual).
+   Columns per spec: معرفی کوتاه · دسترسی سریع (خانه/درباره/راهنما/بلاگ) ·
+   راهنمای کاربران (FAQ/تماس) · قوانین (حریم خصوصی/شرایط استفاده).
+   No social links, phone numbers or org logos without valid info. *@
+@{
+    ViewData["LogoSize"] = 32;
+}
+<footer class="app-footer border-top">
+    <div class="app-container py-4">
+        <div class="row g-4 align-items-start">
+            <div class="col-md-4">
+                <a href="/" class="brandmark mb-3 d-inline-flex align-items-center gap-2" aria-label="مترا" data-i18n-attrs="aria-label=aria.brand_home">
+                    @await Html.PartialAsync("~/Pages/Shared/Partials/_BrandLogo.cshtml", ViewData)
+                    <span class="brandmark-name" data-i18n="app.name">مترا</span>
+                </a>
+                <p class="text-secondary small mb-0" data-i18n="app.full_name">سامانه مطالعه، خلاصه‌نویسی و ارزیابی مقالات علمی</p>
+            </div>
+            <div class="col-6 col-md-2">
+                <h6 class="fw-bold mb-3" data-i18n="footer.quick_links">دسترسی سریع</h6>
+                <ul class="list-unstyled small">
+                    <li class="mb-2"><a href="/" data-i18n="nav.home">صفحه اصلی</a></li>
+                    <li class="mb-2"><a href="/about" data-i18n="nav.about">درباره ما</a></li>
+                    <li class="mb-2"><a href="/help" data-i18n="nav.guide">راهنما</a></li>
+                    <li class="mb-2"><a href="/blog" data-i18n="nav.blog">وبلاگ</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-md-3">
+                <h6 class="fw-bold mb-3" data-i18n="footer.user_guide">راهنمای کاربران</h6>
+                <ul class="list-unstyled small">
+                    <li class="mb-2"><a href="/faq" data-i18n="nav.faq">سؤالات متداول</a></li>
+                    <li class="mb-2"><a href="/contact" data-i18n="nav.contact">ارتباط با ما</a></li>
+                    <li class="mb-2"><a href="/account/login" data-i18n="btn.login">ورود به سامانه</a></li>
+                    <li class="mb-2"><a href="/account/register" data-i18n="btn.register">ثبت‌نام</a></li>
+                </ul>
+            </div>
+            <div class="col-md-3">
+                <h6 class="fw-bold mb-3" data-i18n="footer.legal">قوانین</h6>
+                <ul class="list-unstyled small">
+                    <li class="mb-2"><a href="/privacy" data-i18n="nav.privacy">حریم خصوصی</a></li>
+                    <li class="mb-2"><a href="/terms" data-i18n="nav.terms">شرایط استفاده</a></li>
+                </ul>
+            </div>
+        </div>
+        <hr class="my-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 small text-secondary">
+            <span data-i18n="footer.project_note">تمامی حقوق برای مترا محفوظ است.</span>
+            <span>&copy; @DateTime.Now.ToString("yyyy") <span data-i18n="app.name">مترا</span></span>
+        </div>
+    </div>
+</footer>

@@ -1,0 +1,123 @@
+@page
+@model Matra.Pages.Admin.Reports.UsersModel
+@{
+    ViewData["Title"] = "page.report_users::گزارش کاربران و نقش‌ها";
+    ViewData["Breadcrumb"] = new Tuple<string, string?>[]
+        {
+            new Tuple<string, string?>("page.home::صفحه اصلی", "/"),
+            new Tuple<string, string?>("page.admin_dashboard::داشبورد مدیریت", "/admin/dashboard"),
+            new Tuple<string, string?>("page.reports::مرکز گزارش‌ها", "/admin/reports"),
+            new Tuple<string, string?>("page.report_users::گزارش کاربران و نقش‌ها", null),
+        };
+    Layout = "~/Pages/Shared/_AdminLayout.cshtml";
+}
+@* Requirement: P-33 (FR-39, Stage 17 §9) — Users & roles report.
+   Standard 10-part structure. Multi-role users count ONCE in unique totals
+   (§9.2); roles use a BAR chart (never a pie — roles overlap);
+   registration trend line; filters: createdAt range + account status;
+   statistical table; calculation notes; last-calculated stamp. *@
+
+<div class="container-fluid">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title" data-i18n="page.report_users">گزارش کاربران و نقش‌ها</h1>
+            <p class="page-subtitle" data-i18n="reports.users_desc">تعداد حساب‌ها، وضعیت فعالیت، نقش‌ها و ثبت‌نام‌ها</p>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="app-card p-3 mb-4" id="usersReportFilters">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-3 col-6">
+                <label class="form-label small text-secondary" data-i18n="report.from">از تاریخ (ثبت‌نام)</label>
+                <input type="date" class="form-control form-control-sm" data-rf="from" />
+            </div>
+            <div class="col-md-3 col-6">
+                <label class="form-label small text-secondary" data-i18n="report.to">تا تاریخ</label>
+                <input type="date" class="form-control form-control-sm" data-rf="to" />
+            </div>
+            <div class="col-md-3 col-6">
+                <label class="form-label small text-secondary" data-i18n="report.account_status">وضعیت حساب</label>
+                <select class="form-select form-select-sm" data-rf="status">
+                    <option value="all" data-i18n="filter.all_status">همه وضعیت‌ها</option>
+                    <option value="active" data-i18n="filter.active">فعال</option>
+                    <option value="inactive" data-i18n="filter.inactive">غیرفعال</option>
+                </select>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="btn-group btn-group-sm w-100" role="group">
+                    <button type="button" class="btn btn-outline-secondary" data-rquick="7" data-i18n-attrs="title=report.last7" title="۷ روز اخیر">۷</button>
+                    <button type="button" class="btn btn-outline-secondary" data-rquick="30" data-i18n-attrs="title=report.last30" title="۳۰ روز اخیر">۳۰</button>
+                    <button type="button" class="btn btn-outline-secondary" data-rquick="all" data-i18n="report.all_time">همه</button>
+                </div>
+                <div class="d-flex gap-2 mt-2">
+                    <button type="button" class="btn btn-primary btn-sm flex-grow-1" data-rf="apply" data-i18n="common.apply">اعمال</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm flex-grow-1" data-rf="reset" data-i18n="report.clear">پاک‌کردن</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter summary + last calculated -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div class="d-flex flex-wrap gap-1" id="usersFilterSummary"></div>
+        <small class="text-secondary" id="usersCalcTime"></small>
+    </div>
+
+    <!-- KPI cards -->
+    <div class="row g-3 mb-4" id="usersKpis"></div>
+
+    <!-- Charts -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <h3 class="chart-card-title"><i class="bi bi-bar-chart text-brand-primary"></i> <span data-i18n="reports.role_distribution">توزیع نقش‌ها</span></h3>
+                    <small class="text-secondary" data-i18n="reports.role_bar_note">ستونی — نقش‌ها هم‌پوشانی دارند</small>
+                </div>
+                <div class="chart-wrap chart-wrap-lg"><canvas id="roleChart" role="img" data-i18n-attrs="aria-label=reports.role_distribution"></canvas></div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <h3 class="chart-card-title"><i class="bi bi-graph-up text-brand-secondary"></i> <span data-i18n="reports.account_status_chart">وضعیت حساب‌ها</span></h3>
+                </div>
+                <div class="chart-wrap chart-wrap-lg"><canvas id="statusChart" role="img" data-i18n-attrs="aria-label=reports.account_status_chart"></canvas></div>
+            </div>
+        </div>
+    </div>
+    <div class="chart-card mb-4">
+        <div class="chart-card-header">
+            <h3 class="chart-card-title"><i class="bi bi-activity text-brand-accent"></i> <span data-i18n="reports.registration_trend">روند ثبت‌نام</span></h3>
+        </div>
+        <div class="chart-wrap chart-wrap-lg"><canvas id="regTrendChart" role="img" data-i18n-attrs="aria-label=reports.registration_trend"></canvas></div>
+    </div>
+
+    <!-- Stat table -->
+    <div class="app-card p-4 mb-4">
+        <h5 class="fw-bold mb-3" data-i18n="reports.stat_table_title">جدول آماری</h5>
+        <div id="usersStatTable"></div>
+    </div>
+
+    <!-- Calculation notes -->
+    <div class="app-card p-4">
+        <h6 class="fw-bold mb-2" data-i18n="report.calc_notes">توضیح محاسبات</h6>
+        <ul class="small text-secondary mb-0 ps-3">
+            <li data-i18n="reports.note_unique">کاربر دارای چند نقش فقط یک‌بار در «کاربران یکتا» شمرده می‌شود؛ مجموع عضویت در نقش‌ها می‌تواند بیشتر از تعداد کاربران باشد.</li>
+            <li data-i18n="reports.note_bar">نمودار نقش‌ها ستونی است، چون نقش دانشجو و استاد هم‌پوشانی دارند.</li>
+            <li data-i18n="reports.note_reg">«ثبت‌نام جدید» تعداد حساب‌های ایجادشده در بازه انتخابی است (فیلد createdAt).</li>
+        </ul>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.min.js"></script>
+    <script src="~/lib/chartjs/chartjs-helpers-shim.js"></script>
+    <script src="~/js/core/chart-theme.js"></script>
+    <script src="~/lib/chartjs/hammer.min.js"></script>
+    <script src="~/lib/chartjs/chartjs-plugin-zoom.min.js"></script>
+    <script src="~/js/core/chart-extras.js"></script>
+    <script src="~/js/features/admin-report-core.js"></script>
+    <script src="~/js/features/admin-report-users.js"></script>
+}

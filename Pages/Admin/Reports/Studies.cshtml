@@ -1,0 +1,112 @@
+@page
+@model Matra.Pages.Admin.Reports.StudiesModel
+@{
+    ViewData["Title"] = "page.report_studies::گزارش پیشرفت مطالعه";
+    ViewData["Breadcrumb"] = new Tuple<string, string?>[]
+        {
+            new Tuple<string, string?>("page.home::صفحه اصلی", "/"),
+            new Tuple<string, string?>("page.admin_dashboard::داشبورد مدیریت", "/admin/dashboard"),
+            new Tuple<string, string?>("page.reports::مرکز گزارش‌ها", "/admin/reports"),
+            new Tuple<string, string?>("page.report_studies::گزارش پیشرفت مطالعه", null),
+        };
+    Layout = "~/Pages/Shared/_AdminLayout.cshtml";
+}
+@* Requirement: P-35 (FR-39, Stage 17 §11) — Study progress report.
+   Completion % = Completed ÷ TOTAL VALID × 100 (historical studies excluded
+   from BOTH numerator and denominator); access classes: valid / historical /
+   temporarily-unavailable (§11.3). Filters: status + createdAt range. *@
+
+<div class="container-fluid">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title" data-i18n="page.report_studies">گزارش پیشرفت مطالعه کاربران</h1>
+            <p class="page-subtitle" data-i18n="reports.studies_desc">وضعیت مطالعه، درصد تکمیل و مطالعات تاریخی</p>
+        </div>
+    </div>
+
+    <div class="app-card p-3 mb-4" id="studiesReportFilters">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-3 col-6">
+                <label class="form-label small text-secondary" data-i18n="report.from">از تاریخ (ایجاد مطالعه)</label>
+                <input type="date" class="form-control form-control-sm" data-rf="from" />
+            </div>
+            <div class="col-md-3 col-6">
+                <label class="form-label small text-secondary" data-i18n="report.to">تا تاریخ</label>
+                <input type="date" class="form-control form-control-sm" data-rf="to" />
+            </div>
+            <div class="col-md-3 col-6">
+                <label class="form-label small text-secondary" data-i18n="library.study_status">وضعیت مطالعه</label>
+                <select class="form-select form-select-sm" data-rf="status">
+                    <option value="all" data-i18n="filter.all_status">همه وضعیت‌ها</option>
+                    <option value="Queued" data-i18n="study.status.Queued">در صف</option>
+                    <option value="Reading" data-i18n="study.status.Reading">در حال مطالعه</option>
+                    <option value="Completed" data-i18n="study.status.Completed">تمام‌شده</option>
+                </select>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="btn-group btn-group-sm w-100" role="group">
+                    <button type="button" class="btn btn-outline-secondary" data-rquick="7">۷</button>
+                    <button type="button" class="btn btn-outline-secondary" data-rquick="30">۳۰</button>
+                    <button type="button" class="btn btn-outline-secondary" data-rquick="all" data-i18n="report.all_time">همه</button>
+                </div>
+                <div class="d-flex gap-2 mt-2">
+                    <button type="button" class="btn btn-primary btn-sm flex-grow-1" data-rf="apply" data-i18n="common.apply">اعمال</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm flex-grow-1" data-rf="reset" data-i18n="report.clear">پاک‌کردن</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div class="d-flex flex-wrap gap-1" id="studiesFilterSummary"></div>
+        <small class="text-secondary" id="studiesCalcTime"></small>
+    </div>
+
+    <div class="row g-3 mb-4" id="studiesKpis"></div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <h3 class="chart-card-title"><i class="bi bi-pie-chart text-brand-primary"></i> <span data-i18n="reports.status_distribution">توزیع وضعیت مطالعه</span></h3>
+                    <small class="text-secondary" data-i18n="reports.valid_only_note">فقط مطالعات معتبر</small>
+                </div>
+                <div class="chart-wrap chart-wrap-lg"><canvas id="studiesStatusChart" role="img" data-i18n-attrs="aria-label=reports.status_distribution"></canvas></div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <h3 class="chart-card-title"><i class="bi bi-bar-chart text-brand-secondary"></i> <span data-i18n="reports.access_comparison">مقایسه وضعیت دسترسی</span></h3>
+                    <small class="text-secondary" data-i18n="reports.access_note">معتبر · تاریخی · موقتاً محدود</small>
+                </div>
+                <div class="chart-wrap chart-wrap-lg"><canvas id="studiesAccessChart" role="img" data-i18n-attrs="aria-label=reports.access_comparison"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-card p-4 mb-4">
+        <h5 class="fw-bold mb-3" data-i18n="reports.stat_table_title">جدول آماری</h5>
+        <div id="studiesStatTable"></div>
+    </div>
+
+    <div class="app-card p-4">
+        <h6 class="fw-bold mb-2" data-i18n="report.calc_notes">توضیح محاسبات</h6>
+        <ul class="small text-secondary mb-0 ps-3">
+            <li data-i18n="reports.note_completion">درصد تکمیل = (تمام‌شده ÷ کل معتبر) × ۱۰۰؛ مطالعات تاریخی در صورت و مخرج وارد نمی‌شوند.</li>
+            <li data-i18n="reports.note_unit">واحد شمارش رکورد مطالعه (UserStudy) است نه مقاله؛ یک مقاله با پنج مطالعه، پنج رکورد دارد.</li>
+            <li data-i18n="reports.note_filtered_pct">با اعمال فیلتر وضعیت، درصد تکمیل مربوط به مجموعه فیلترشده است نه کل سامانه.</li>
+        </ul>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.min.js"></script>
+    <script src="~/lib/chartjs/chartjs-helpers-shim.js"></script>
+    <script src="~/js/core/chart-theme.js"></script>
+    <script src="~/lib/chartjs/hammer.min.js"></script>
+    <script src="~/lib/chartjs/chartjs-plugin-zoom.min.js"></script>
+    <script src="~/js/core/chart-extras.js"></script>
+    <script src="~/js/features/admin-report-core.js"></script>
+    <script src="~/js/features/admin-report-studies.js"></script>
+}

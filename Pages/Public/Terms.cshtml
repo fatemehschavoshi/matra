@@ -1,0 +1,125 @@
+@page "/terms"
+@model Matra.Pages.Public.TermsModel
+@{
+    ViewData["Title"] = "page.terms::قوانین و مقررات";
+    ViewData["Breadcrumb"] = new Tuple<string, string?>[]
+        {
+            new Tuple<string, string?>("page.home::صفحه اصلی", "/"),
+            new Tuple<string, string?>("page.terms::قوانین و مقررات", null),
+        };
+    Layout = "~/Pages/Shared/_PublicLayout.cshtml";
+}
+@* Requirement: P-07 (Stage 14 §8) — terms of use with the FULL approved
+   structure (۱۱ بخش) and an internal TOC with anchor navigation. *@
+
+
+<div class="app-container py-5">
+    <div class="row g-4">
+        <!-- TOC -->
+        <div class="col-lg-4">
+            <div class="app-card p-4 legal-toc">
+                <h6 class="fw-bold mb-3" data-i18n="legal.toc">فهرست مطالب</h6>
+                <ol class="toc-list mb-0">
+                    <li><a href="#tm-1" data-i18n="terms.s1_title">هدف سامانه</a></li>
+                    <li><a href="#tm-2" data-i18n="terms.s2_title">حساب کاربری</a></li>
+                    <li><a href="#tm-3" data-i18n="terms.s3_title">ثبت محتوای علمی</a></li>
+                    <li><a href="#tm-4" data-i18n="terms.s4_title">فایل‌های بارگذاری‌شده</a></li>
+                    <li><a href="#tm-5" data-i18n="terms.s5_title">اشتراک‌گذاری</a></li>
+                    <li><a href="#tm-6" data-i18n="terms.s6_title">نظرگذاری و همکاری علمی</a></li>
+                    <li><a href="#tm-7" data-i18n="terms.s7_title">بررسی توسط استاد</a></li>
+                    <li><a href="#tm-8" data-i18n="terms.s8_title">مدیریت حساب‌ها</a></li>
+                    <li><a href="#tm-9" data-i18n="terms.s9_title">محدودیت‌های سامانه</a></li>
+                    <li><a href="#tm-10" data-i18n="terms.s10_title">ماهیت آموزشی پروژه</a></li>
+                    <li><a href="#tm-11" data-i18n="terms.s11_title">حریم خصوصی</a></li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Body -->
+        <div class="col-lg-8">
+            <div class="app-card p-5">
+                <h1 class="fw-bold mb-3" data-i18n="page.terms">قوانین و شرایط استفاده از سامانه</h1>
+                <p class="lead-2" data-i18n="terms.lead">استفاده از امکانات سامانه به معنای پذیرش شرایط زیر است.</p>
+                <hr class="my-4">
+
+                <section id="tm-1" class="mb-4">
+                    <h4 class="fw-bold mb-2"><span class="legal-num">۱</span> <span data-i18n="terms.s1_title">هدف سامانه</span></h4>
+                    <p class="text-secondary mb-0" data-i18n="terms.s1_body">این سامانه با هدف مدیریت مطالعه مقالات علمی، ثبت خلاصه‌ها، نگهداری یادداشت‌های شخصی، همکاری پژوهشی و دریافت بازخورد علمی طراحی شده است.</p>
+                </section>
+
+                <section id="tm-2" class="mb-4">
+                    <h4 class="fw-bold mb-2"><span class="legal-num">۲</span> <span data-i18n="terms.s2_title">حساب کاربری</span></h4>
+                    <p class="text-secondary mb-0" data-i18n="terms.s2_body">کاربران مسئول استفاده صحیح از حساب خود هستند. ثبت‌نام عمومی برای ایجاد حساب پژوهشگری در نظر گرفته شده است و نقش استاد و مدیر مطابق ساختار دسترسی سامانه تعیین می‌شود.</p>
+                </section>
+
+                <section id="tm-3" class="mb-4">
+                    <h4 class="fw-bold mb-2"><span class="legal-num">۳</span> <span data-i18n="terms.s3_title">ثبت محتوای علمی</span></h4>
+                    <p class="text-secondary mb-0" data-i18n="terms.s3_body">کاربران باید اطلاعات مقالات را تا حد امکان به‌صورت صحیح ثبت کنند و در استفاده و اشتراک‌گذاری منابع علمی، حقوق مالکیت فکری و محدودیت‌های انتشار منابع را رعایت کنند.</p>
+                </section>
+
+                <section id="tm-4" class="mb-4">
+                    <h4 class="fw-bold mb-2"><span class="legal-num">۴</span> <span data-i18n="terms.s4_title">فایل‌های بارگذاری‌شده</span></h4>
+                    <p class="text-secondary mb-2" data-i18n="terms.s4_p1">فایل اصلی مقاله باید در قالب PDF معتبر و با حداکثر حجم ۲۵ مگابایت باشد.</p>
+                    <p class="text-secondary mb-2" data-i18n="terms.s4_p2">برای هر خلاصه حداکثر سه پیوست فعال با فرمت PDF، DOCX یا PNG و سقف حجم ۱۰ مگابایت برای هر فایل مجاز است.</p>
+                    <p class="text-secondary mb-0" data-i18n="terms.s4_p3">بارگذاری فایل‌های مخرب یا تلاش برای سوءاستفاده از امکانات بارگذاری مجاز نیست.</p>
+                </section>
+
+                <section id="tm-5" class="mb-4">
+                    <h4 class="fw-bold mb-2"><span class="legal-num">۵</span> <span data-i18n="terms.s5_title">اشتراک‌گذاری</span></h4>
+                    <p class="text-secondary mb-2" data-i18n="terms.s5_p1">کاربران فقط در محدوده مجوزهای معتبر می‌توانند به اطلاعات مقالات دسترسی داشته باشند.</p>
+                    <p class="text-secondary mb-0" data-i18n="terms.s5_p2">تلاش برای مشاهده، تغییر یا دریافت اطلاعات خصوصی دیگران بدون مجوز، خلاف شرایط استفاده از سامانه است.</p>
+                </section>
+
+                <section id="tm-6" class="mb-4">
+                    <h4 class="fw-bold mb-2"><span class="legal-num">۶</span> <span data-i18n="terms.s6_title">نظرگذاری و همکاری علمی</span></h4>
+                    <p class="text-secondary mb-2" data-i18n="terms.s6_p1">نظرها و بازخوردها باید در چارچوب فعالیت پژوهشی و با رعایت احترام به سایر کاربران ثبت شوند.</p>
+                    <p class="text-secondary mb-0" data-i18n="terms.s6_p2">مالک مقاله می‌تواند نظر نامناسب را مطابق امکانات تعریف‌شده سامانه پنهان کند.</p>
+                </section>
+
+                <section id="tm-7" class="mb-4">
+                    <h4 class="fw-bold mb-2"><span class="legal-num">۷</span> <span data-i18n="terms.s7_title">بررسی توسط استاد</span></h4>
+                    <p class="text-secondary mb-2" data-i18n="terms.s7_p1">بررسی مطالعه توسط استاد براساس مجوز صادرشده برای همان مطالعه انجام می‌شود.</p>
+                    <p class="text-secondary mb-0" data-i18n="terms.s7_p2">بازخوردهای علمی به نسخه مشخص خلاصه مربوط هستند و نباید بدون مجوز تغییر داده یا به نسخه دیگری نسبت داده شوند.</p>
+                </section>
+
+                <section id="tm-8" class="mb-4">
+                    <h4 class="fw-bold mb-2"><span class="legal-num">۸</span> <span data-i18n="terms.s8_title">مدیریت حساب‌ها</span></h4>
+                    <p class="text-secondary mb-2" data-i18n="terms.s8_p1">مدیر سامانه می‌تواند مطابق قوانین تعریف‌شده پروژه، وضعیت حساب‌ها و نقش‌های کاربری را مدیریت کند.</p>
+                    <p class="text-secondary mb-0" data-i18n="terms.s8_p2">غیرفعال‌سازی حساب الزاماً به معنای حذف اطلاعات و سوابق قبلی نیست.</p>
+                </section>
+
+                <section id="tm-9" class="mb-4">
+                    <h4 class="fw-bold mb-2"><span class="legal-num">۹</span> <span data-i18n="terms.s9_title">محدودیت‌های سامانه</span></h4>
+                    <p class="text-secondary mb-0" data-i18n="terms.s9_body">خلاصه‌سازی خودکار با هوش مصنوعی، OCR، ویرایش زنده چندکاربره، تغییر مستقیم فایل PDF و برنامه مستقل موبایل در محدوده نسخه تعریف‌شده پروژه قرار ندارند.</p>
+                </section>
+
+                <section id="tm-10" class="mb-4">
+                    <h4 class="fw-bold mb-2"><span class="legal-num">۱۰</span> <span data-i18n="terms.s10_title">ماهیت آموزشی پروژه</span></h4>
+                    <p class="text-secondary mb-0" data-i18n="terms.s10_body">این سامانه برای مدیریت فعالیت‌های پژوهشی طراحی شده است؛ لطفاً از واردکردن اطلاعات محرمانه غیرمرتبط با فعالیت علمی خود بپرهیزید.</p>
+                </section>
+
+                <section id="tm-11">
+                    <h4 class="fw-bold mb-2"><span class="legal-num">۱۱</span> <span data-i18n="terms.s11_title">حریم خصوصی</span></h4>
+                    <p class="text-secondary mb-0" data-i18n="terms.s11_body">نحوه مدیریت اطلاعات و حدود دسترسی کاربران در صفحه سیاست حریم خصوصی توضیح داده شده است.</p>
+                </section>
+
+                <div class="alert alert-warning mt-4 mb-0">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <span data-i18n="terms.note">سازنده می‌تواند بدون اطلاع قبلی، این قوانین را تغییر دهد.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Styles {
+    <style>
+        .legal-toc { position: sticky; top: 84px; }
+        .legal-num {
+            display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center;
+            border-radius: 50%; background: var(--brand-primary-soft); color: var(--brand-primary);
+            font-size: .8rem; font-weight: 800; margin-inline-end: .35rem;
+        }
+    </style>
+}

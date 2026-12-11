@@ -1,0 +1,36 @@
+@page "/errors/500"
+@{
+    ViewData["Title"] = "error.500_title::خطای سامانه";
+    Layout = "~/Pages/Shared/_BaseLayout.cshtml";
+    Response.StatusCode = 500;
+}
+@* Requirement: P-39 (Stage 9) — 500 Server Error page at /errors/500
+   (also the target of the global exception handler). Bilingual. *@
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 text-center">
+            <div class="app-card p-5 hover-lift">
+                <div class="mb-2">
+                    @{
+                        ViewData["LogoSize"] = 64;
+                    }
+                    @await Html.PartialAsync("~/Pages/Shared/Partials/_BrandLogo.cshtml", ViewData)
+                </div>
+                <h1 class="display-1 fw-bold text-gradient">500</h1>
+                <h3 class="fw-bold mb-3" data-i18n="error.500_title">خطای غیرمنتظره</h3>
+                <p class="text-secondary mb-4" data-i18n="error.500_body">
+                    خطایی هنگام پردازش درخواست شما رخ داد. لطفاً دوباره تلاش کنید.
+                </p>
+                <div class="d-flex gap-2 justify-content-center">
+                    <a href="/" class="btn btn-gradient">
+                        <i class="bi bi-house me-1"></i><span data-i18n="common.back_home">بازگشت به صفحه اصلی</span>
+                    </a>
+                    <a href="/help" class="btn btn-outline-secondary">
+                        <i class="bi bi-lifebuoy me-1"></i><span data-i18n="nav.guide">راهنما</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

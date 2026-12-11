@@ -1,0 +1,227 @@
+/* Pointer-following soft perimeter highlight — no edge stripe. */
+ .sas-hover { position: relative; }
+.sas-perimeter-glow {
+    position:absolute; inset:0; border-radius:inherit; padding:2px;
+    pointer-events:none; z-index:2; opacity:0;
+    background: radial-gradient(150px circle at var(--pointer-x, 50%) var(--pointer-y, 0%),
+        var(--sas-accent, rgb(var(--card-accent-rgb, var(--brand-primary-rgb)))) 0%, transparent 100%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    transition: opacity 180ms ease;
+}
+@media (hover:hover) { .sas-hover:hover > .sas-perimeter-glow { opacity:1; } }
+.sas-hover:focus-within > .sas-perimeter-glow { opacity:.65; }
+@supports not (mask-composite: exclude) {
+    .sas-perimeter-glow { background:none; border:2px solid var(--sas-accent, var(--brand-primary)); }
+}
+/* Retire stale markup without touching semantic progress bars. */
+.sas-accent-bar { display:none !important; }
+/* per-variant accent colors (fall back to brand primary) */
+.sas-hover[data-accent="primary"]   { --sas-accent: var(--brand-primary);   --sas-accent-2: var(--brand-primary-light); }
+.sas-hover[data-accent="secondary"] { --sas-accent: var(--brand-secondary); --sas-accent-2: var(--brand-info); }
+.sas-hover[data-accent="accent"]    { --sas-accent: var(--brand-accent);    --sas-accent-2: var(--brand-danger); }
+.sas-hover[data-accent="success"]   { --sas-accent: var(--brand-success);   --sas-accent-2: var(--brand-secondary); }
+.sas-hover[data-accent="warning"]   { --sas-accent: var(--brand-warning);   --sas-accent-2: var(--brand-accent); }
+.sas-hover[data-accent="info"]      { --sas-accent: var(--brand-info);      --sas-accent-2: var(--brand-secondary); }
+
+/* pastel stat cards use their own chart color for the bar */
+.stat-card.sas-hover.stat-card-primary   { --sas-accent: var(--brand-primary);   --sas-accent-2: var(--brand-primary-light); }
+.stat-card.sas-hover.stat-card-secondary { --sas-accent: var(--brand-secondary); --sas-accent-2: var(--brand-info); }
+.stat-card.sas-hover.stat-card-accent    { --sas-accent: var(--brand-accent);    --sas-accent-2: var(--brand-danger); }
+.stat-card.sas-hover.stat-card-success  { --sas-accent: var(--brand-success);   --sas-accent-2: var(--brand-secondary); }
+.stat-card.sas-hover.stat-card-warning  { --sas-accent: var(--brand-warning);   --sas-accent-2: var(--brand-accent); }
+
+/* ===== 2. Icon nudge on hover (§8.1 "آیکون حرکت جزئی داشته باشد") ===== */
+.sas-hover .feature-icon,
+.sas-hover .stat-icon,
+.sas-hover .kpi-icon,
+.sas-hover .quick-icon {
+    transition: transform 0.2s ease;
+}
+.sas-hover:hover .feature-icon,
+.sas-hover:hover .stat-icon,
+.sas-hover:hover .kpi-icon,
+.sas-hover:hover .quick-icon {
+    transform: translateY(-2px) scale(1.06);
+}
+
+/* ===== 3. Animated color progress bar (800ms width animation) ===== */
+.sas-progress {
+    --sas-progress-value: 0;
+    position: relative;
+    height: 8px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-muted, #EDF1F7);
+    overflow: hidden;
+}
+.sas-progress .sas-progress-fill {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: calc(var(--sas-progress-value) * 1%);
+    border-radius: inherit;
+    background: linear-gradient(90deg,
+        var(--sas-accent, var(--brand-primary)) 0%,
+        var(--sas-accent-2, var(--brand-primary-light)) 100%);
+    transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sas-progress[data-accent="success"] { --sas-accent: var(--brand-success);  --sas-accent-2: #55C492; }
+.sas-progress[data-accent="warning"] { --sas-accent: var(--brand-warning);  --sas-accent-2: #E8C67E; }
+.sas-progress[data-accent="danger"]  { --sas-accent: var(--brand-danger);   --sas-accent-2: #F1A0A3; }
+.sas-progress[data-accent="info"]    { --sas-accent: var(--brand-info);     --sas-accent-2: #7FC4E2; }
+
+/* ===== 4. Reading-position bar on long pages ===== */
+.sas-scroll-progress {
+    position: fixed;
+    top: 0;
+    inset-inline-start: 0;
+    width: 100%;
+    height: 3px;
+    z-index: 2000;
+    background: linear-gradient(90deg, var(--brand-primary), var(--brand-secondary), var(--brand-accent));
+    transform: scaleX(var(--sas-progress-value, 0));
+    transform-origin: inline-start;
+    transition: transform 0.15s linear;
+    pointer-events: none;
+}
+
+/* ===== 5. Hero animated vertical marquee (spec §4.3) ===== */
+/* Two columns of real-feature preview cards; column 1 scrolls up, column 2
+   down; seamless loop, 24s per cycle; gradient masks top/bottom; pause on
+   hover; disabled on mobile (d-none d-lg-block already hides the column). */
+.hero-marquee {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+    height: 420px;
+    overflow: hidden;
+    mask-image: linear-gradient(to bottom,
+        transparent 0%,
+        #000 12%,
+        #000 88%,
+        transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom,
+        transparent 0%,
+        #000 12%,
+        #000 88%,
+        transparent 100%);
+}
+.marquee-col {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.marquee-track {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    /* track content is duplicated → seamless loop */
+    animation: sas-marquee-up 24s linear infinite;
+    will-change: transform;
+}
+.marquee-col.marquee-down .marquee-track {
+    animation-name: sas-marquee-down;
+}
+/* pause on hover (spec: "هنگام Hover حرکت متوقف شود") */
+.hero-marquee:hover .marquee-track { animation-play-state: paused; }
+
+@keyframes sas-marquee-up {
+    from { transform: translateY(0); }
+    to   { transform: translateY(calc(-50% - var(--space-3) / 2)); }
+}
+@keyframes sas-marquee-down {
+    from { transform: translateY(calc(-50% - var(--space-3) / 2)); }
+    to   { transform: translateY(0); }
+}
+
+/* marquee item card */
+.marquee-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    box-shadow: var(--shadow-card);
+    flex-shrink: 0;
+}
+.marquee-item .mi-icon {
+    font-size: 1.35rem;
+    line-height: 1;
+    margin-top: 2px;
+}
+.marquee-item .mi-title {
+    margin: 0;
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+    color: var(--text-primary);
+}
+.marquee-item .mi-sub {
+    margin: 0;
+    font-size: var(--fs-xs, 0.75rem);
+    color: var(--text-secondary);
+}
+
+/* ===== 6. Mobile offcanvas nav styling ===== */
+.sas-mobile-nav {
+    background: var(--bg-card);
+    border-inline-start: 1px solid var(--border-color);
+    max-width: 300px;
+}
+.sas-mobile-links a {
+    display: flex;
+    align-items: center;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
+    font-weight: var(--fw-medium);
+    text-decoration: none;
+    transition: background var(--transition-fast), color var(--transition-fast);
+}
+/* old 3px active side-bar removed — hover/focus states carry the accent */
+.sas-mobile-links a:hover,
+.sas-mobile-links a:focus-visible {
+    background: var(--pastel-primary);
+    color: var(--brand-primary);
+    outline: none;
+}
+.sas-mobile-links a.text-danger:hover { color: var(--brand-danger) !important; }
+
+/* Reduce motion */
+@media (prefers-reduced-motion: reduce) {
+    .sas-perimeter-glow,
+    .sas-progress .sas-progress-fill { transition: none; }
+    .marquee-track { animation: none !important; }
+}
+
+/* ============================================================
+   Animations preference (settings panel): full | reduced | off.
+   data-animations lives on <html>; it layers on top of the OS-level
+   prefers-reduced-motion above. 'reduced' halves durations, 'off'
+   disables decorative motion entirely (functional feedback kept).
+   ============================================================ */
+[data-animations="reduced"] *,
+[data-animations="reduced"] *::before,
+[data-animations="reduced"] *::after {
+    animation-duration: 0.15s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.15s !important;
+    scroll-behavior: auto !important;
+}
+[data-animations="off"] .marquee-track,
+[data-animations="off"] .glow-orb,
+[data-animations="off"] .sas-float,
+[data-animations="off"] .fade-up,
+[data-animations="off"] .hero-3d,
+[data-animations="off"] [class*="float"] { animation: none !important; }
+[data-animations="off"] *,
+[data-animations="off"] *::before,
+[data-animations="off"] *::after {
+    animation-duration: 0.01s !important;
+    transition-duration: 0.05s !important;
+    scroll-behavior: auto !important;
+}

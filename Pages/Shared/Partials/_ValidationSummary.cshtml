@@ -1,0 +1,21 @@
+@* Requirement: Stage 10 — Shared partial: Validation summary
+   Usage:
+     if (!ModelState.IsValid) { Html.PartialAsync("_ValidationSummary") }
+   Or pass ViewData["ValidationErrors"] as IEnumerable<string>
+*@
+@{
+    var errors = ViewData["ValidationErrors"] as IEnumerable<string>;
+    var hasErrors = errors != null && errors.Any();
+}
+@if (hasErrors && errors != null)
+{
+    <div class="alert alert-danger" role="alert">
+        <h6 class="alert-heading fw-bold"><i class="bi bi-exclamation-triangle me-2"></i>لطفاً موارد زیر را اصلاح کنید:</h6>
+        <ul class="mb-0 ps-3">
+            @foreach (var e in errors)
+            {
+                <li>@e</li>
+            }
+        </ul>
+    </div>
+}

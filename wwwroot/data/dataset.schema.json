@@ -1,0 +1,1871 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ScientificArticleStudy — dataset v1.0.0",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "users": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/users"
+      }
+    },
+    "articles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/articles"
+      }
+    },
+    "categories": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/categories"
+      }
+    },
+    "articleCategories": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/articleCategories"
+      }
+    },
+    "userStudies": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/userStudies"
+      }
+    },
+    "summaries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/summaries"
+      }
+    },
+    "summaryRevisions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/summaryRevisions"
+      }
+    },
+    "summaryAttachments": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/summaryAttachments"
+      }
+    },
+    "personalNotes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/personalNotes"
+      }
+    },
+    "articleShares": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/articleShares"
+      }
+    },
+    "articleComments": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/articleComments"
+      }
+    },
+    "studyReviewGrants": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/studyReviewGrants"
+      }
+    },
+    "summaryFeedbacks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/summaryFeedbacks"
+      }
+    },
+    "storedFiles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/storedFiles"
+      }
+    },
+    "pdfAnnotations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/pdfAnnotations"
+      }
+    },
+    "auditLogs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/auditLogs"
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "users",
+    "articles",
+    "categories",
+    "articleCategories",
+    "userStudies",
+    "summaries",
+    "summaryRevisions",
+    "summaryAttachments",
+    "personalNotes",
+    "articleShares",
+    "articleComments",
+    "studyReviewGrants",
+    "summaryFeedbacks",
+    "storedFiles",
+    "pdfAnnotations",
+    "auditLogs"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "users": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 450
+        },
+        "email": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "format": "email"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "Student",
+              "Supervisor",
+              "Administrator"
+            ]
+          },
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 2,
+          "anyOf": [
+            {
+              "const": [
+                "Student"
+              ]
+            },
+            {
+              "const": [
+                "Student",
+                "Supervisor"
+              ]
+            },
+            {
+              "const": [
+                "Administrator"
+              ]
+            }
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "updatedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "displayName",
+        "isActive",
+        "roles",
+        "createdAt",
+        "updatedAt"
+      ],
+      "additionalProperties": false
+    },
+    "articles": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "ownerUserId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 450
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "authors": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "year": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 9999
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "doi": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "doiNormalized": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "abstract": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceUrl": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https?://",
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pdfFileId": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "isDeleted": {
+          "type": "boolean"
+        },
+        "isArchived": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "updatedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "deletedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "archivedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "ownerUserId",
+        "title",
+        "authors",
+        "year",
+        "doi",
+        "doiNormalized",
+        "abstract",
+        "sourceUrl",
+        "pdfFileId",
+        "isDeleted",
+        "isArchived",
+        "createdAt",
+        "updatedAt",
+        "deletedAt",
+        "archivedAt"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "isDeleted": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "deletedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "isDeleted": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "deletedAt": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "isArchived": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "archivedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "isArchived": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "archivedAt": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "doi": {
+                "const": null
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "doiNormalized": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "doi": {
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "doiNormalized": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              }
+            }
+          }
+        }
+      ]
+    },
+    "categories": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "updatedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ],
+      "additionalProperties": false
+    },
+    "articleCategories": {
+      "type": "object",
+      "properties": {
+        "articleId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "categoryId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        }
+      },
+      "required": [
+        "articleId",
+        "categoryId"
+      ],
+      "additionalProperties": false
+    },
+    "userStudies": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 450
+        },
+        "articleId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Queued",
+            "Reading",
+            "Completed"
+          ]
+        },
+        "startedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "completedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "updatedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lastReadPage": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "articleId",
+        "status",
+        "startedAt",
+        "completedAt",
+        "createdAt",
+        "updatedAt",
+        "lastReadPage"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Completed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "completedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Queued"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "completedAt": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Reading"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "completedAt": {
+                "type": "null"
+              },
+              "startedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "summaries": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "userStudyId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "currentVersion": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "updatedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rowVersion": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9+/]{11}=$"
+        }
+      },
+      "required": [
+        "id",
+        "userStudyId",
+        "currentVersion",
+        "createdAt",
+        "updatedAt",
+        "rowVersion"
+      ],
+      "additionalProperties": false
+    },
+    "summaryRevisions": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "summaryId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "versionNo": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1
+        },
+        "savedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "required": [
+        "id",
+        "summaryId",
+        "versionNo",
+        "content",
+        "savedAt"
+      ],
+      "additionalProperties": false
+    },
+    "summaryAttachments": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "summaryId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "storedFileId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "removedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "summaryId",
+        "storedFileId",
+        "isActive",
+        "createdAt",
+        "removedAt"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "isActive": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "removedAt": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "isActive": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "removedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "personalNotes": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "userStudyId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1
+        },
+        "isDeleted": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "updatedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "deletedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "userStudyId",
+        "content",
+        "isDeleted",
+        "createdAt",
+        "updatedAt",
+        "deletedAt"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "isDeleted": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "deletedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "isDeleted": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "deletedAt": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "articleShares": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "articleId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "recipientUserId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 450
+        },
+        "permission": {
+          "type": "string",
+          "enum": [
+            "View",
+            "ViewComment"
+          ]
+        },
+        "sharedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "revokedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "updatedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "articleId",
+        "recipientUserId",
+        "permission",
+        "sharedAt",
+        "revokedAt",
+        "updatedAt"
+      ],
+      "additionalProperties": false
+    },
+    "articleComments": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "articleId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "articleShareId": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 450
+        },
+        "parentCommentId": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1
+        },
+        "isHidden": {
+          "type": "boolean"
+        },
+        "isDeleted": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "updatedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "deletedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "articleId",
+        "articleShareId",
+        "authorId",
+        "parentCommentId",
+        "content",
+        "isHidden",
+        "isDeleted",
+        "createdAt",
+        "updatedAt",
+        "deletedAt"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "isDeleted": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "deletedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "isDeleted": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "deletedAt": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "studyReviewGrants": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "userStudyId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "supervisorUserId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 450
+        },
+        "canViewSummary": {
+          "type": "boolean"
+        },
+        "canViewStatus": {
+          "type": "boolean"
+        },
+        "revokedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "updatedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "userStudyId",
+        "supervisorUserId",
+        "canViewSummary",
+        "canViewStatus",
+        "revokedAt",
+        "createdAt",
+        "updatedAt"
+      ],
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "properties": {
+            "canViewSummary": {
+              "const": true
+            }
+          }
+        },
+        {
+          "properties": {
+            "canViewStatus": {
+              "const": true
+            }
+          }
+        }
+      ]
+    },
+    "summaryFeedbacks": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "studyReviewGrantId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "summaryRevisionId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "isRetracted": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "updatedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "retractedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "studyReviewGrantId",
+        "summaryRevisionId",
+        "text",
+        "score",
+        "isRetracted",
+        "createdAt",
+        "updatedAt",
+        "retractedAt"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "isRetracted": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "retractedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "isRetracted": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "retractedAt": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "storedFiles": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "originalName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 26214400
+        },
+        "contentType": {
+          "type": "string",
+          "enum": [
+            "application/pdf",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "image/png"
+          ]
+        },
+        "uploadedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "extractedText": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "originalName",
+        "size",
+        "contentType",
+        "uploadedAt",
+        "extractedText"
+      ],
+      "additionalProperties": false
+    },
+    "pdfAnnotations": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "articleId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 450
+        },
+        "userStudyId": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "articleShareId": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "Highlight",
+            "Bookmark",
+            "CommentAnchor"
+          ]
+        },
+        "anchorJson": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "selectedText": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "rects": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "y": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "width": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1
+                      },
+                      "height": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y",
+                      "width",
+                      "height"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1
+                },
+                "coordinateSystem": {
+                  "const": "page-normalized-top-left-v1"
+                }
+              },
+              "required": [
+                "selectedText",
+                "rects",
+                "coordinateSystem"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "articleCommentId": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "visibility": {
+          "type": "string",
+          "enum": [
+            "Private",
+            "OwnerOnly",
+            "Shared"
+          ]
+        },
+        "pdfFileId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "updatedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rowVersion": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9+/]{11}=$"
+        }
+      },
+      "required": [
+        "id",
+        "articleId",
+        "authorId",
+        "userStudyId",
+        "articleShareId",
+        "page",
+        "type",
+        "anchorJson",
+        "articleCommentId",
+        "visibility",
+        "pdfFileId",
+        "createdAt",
+        "updatedAt",
+        "rowVersion"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Highlight"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "visibility": {
+                "const": "Private"
+              },
+              "userStudyId": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              "articleShareId": {
+                "type": "null"
+              },
+              "articleCommentId": {
+                "type": "null"
+              },
+              "anchorJson": {
+                "type": "object",
+                "properties": {
+                  "selectedText": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "rects": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "width": {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 1
+                        },
+                        "height": {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 1
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y",
+                        "width",
+                        "height"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1
+                  },
+                  "coordinateSystem": {
+                    "const": "page-normalized-top-left-v1"
+                  }
+                },
+                "required": [
+                  "selectedText",
+                  "rects",
+                  "coordinateSystem"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Bookmark"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "visibility": {
+                "const": "Private"
+              },
+              "userStudyId": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              "articleShareId": {
+                "type": "null"
+              },
+              "articleCommentId": {
+                "type": "null"
+              },
+              "anchorJson": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "CommentAnchor"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "articleCommentId": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              "userStudyId": {
+                "type": "null"
+              },
+              "anchorJson": {
+                "type": "object",
+                "properties": {
+                  "selectedText": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "rects": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "width": {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 1
+                        },
+                        "height": {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 1
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y",
+                        "width",
+                        "height"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1
+                  },
+                  "coordinateSystem": {
+                    "const": "page-normalized-top-left-v1"
+                  }
+                },
+                "required": [
+                  "selectedText",
+                  "rects",
+                  "coordinateSystem"
+                ],
+                "additionalProperties": false
+              },
+              "visibility": {
+                "type": "string",
+                "enum": [
+                  "OwnerOnly",
+                  "Shared"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "visibility": {
+                "const": "OwnerOnly"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "articleShareId": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "visibility": {
+                "const": "Shared"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "articleShareId": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              }
+            }
+          }
+        }
+      ]
+    },
+    "auditLogs": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "actorUserId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 450
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 450
+        },
+        "targetType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "required": [
+        "id",
+        "actorUserId",
+        "action",
+        "targetId",
+        "targetType",
+        "timestamp"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

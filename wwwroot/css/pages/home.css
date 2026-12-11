@@ -1,0 +1,478 @@
+/* ============================================================
+   home.css — MatDash Pro homepage
+   Hero, bento grid, feature cards, stats, CTA
+   ============================================================ */
+
+/* ===== Hero ===== */
+.home-hero {
+    position: relative;
+    padding: var(--space-16) 0 var(--space-12);
+    background:
+        radial-gradient(circle at 12% 18%, rgba(var(--brand-primary-rgb), 0.18), transparent 38%),
+        radial-gradient(circle at 88% 78%, rgba(var(--brand-secondary-rgb), 0.16), transparent 42%),
+        var(--bg-body);
+    overflow: hidden;
+}
+.home-hero .hero-bg-deco {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+}
+.home-hero .hero-row {
+    position: relative;
+    z-index: 1;
+}
+.home-hero .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-pill);
+    background: rgba(var(--brand-primary-rgb), 0.10);
+    color: var(--brand-primary);
+    font-weight: var(--fw-semibold);
+    font-size: var(--fs-sm);
+    margin-bottom: var(--space-5);
+    border: 1px solid rgba(var(--brand-primary-rgb), 0.18);
+    animation: sas-fade-up 600ms ease-out both;
+}
+.home-hero .hero-badge i {
+    font-size: 0.95em;
+    animation: sas-float-sm 3s ease-in-out infinite;
+}
+.home-hero .hero-title {
+    font-size: var(--fs-hero);
+    font-weight: var(--fw-extrabold);
+    line-height: var(--lh-tight);
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    margin-bottom: var(--space-4);
+    animation: sas-fade-up 600ms ease-out 80ms both;
+}
+.home-hero .hero-title .accent,
+.home-hero .hero-title .highlight {
+    color: var(--brand-primary);
+    position: relative;
+    display: inline-block;
+}
+/* BUGFIX: the keyword underline previously animated only opacity while
+   `transform: scaleX(0)` stayed forever, so the highlight never appeared.
+   It now animates scaleX 0→1 from the reading edge (logical start). */
+.home-hero .hero-title .accent::after,
+.home-hero .hero-title .highlight::after {
+    content: "";
+    position: absolute;
+    inset-block-end: 4px;
+    inset-inline-start: 0;
+    inset-inline-end: 0;
+    height: 8px;
+    background: var(--pastel-primary);
+    z-index: -1;
+    border-radius: var(--radius-pill);
+    transform: scaleX(0);
+    transform-origin: left center;
+    animation: sas-grow-x 700ms ease-out 600ms both;
+}
+.home-hero .hero-title .highlight { position: relative; display: inline-block; }
+[dir="rtl"] .home-hero .hero-title .accent::after,
+[dir="rtl"] .home-hero .hero-title .highlight::after {
+    transform-origin: right center;
+}
+@keyframes sas-grow-x {
+    from { transform: scaleX(0); opacity: 0; }
+    to   { transform: scaleX(1); opacity: 1; }
+}
+.home-hero .hero-lead {
+    font-size: 1.125rem;
+    color: var(--text-secondary);
+    max-width: 620px;
+    margin-bottom: var(--space-6);
+    line-height: var(--lh-relaxed);
+    animation: sas-fade-up 600ms ease-out 160ms both;
+}
+.home-hero .hero-cta {
+    display: flex;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+    animation: sas-fade-up 600ms ease-out 240ms both;
+}
+.home-hero .hero-cta .btn { min-width: 160px; }
+
+/* ===== Hero illustration ===== */
+.home-hero .hero-illustration {
+    position: relative;
+    padding: var(--space-6);
+    border-radius: var(--radius-xl);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-pop);
+    z-index: 1;
+    animation: sas-float 6s ease-in-out infinite;
+}
+.home-hero .hero-illustration .hero-illus-title {
+    font-size: var(--fs-card-title);
+    font-weight: var(--fw-bold);
+    color: var(--text-primary);
+    margin: var(--space-4) 0 var(--space-2);
+}
+.home-hero .hero-illustration .hero-illus-sub {
+    color: var(--text-secondary);
+    font-size: var(--fs-body-sm);
+    margin: 0;
+}
+.home-hero .hero-illustration .hero-mock-card {
+    background: var(--bg-muted);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: var(--space-4);
+    margin-top: var(--space-4);
+}
+.home-hero .hero-illustration .hero-mock-bar {
+    height: 8px;
+    background: var(--pastel-primary);
+    border-radius: var(--radius-pill);
+    margin-bottom: var(--space-2);
+}
+.home-hero .hero-illustration .hero-mock-bar:nth-child(2) { width: 75%; background: var(--pastel-secondary); }
+.home-hero .hero-illustration .hero-mock-bar:nth-child(3) { width: 55%; background: var(--pastel-danger); }
+.home-hero .hero-illustration .float-card {
+    position: absolute;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+    box-shadow: var(--shadow-card);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    z-index: 2;
+}
+.home-hero .hero-illustration .float-card.tl {
+    top: -16px;
+    inset-inline-start: -16px;
+    animation: sas-float 4s ease-in-out infinite;
+}
+.home-hero .hero-illustration .float-card.br {
+    bottom: -16px;
+    inset-inline-end: -16px;
+    animation: sas-float 5s ease-in-out 0.5s infinite;
+}
+.home-hero .hero-illustration .float-card.bl {
+    bottom: 32px;
+    inset-inline-start: -24px;
+    animation: sas-float 4.5s ease-in-out 0.3s infinite;
+}
+
+/* ===== Hero floating chips (marquee era) =====
+   The phase-3 hero swapped the static illustration for the animated
+   marquee; these bring the floating feature chips back over it. */
+.home-hero .hero-float-card {
+    position: absolute;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+    box-shadow: var(--shadow-card);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    z-index: 2;
+    pointer-events: none;
+}
+.home-hero .hero-float-card.tl {
+    top: -18px;
+    inset-inline-start: -6px;
+    animation: sas-float 4s ease-in-out infinite;
+}
+.home-hero .hero-float-card.br {
+    bottom: -18px;
+    inset-inline-end: -6px;
+    animation: sas-float 5s ease-in-out 0.5s infinite;
+}
+
+/* ===== Bento grid ===== */
+.bento-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: minmax(180px, auto);
+    gap: var(--card-gap);
+}
+.bento-grid .bento-card { padding: var(--space-6); }
+
+@media (max-width: 1199.98px) {
+    .bento-grid { grid-template-columns: repeat(3, 1fr); }
+    .bento-col-3 { grid-column: span 3; }
+}
+@media (max-width: 991.98px) {
+    .bento-grid { grid-template-columns: repeat(2, 1fr); }
+    .bento-col-3, .bento-col-4 { grid-column: span 2; }
+}
+@media (max-width: 575.98px) {
+    .bento-grid { grid-template-columns: 1fr; }
+    .bento-col-2, .bento-col-3, .bento-col-4 { grid-column: span 1; }
+    .bento-row-2, .bento-row-3 { grid-row: span 1; }
+}
+
+/* ===== Features section ===== */
+.home-features {
+    padding: var(--space-12) 0;
+}
+.home-features .section-header {
+    text-align: center;
+    max-width: 720px;
+    margin: 0 auto var(--space-8);
+}
+.home-features .section-header .section-eyebrow {
+    display: inline-block;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-pill);
+    background: var(--pastel-primary);
+    color: var(--brand-primary);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+    margin-bottom: var(--space-3);
+}
+.home-features .section-header h2 {
+    font-size: var(--fs-page-title);
+    font-weight: var(--fw-extrabold);
+    color: var(--text-primary);
+    margin-bottom: var(--space-3);
+    line-height: var(--lh-snug);
+}
+.home-features .section-header p {
+    color: var(--text-secondary);
+    font-size: 1.05rem;
+    margin: 0;
+}
+
+/* ===== Stats section ===== */
+.home-stats {
+    padding: var(--space-12) 0;
+    background: var(--bg-muted);
+}
+.home-stats .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--card-gap);
+}
+.home-stats .stat-cell {
+    text-align: center;
+    padding: var(--space-5);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+}
+.home-stats .stat-cell:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-hover);
+}
+.home-stats .stat-cell .stat-value {
+    font-size: var(--fs-stat);
+    font-weight: var(--fw-extrabold);
+    color: var(--brand-primary);
+    line-height: 1;
+    letter-spacing: -0.02em;
+}
+.home-stats .stat-cell .stat-label {
+    color: var(--text-secondary);
+    font-weight: var(--fw-semibold);
+    font-size: var(--fs-body-sm);
+    margin-top: var(--space-2);
+}
+@media (max-width: 991.98px) {
+    .home-stats .stat-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 575.98px) {
+    .home-stats .stat-grid { grid-template-columns: 1fr; }
+}
+
+/* ===== CTA section ===== */
+.home-cta {
+    padding: var(--space-16) 0;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+.home-cta .cta-band {
+    background: var(--gradient-banner);
+    color: #fff;
+    border-radius: var(--radius-xl);
+    padding: var(--space-10) var(--space-6);
+    box-shadow: var(--shadow-brand);
+    position: relative;
+    overflow: hidden;
+}
+.home-cta .cta-band::before,
+.home-cta .cta-band::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.10);
+    pointer-events: none;
+}
+.home-cta .cta-band::before {
+    width: 280px;
+    height: 280px;
+    top: -120px;
+    inset-inline-end: -100px;
+}
+.home-cta .cta-band::after {
+    width: 220px;
+    height: 220px;
+    bottom: -100px;
+    inset-inline-start: -80px;
+    background: rgba(255, 255, 255, 0.06);
+}
+.home-cta .cta-band h2 {
+    color: #fff;
+    font-weight: var(--fw-extrabold);
+    margin-bottom: var(--space-3);
+    font-size: var(--fs-page-title);
+    position: relative;
+    z-index: 1;
+}
+.home-cta .cta-band p {
+    color: rgba(255, 255, 255, 0.85);
+    max-width: 600px;
+    margin-inline: auto;
+    font-size: 1.05rem;
+    position: relative;
+    z-index: 1;
+}
+.home-cta .cta-band .btn {
+    margin-top: var(--space-5);
+    position: relative;
+    z-index: 1;
+}
+
+/* ===== Dark mode tweaks ===== */
+[data-bs-theme="dark"] .home-hero {
+    background:
+        radial-gradient(circle at 12% 18%, rgba(var(--brand-primary-rgb), 0.22), transparent 38%),
+        radial-gradient(circle at 88% 78%, rgba(var(--brand-secondary-rgb), 0.18), transparent 42%),
+        var(--bg-body);
+}
+[data-bs-theme="dark"] .home-stats { background: var(--bg-body-alt); }
+
+/* ===== Hero 3D floating props (spec §4.4 — issue 14) =====
+   Pseudo-3D scientific props around the marquee: a book, a magnifier,
+   a bar-chart sheet and a paper stack, each with its own tilt, depth
+   shadow and float duration (3–6s, 8–20px amplitude). Pure CSS, no images. */
+.hero-3d-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+    perspective: 600px;
+}
+.hero-3d {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+/* the BOOK — front cover + pages edge, purple accent */
+.hero-3d.book {
+    top: 6%;
+    inset-inline-start: -4%;
+    width: 74px; height: 92px;
+    border-radius: 8px 10px 10px 8px;
+    background: linear-gradient(145deg, var(--brand-primary), var(--brand-primary-dark, #4638B8));
+    box-shadow: 0 18px 32px rgba(85, 70, 217, 0.35), inset 4px 0 0 0 rgba(255,255,255,0.22);
+    animation: sas-3d-drift 5.5s ease-in-out infinite;
+}
+.hero-3d.book::after {            /* pages block */
+    content: "";
+    position: absolute;
+    inset-inline-end: -7px;
+    top: 3px; bottom: 3px;
+    width: 8px;
+    border-radius: 0 3px 3px 0;
+    background: linear-gradient(180deg, #ffffff 0%, #E6E1F8 100%);
+    box-shadow: -1px 0 0 rgba(85,70,217,0.25);
+}
+.hero-3d.book i { color: #fff; font-size: 1.7rem; }
+/* the MAGNIFIER — glass ring + handle */
+.hero-3d.magnifier {
+    bottom: 10%;
+    inset-inline-end: -5%;
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.95), rgba(220, 236, 248, 0.55));
+    border: 3px solid var(--brand-secondary, #159F9C);
+    box-shadow: 0 14px 28px rgba(21, 159, 156, 0.28), inset 0 0 12px rgba(21,159,156,0.18);
+    animation: sas-3d-drift 4.2s ease-in-out 0.8s infinite;
+}
+.hero-3d.magnifier::after {       /* handle at 135° */
+    content: "";
+    position: absolute;
+    width: 22px; height: 7px;
+    border-radius: 4px;
+    background: var(--brand-secondary, #159F9C);
+    bottom: -14px;
+    inset-inline-start: -6px;
+    transform: rotate(-45deg);
+    box-shadow: 0 8px 14px rgba(21,159,156,0.25);
+}
+/* the CHART SHEET — paper + rounded bars */
+.hero-3d.chartsheet {
+    top: -2%;
+    inset-inline-end: 8%;
+    width: 78px; height: 62px;
+    border-radius: 6px;
+    background: #fff;
+    border: 1px solid var(--border-color, #DFE5EF);
+    box-shadow: 0 16px 28px rgba(0, 0, 0, 0.10);
+    transform: rotate(4deg);
+    animation: sas-3d-drift 4.8s ease-in-out 0.4s infinite;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-evenly;
+    padding: 10px 12px 10px;
+}
+.hero-3d.chartsheet b {            /* the three rounded bars */
+    width: 10px;
+    border-radius: 4px 4px 0 0;
+    background: var(--pastel-primary, #E6E1F8);
+}
+.hero-3d.chartsheet b:nth-child(1) { height: 42%; background: var(--brand-primary, #5546D9); }
+.hero-3d.chartsheet b:nth-child(2) { height: 78%; background: var(--brand-secondary, #159F9C); }
+.hero-3d.chartsheet b:nth-child(3) { height: 55%; background: var(--pastel-rose, #F5DBE5); }
+/* the PAPER STACK — three offset sheets */
+.hero-3d.papers {
+    bottom: -3%;
+    inset-inline-start: 12%;
+    width: 64px; height: 46px;
+    animation: sas-3d-drift 3.6s ease-in-out 1.2s infinite;
+    transform: rotate(-3deg);
+}
+.hero-3d.papers span {
+    position: absolute;
+    inset: 0;
+    border-radius: 5px;
+    background: #fff;
+    border: 1px solid var(--border-color, #DFE5EF);
+    box-shadow: 0 10px 18px rgba(0, 0, 0, 0.08);
+}
+.hero-3d.papers span:nth-child(1) { transform: translate(-8px, 6px) rotate(-6deg); background: var(--pastel-sky, #DCECF8); }
+.hero-3d.papers span:nth-child(2) { transform: translate(6px, 3px) rotate(4deg);  background: var(--pastel-mint, #D2F1EB); }
+.hero-3d.papers span:nth-child(3) { transform: none; }
+@keyframes sas-3d-drift {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50%      { transform: translateY(-14px) rotate(1.2deg); }
+}
+/* Reduced motion + animations=off respect the user's preference */
+@media (prefers-reduced-motion: reduce) { .hero-3d { animation: none; } }
+[data-animations="off"] .hero-3d,
+[data-animations="reduced"] .hero-3d { animation: none; }
+/* Hide on small screens (spec: mobile gets a simpler hero) */
+@media (max-width: 991.98px) { .hero-3d-layer { display: none; } }

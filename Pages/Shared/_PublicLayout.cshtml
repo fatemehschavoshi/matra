@@ -1,0 +1,25 @@
+@* Requirement: Stage 13 / Task 3 — Public layout (refactored, issue 12)
+   Thin wrapper over _BaseLayout that renders _Header + _Footer ONCE.
+   The 11 public pages (home, about, help, faq, contact, privacy, terms,
+   blog×2, inactive-account, profile) previously repeated these partial
+   includes individually — the exact duplication the reviewer flagged.
+   Pages set Layout = _PublicLayout and only contribute their own content. *@
+@{
+    Layout = "~/Pages/Shared/_BaseLayout.cshtml";
+}
+
+
+@await Html.PartialAsync("~/Pages/Shared/Partials/_Header.cshtml")
+
+@RenderBody()
+
+@await Html.PartialAsync("~/Pages/Shared/Partials/_Footer.cshtml")
+
+
+
+@section Styles {
+    @await RenderSectionAsync("Styles", required: false)
+}
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

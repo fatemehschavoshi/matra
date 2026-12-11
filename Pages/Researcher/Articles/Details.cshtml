@@ -1,0 +1,177 @@
+@page "/researcher/articles/details/{id:int}"
+@model Matra.Pages.Researcher.Articles.DetailsModel
+@{
+    ViewData["Title"] = "page.article_details::جزئیات مقاله";
+    ViewData["Breadcrumb"] = new Tuple<string, string?>[]
+        {
+            new Tuple<string, string?>("page.home::صفحه اصلی", "/"),
+            new Tuple<string, string?>("page.articles::کتابخانه مقالات", "/researcher/articles"),
+            new Tuple<string, string?>("page.article_details::جزئیات مقاله", null),
+        };
+    Layout = "~/Pages/Shared/_ResearcherLayout.cshtml";
+}
+@* Requirement: FR-07 — article details (owner can edit/archive/delete; recipients can comment) *@
+
+<div class="container-fluid">
+    <div class="app-card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+            <div>
+                <h2 class="fw-bold mb-1" id="articleTitle" data-i18n="common.loading">در حال بارگذاری...</h2>
+                <p class="text-secondary mb-2" id="articleAuthors"></p>
+                <div class="d-flex flex-wrap gap-2" id="articleCategories"></div>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="#" id="pdfReaderLink" class="btn btn-outline-primary">
+                    <i class="bi bi-file-earmark-pdf me-1"></i><span data-i18n="btn.open_reader">مطالعه PDF</span>
+                </a>
+                <a href="#" id="editLink" class="btn btn-outline-secondary">
+                    <i class="bi bi-pencil me-1"></i><span data-i18n="common.edit">ویرایش</span>
+                </a>
+                <button type="button" id="archiveBtn" class="btn btn-outline-warning">
+                    <i class="bi bi-archive me-1"></i><span data-i18n="btn.archive">بایگانی</span>
+                </button>
+                <a href="/researcher/articles/sharing/@Model.Id" id="shareLink" class="btn btn-primary" style="display:none;">
+                    <i class="bi bi-share me-1"></i><span data-i18n="sharing.manage">مدیریت اشتراک</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Meta -->
+        <div class="col-lg-4">
+            <div class="app-card p-4 h-100">
+                <h5 class="fw-bold mb-3" data-i18n="page.article_details">جزئیات مقاله</h5>
+                <dl class="row mb-0 small">
+                    <dt class="col-5 text-secondary" data-i18n="form.year">سال انتشار</dt>
+                    <dd class="col-7" id="articleYear">—</dd>
+                    <dt class="col-5 text-secondary" data-i18n="form.doi">DOI</dt>
+                    <dd class="col-7" id="articleDoi" dir="ltr">—</dd>
+                    <dt class="col-5 text-secondary" data-i18n="form.source_url">منبع</dt>
+                    <dd class="col-7" id="articleSource">—</dd>
+                    <dt class="col-5 text-secondary" data-i18n="common.user">مالک</dt>
+                    <dd class="col-7" id="articleOwner">—</dd>
+                    <dt class="col-5 text-secondary" data-i18n="common.date">تاریخ ثبت</dt>
+                    <dd class="col-7" id="articleCreated">—</dd>
+                </dl>
+            </div>
+        </div>
+
+        <!-- Abstract -->
+        <div class="col-lg-8">
+            <div class="app-card p-4 mb-4">
+                <h5 class="fw-bold mb-3" data-i18n="form.abstract">چکیده</h5>
+                <p class="text-secondary mb-0" id="articleAbstract">—</p>
+            </div>
+
+            <!-- Discussion entry (P-24) -->
+            <div class="app-card p-4" id="discussionCard" style="display:none;">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                    <div>
+                        <h5 class="fw-bold mb-1"><i class="bi bi-chat-dots me-1"></i><span data-i18n="discussion.title">گفت‌وگوی مقاله</span></h5>
+                        <p class="text-secondary small mb-0" data-i18n="discussion.entry_desc">نظرهای خصوصی شما و گفت‌وگوی مستقل با هر گیرنده دارای مجوز ثبت نظر.</p>
+                    </div>
+                    <a href="/researcher/articles/discussion/@Model.Id" class="btn btn-outline-primary">
+                        <span data-i18n="discussion.enter">ورود به گفت‌وگو</span> <i class="bi bi-arrow-left"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // FR-07 — Article details: load, render, archive; entry points to
+        // P-23 (sharing management) and P-24 (discussion) per the sitemap.
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!window.db) return;
+            await window.db.init();
+
+            var articleId = @Model.Id;
+            var t = window.i18n ? window.i18n.t.bind(window.i18n) : function (k, fb) { return fb || k; };
+            var article = window.db.getArticleWithCategories(articleId);
+            if (!article) {
+                document.getElementById('articleTitle').textContent = t('error.not_found', 'Not found');
+                return;
+            }
+
+            // Basic fields
+            document.title = article.title + ' — ' + document.title;
+            document.getElementById('articleTitle').textContent = article.title;
+            document.getElementById('articleAuthors').textContent = article.authors || '—';
+            document.getElementById('articleYear').textContent = article.year || '—';
+            document.getElementById('articleDoi').textContent = article.doi || '—';
+            document.getElementById('articleSource').textContent = article.sourceUrl || '—';
+            document.getElementById('articleOwner').textContent = article.ownerName || '—';
+                    document.getElementById('articleCreated').textContent = article.createdAt
+                        ? ((window.i18n && window.i18n.formatDate) ? window.i18n.formatDate(article.createdAt) : new Date(article.createdAt).toLocaleDateString())
+                        : '—';
+            document.getElementById('articleAbstract').textContent = article.abstract || '—';
+
+            // Reader + Edit links
+            var readerLink = document.getElementById('pdfReaderLink');
+            if (readerLink) readerLink.setAttribute('href', window.sasRoute('reader', article.id));
+            var editLink = document.getElementById('editLink');
+            if (editLink && article.isOwner) editLink.setAttribute('href', window.sasRoute('articleEdit', article.id));
+            else if (editLink) editLink.style.display = 'none';
+
+            // Archive button (owner-only)
+            var archiveBtn = document.getElementById('archiveBtn');
+            if (archiveBtn) {
+                if (!article.isOwner) {
+                    archiveBtn.style.display = 'none';
+                } else {
+                    archiveBtn.addEventListener('click', function () {
+                        window.sasConfirm({
+                            title: t('btn.archive', 'Archive'),
+                            message: t('misc.confirm_delete', 'Are you sure?'),
+                            confirmText: t('common.confirm', 'OK')
+                        }, function (ok) {
+                            if (!ok) return;
+                            var fn = article.isArchived ? window.db.unarchiveArticle : window.db.archiveArticle;
+                            if (fn.call(window.db, articleId)) {
+                                if (window.sasToast) window.sasToast({ type: 'success', message: t('toast.saved', 'Saved') });
+                                location.reload();
+                            }
+                        });
+                    });
+                }
+            }
+
+            // Share management link (P-23) — owner only
+            var shareLink = document.getElementById('shareLink');
+            if (shareLink) {
+                if (article.isOwner) {
+                    shareLink.style.display = '';
+                } else {
+                    shareLink.style.display = 'none';
+                }
+            }
+
+            // Categories
+            var catEl = document.getElementById('articleCategories');
+            if (catEl) {
+                catEl.innerHTML = '';
+                (article.categories || []).forEach(function (c) {
+                    var span = document.createElement('span');
+                    span.className = 'badge status-badge-neutral';
+                    span.textContent = window.sasCategoryLabel(c);
+                    catEl.appendChild(span);
+                });
+            }
+
+            // Discussion entry (P-24): owner OR recipient with an ACTIVE ViewComment share
+            var discussionCard = document.getElementById('discussionCard');
+            if (discussionCard) {
+                var activeViewComment = (window.db.data.articleShares || []).some(function (s) {
+                    return s.articleId === articleId && s.recipientUserId === window.db.getCurrentUserId() &&
+                           !s.revokedAt && s.permission === 'ViewComment';
+                });
+                if (article.isOwner || activeViewComment) {
+                    discussionCard.style.display = '';
+                }
+            }
+        });
+    </script>
+}

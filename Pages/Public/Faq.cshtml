@@ -1,0 +1,62 @@
+@page "/faq"
+@model Matra.Pages.Public.FaqModel
+@{
+    ViewData["Title"] = "page.faq::سؤالات متداول";
+    ViewData["Breadcrumb"] = new Tuple<string, string?>[]
+        {
+            new Tuple<string, string?>("page.home::صفحه اصلی", "/"),
+            new Tuple<string, string?>("page.faq::سؤالات متداول", null),
+        };
+    Layout = "~/Pages/Shared/_PublicLayout.cshtml";
+}
+@* Requirement: P-04 (Stage 14 §5) — FAQ with 20 questions in 8 categories,
+   SearchBox, category chips, accordion and a result counter. No promises
+   about out-of-scope features (payment/AI/mobile apps). *@
+
+
+<div class="app-container py-5" id="faqRoot">
+    <div class="app-card p-5 mb-4">
+        <h1 class="fw-bold mb-3" data-i18n="page.faq">سؤالات متداول</h1>
+        <p class="lead-2 mb-0" data-i18n="faq.intro">پاسخ پرسش‌های رایج درباره مالکیت مقاله، فایل‌ها، مجوزها، خلاصه، یادداشت، آرشیو و تاریخچه.</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="app-card p-4 mb-4">
+                <div class="input-group mb-3">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="search" id="faqSearch" class="form-control"
+                           data-i18n-attrs="placeholder=faq.search_ph" placeholder="جستجو در سوالات..." />
+                </div>
+                <div class="blog-chips" id="faqCategories"></div>
+            </div>
+            <div class="app-card p-4">
+                <h6 class="fw-bold mb-2" data-i18n="faq.not_found_title">پاسخ سوال خود را پیدا نکردید؟</h6>
+                <p class="small text-secondary mb-3" data-i18n="faq.not_found_body">راهنمای گام‌به‌گام سامانه و راه ارتباطی با ما در دسترس شماست.</p>
+                <a href="/help" class="btn btn-outline-primary btn-sm w-100 mb-2">
+                    <i class="bi bi-lifebuoy me-1"></i><span data-i18n="nav.guide">راهنمای استفاده</span>
+                </a>
+                <a href="/contact" class="btn btn-outline-secondary btn-sm w-100">
+                    <i class="bi bi-envelope me-1"></i><span data-i18n="nav.contact">ارتباط با ما</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="badge status-badge-primary" id="faqCount">0</span>
+            </div>
+            <div class="accordion" id="faqAccordion"></div>
+            <div class="app-card p-5 text-center" id="faqEmpty" style="display:none;">
+                <i class="bi bi-question-circle display-5 text-secondary d-block mb-3"></i>
+                <h5 class="fw-bold mb-2" data-i18n="faq.empty_title">سوالی یافت نشد</h5>
+                <p class="text-secondary mb-0" data-i18n="faq.empty_body">عبارت دیگری را جست‌وجو کنید یا دسته‌بندی را تغییر دهید.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script src="~/js/features/faq.js" asp-append-version="true"></script>
+}

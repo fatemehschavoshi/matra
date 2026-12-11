@@ -1,0 +1,422 @@
+@page "/supervisor/reviews/{grantId:int}"
+@model Matra.Pages.Supervisor.Reviews.DetailsModel
+@{
+    ViewData["Title"] = "page.review_details::جزئیات بررسی";
+    ViewData["Breadcrumb"] = new Tuple<string, string?>[]
+        {
+            new Tuple<string, string?>("page.home::صفحه اصلی", "/"),
+            new Tuple<string, string?>("page.supervisor_reviews::بررسی‌های استاد", "/supervisor/reviews"),
+            new Tuple<string, string?>("page.review_details::جزئیات بررسی", null),
+        };
+    Layout = "~/Pages/Shared/_ResearcherLayout.cshtml";
+}
+@* Requirement: FR-29..FR-32 — P-27 supervisor review details.
+   Section gating per Stage 18 §17.2:
+     وضعیت مطالعه/زمان تکمیل → CanViewStatus
+     متن خلاصه/نسخه/پیوست → CanViewSummary
+     فرم بازخورد + امتیاز ۱..۵ → مجوز خلاصه + نسخه معتبر (BR-34/BR-35)
+     اصلاح/پس‌گرفتن بازخورد → BR-35
+   استاد هرگز به یادداشت خصوصی، هایلایت، آخرین صفحه یا PDF اصلی دانشجو
+   دسترسی ندارد؛ PDF نیازمند مجوز مستقل مقاله است. *@
+
+<div class="container-fluid">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title" data-i18n="page.review_details">جزئیات بررسی</h1>
+            <p class="page-subtitle" id="reviewSubtitle" data-i18n="common.loading">در حال بارگذاری...</p>
+        </div>
+        <a href="/supervisor/reviews" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-right me-1"></i><span data-i18n="review.back_to_list">بازگشت به فهرست بررسی‌ها</span>
+        </a>
+    </div>
+
+    <div id="reviewNotFound" style="display:none;">
+        <div class="app-card p-5 text-center">
+            <i class="bi bi-shield-exclamation display-5 text-danger d-block mb-3"></i>
+            <h5 class="fw-bold mb-2" data-i18n="review.not_available">مجوز بررسی یافت نشد</h5>
+            <p class="text-secondary mb-0" data-i18n="review.not_available_body">این مجوز وجود ندارد، لغو شده است یا در اختیار حساب شما نیست.</p>
+        </div>
+    </div>
+
+    <div class="row g-4" id="reviewContent" style="display:none;">
+
+        <!-- Left: grant info + study status -->
+        <div class="col-lg-4">
+            <div class="app-card p-4 mb-4">
+                <h5 class="fw-bold mb-3" data-i18n="review.grant_info">مشخصات مجوز</h5>
+                <dl class="row mb-0 small">
+                    <dt class="col-5 text-secondary" data-i18n="review.student">دانشجو</dt>
+                    <dd class="col-7" id="grantStudent">—</dd>
+                    <dt class="col-5 text-secondary" data-i18n="reviews.article">مقاله</dt>
+                    <dd class="col-7" id="grantArticle">—</dd>
+                    <dt class="col-5 text-secondary" data-i18n="review.issued_at">تاریخ صدور مجوز</dt>
+                    <dd class="col-7" id="grantIssued">—</dd>
+                </dl>
+                <hr class="my-3">
+                <div class="d-flex flex-column gap-2" id="grantPerms"></div>
+            </div>
+
+            <!-- Study status: CanViewStatus only -->
+            <div class="app-card p-4 mb-4" id="statusCard" style="display:none;">
+                <h5 class="fw-bold mb-3" data-i18n="review.study_status">وضعیت مطالعه</h5>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span id="studyStatusBadge" class="badge status-badge-neutral">—</span>
+                </div>
+                <dl class="row mb-0 small">
+                    <dt class="col-6 text-secondary" data-i18n="review.started_at">زمان شروع</dt>
+                    <dd class="col-6" id="studyStarted">—</dd>
+                    <dt class="col-6 text-secondary" data-i18n="review.completed_at">زمان تکمیل</dt>
+                    <dd class="col-6" id="studyCompleted">—</dd>
+                </dl>
+            </div>
+
+            <div class="app-card p-4">
+                <div class="d-flex align-items-start gap-2 small text-secondary">
+                    <i class="bi bi-info-circle text-brand-primary mt-1"></i>
+                    <p class="mb-0" data-i18n="review.pdf_note">
+                        مشاهده خلاصه دانشجو به‌صورت خودکار مجوز بازکردن PDF اصلی مقاله نمی‌سازد؛ دریافت فایل نیازمند دسترسی مستقل مقاله است.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: summary + feedback -->
+        <div class="col-lg-8">
+            <!-- Summary: CanViewSummary only -->
+            <div class="app-card p-4 mb-4" id="summaryCard" style="display:none;">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <h5 class="fw-bold mb-0" data-i18n="review.student_summary">خلاصه دانشجو</h5>
+                    <select id="revisionSelect" class="form-select form-select-sm w-auto"></select>
+                </div>
+                <pre id="summaryContent" class="summary-pre mb-3"></pre>
+
+                <!-- Summary attachments (FR-21 data, read-only) -->
+                <div id="summaryAttachmentsWrap" style="display:none;">
+                    <h6 class="fw-bold mb-2" data-i18n="review.attachments">پیوست‌های خلاصه</h6>
+                    <div id="summaryAttachments" class="d-flex flex-column gap-2"></div>
+                </div>
+            </div>
+
+            <div class="app-card p-4 mb-4" id="summaryDeniedCard" style="display:none;">
+                <div class="text-center py-3">
+                    <i class="bi bi-eye-slash fs-1 text-secondary d-block mb-2"></i>
+                    <p class="text-secondary mb-0" data-i18n="review.summary_denied">این مجوز فقط شامل مشاهده وضعیت مطالعه است؛ خلاصه نمایش داده نمی‌شود.</p>
+                </div>
+            </div>
+
+            <!-- Feedback form: summary permission + active grant -->
+            <div class="app-card p-4" id="feedbackCard" style="display:none;">
+                <h5 class="fw-bold mb-3" data-i18n="reviews.submit_feedback">ثبت بازخورد</h5>
+                <div class="mb-3">
+                    <label class="form-label" for="feedbackRevisionSelect" data-i18n="form.summary_revision">نسخه خلاصه</label>
+                    <select id="feedbackRevisionSelect" class="form-select"></select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="feedbackText" data-i18n="form.feedback_text">متن بازخورد</label>
+                    <textarea id="feedbackText" class="form-control" rows="4"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="feedbackScore" data-i18n="form.score">امتیاز (۱ تا ۵)</label>
+                    <input type="number" id="feedbackScore" class="form-control" min="1" max="5" step="1" />
+                    <div class="form-text" data-i18n="review.score_hint">امتیاز اختیاری است و فقط مقادیر ۱ تا ۵ پذیرفته می‌شود.</div>
+                </div>
+                <button type="button" class="btn btn-primary" id="submitFeedbackBtn">
+                    <i class="bi bi-send me-1"></i><span data-i18n="btn.submit_feedback">ثبت بازخورد</span>
+                </button>
+            </div>
+
+            <!-- Existing feedbacks -->
+            <div class="app-card p-4 mt-4" id="myFeedbackCard" style="display:none;">
+                <h5 class="fw-bold mb-3" data-i18n="review.my_feedbacks">بازخوردهای من</h5>
+                <div id="myFeedbackList"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .summary-pre {
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-family: inherit;
+            background: var(--bg-inset, var(--bg-body));
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md, 10px);
+            padding: 1rem;
+            margin: 0;
+            color: var(--text-primary);
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        // FR-29..FR-32 — supervisor review details (P-27)
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!window.db) return;
+            await window.db.init();
+            var grantId = @Model.GrantId;
+            var t = window.i18n ? window.i18n.t.bind(window.i18n) : function (k, fb) { return fb || k; };
+            var fn = window.i18n && window.i18n.formatNumber ? window.i18n.formatNumber.bind(window.i18n) : function (n) { return String(n); };
+            var fd = window.i18n && window.i18n.formatDate ? window.i18n.formatDate.bind(window.i18n) : function (d) { return new Date(d).toLocaleDateString(); };
+            var fdt = window.i18n && window.i18n.formatDateTime ? window.i18n.formatDateTime.bind(window.i18n) : function (d) { return new Date(d).toLocaleString(); };
+
+            function esc(s) {
+                return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            }
+
+            // Gate: must be a supervisor holding this grant
+            var user = window.db.getCurrentUser();
+            if (!user || !user.roles || user.roles.indexOf('Supervisor') < 0) {
+                document.getElementById('reviewNotFound').style.display = '';
+                return;
+            }
+            var grant = window.db.getGrantById(grantId);
+            if (!grant || grant.revokedAt) {
+                // Revoked/unknown grant → no fresh access (spec §17.1)
+                if (window.sasToast) window.sasToast({ type: 'warning', message: t('review.grant_revoked', 'این مجوز بررسی لغو شده است.') });
+                document.getElementById('reviewNotFound').style.display = '';
+                return;
+            }
+
+            document.getElementById('reviewContent').style.display = '';
+            document.getElementById('reviewSubtitle').textContent =
+                t('reviews.student', 'دانشجو') + ': ' + grant.studentName;
+
+            // --- Grant info + permission matrix ---
+            document.getElementById('grantStudent').textContent = grant.studentName || '—';
+            document.getElementById('grantArticle').textContent = (grant.article && grant.article.title) || '—';
+            document.getElementById('grantIssued').textContent = grant.createdAt ? fd(grant.createdAt) : '—';
+
+            var perms = document.getElementById('grantPerms');
+            perms.innerHTML =
+                '<span class="badge ' + (grant.canViewSummary ? 'status-badge-success' : 'status-badge-neutral') + '">' +
+                    '<i class="bi ' + (grant.canViewSummary ? 'bi-check-lg' : 'bi-dash-lg') + ' me-1"></i>' + t('review.perm_summary', 'مشاهده خلاصه') + '</span>' +
+                '<span class="badge ' + (grant.canViewStatus ? 'status-badge-success' : 'status-badge-neutral') + '">' +
+                    '<i class="bi ' + (grant.canViewStatus ? 'bi-check-lg' : 'bi-dash-lg') + ' me-1"></i>' + t('review.perm_status', 'مشاهده وضعیت مطالعه') + '</span>';
+
+            // --- Study status (CanViewStatus) ---
+            if (grant.canViewStatus && grant.study) {
+                document.getElementById('statusCard').style.display = '';
+                var badge = document.getElementById('studyStatusBadge');
+                badge.textContent = t('study.status.' + grant.study.status, grant.study.status);
+                badge.className = 'badge status-badge-' + grant.study.status;
+                document.getElementById('studyStarted').textContent = grant.study.startedAt ? fdt(grant.study.startedAt) : '—';
+                document.getElementById('studyCompleted').textContent = grant.study.completedAt ? fdt(grant.study.completedAt) : '—';
+            }
+
+            // --- Summary (CanViewSummary) ---
+            var hasSummary = grant.canViewSummary && grant.summary && grant.revisions.length > 0;
+            var historical = grant.articleDeleted; // BR-37: deleted article → read-only historical view
+
+            if (grant.canViewSummary) {
+                if (!hasSummary) {
+                    var deniedCard = document.getElementById('summaryDeniedCard');
+                    deniedCard.style.display = '';
+                    // switch the i18n key too, so a language change keeps the right message
+                    var deniedP = deniedCard.querySelector('p');
+                    deniedP.setAttribute('data-i18n', 'review.no_summary');
+                    deniedP.textContent = t('review.no_summary', 'هنوز خلاصه‌ای برای این مطالعه ثبت نشده است.');
+                } else {
+                    document.getElementById('summaryCard').style.display = '';
+
+                    // version viewer
+                    var revSelect = document.getElementById('revisionSelect');
+                    revSelect.innerHTML = '';
+                    grant.revisions.forEach(function (r) {
+                        var opt = document.createElement('option');
+                        opt.value = r.id;
+                        opt.textContent = t('workspace.version', 'نسخه') + ' ' + fn(r.versionNo) + ' — ' + fd(r.savedAt);
+                        revSelect.appendChild(opt);
+                    });
+                    revSelect.addEventListener('change', function () { showRevision(parseInt(revSelect.value, 10)); });
+                    function showRevision(revId) {
+                        var rev = grant.revisions.find(function (r) { return r.id === revId; });
+                        document.getElementById('summaryContent').textContent = rev ? rev.content : '';
+                    }
+                    showRevision(grant.revisions[0].id);
+
+                    // attachments (read-only listing)
+                    if (grant.attachments.length > 0) {
+                        document.getElementById('summaryAttachmentsWrap').style.display = '';
+                        var attWrap = document.getElementById('summaryAttachments');
+                        attWrap.innerHTML = '';
+                        grant.attachments.forEach(function (at) {
+                            var item = document.createElement('div');
+                            item.className = 'd-flex align-items-center gap-2 border rounded p-2';
+                            item.innerHTML =
+                                '<i class="bi bi-paperclip text-brand-primary"></i>' +
+                                '<span class="small flex-grow-1">' + esc(at.fileName) + '</span>' +
+                                '<span class="badge status-badge-neutral">' + esc(t('review.attachment_view_only', 'مشاهده با مجوز معتبر')) + '</span>';
+                            var download = document.createElement('button');
+                            download.type = 'button'; download.className = 'btn btn-sm btn-outline-primary';
+                            download.innerHTML = '<i class="bi bi-download"></i>';
+                            download.setAttribute('aria-label', t('workspace.download_attachment', 'دریافت پیوست'));
+                            download.addEventListener('click', async function () {
+                                var fresh = window.db.getGrantById(grantId);
+                                if (!fresh || fresh.revokedAt || !fresh.canViewSummary || !fresh.attachments.some(x=>x.id===at.id)) return;
+                                var record=window.db.data.storedFiles.find(f=>f.id===at.storedFileId);
+                                var blob=window.sasFiles && await window.sasFiles.resolveFileBlob(record);
+                                if (!blob) { if(window.sasToast) window.sasToast({type:'warning',message:t('workspace.download_unavailable','فایل در دسترس نیست.')}); return; }
+                                var url=URL.createObjectURL(blob), a=document.createElement('a');
+                                a.href=url; a.download=at.fileName; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+                            });
+                            item.appendChild(download);
+                            attWrap.appendChild(item);
+                        });
+                    }
+                }
+            } else {
+                document.getElementById('summaryDeniedCard').style.display = '';
+            }
+
+            // --- Feedback form (summary permission + active grant + valid revision) ---
+            var feedbackAllowed = grant.canViewSummary && !grant.revokedAt && !grant.articleDeleted && hasSummary;
+            if (feedbackAllowed) {
+                document.getElementById('feedbackCard').style.display = '';
+                var fbRev = document.getElementById('feedbackRevisionSelect');
+                fbRev.innerHTML = '';
+                grant.revisions.forEach(function (r) {
+                    var opt = document.createElement('option');
+                    opt.value = r.id;
+                    opt.textContent = t('workspace.version', 'نسخه') + ' ' + fn(r.versionNo) + ' — ' + fd(r.savedAt);
+                    fbRev.appendChild(opt);
+                });
+            } else if (grant.canViewSummary && historical) {
+                var warn = document.createElement('div');
+                warn.className = 'alert alert-secondary small mt-4';
+                warn.setAttribute('data-i18n', 'review.historical_note');
+                warn.textContent = t('review.historical_note', 'مقاله حذف شده است؛ مشاهده خلاصه تاریخی مجاز است اما ثبت بازخورد جدید ممکن نیست.');
+                document.getElementById('summaryCard').appendChild(warn);
+            }
+
+            document.getElementById('submitFeedbackBtn').addEventListener('click', function () {
+                var revId = parseInt(document.getElementById('feedbackRevisionSelect').value, 10);
+                var text = document.getElementById('feedbackText').value;
+                var score = document.getElementById('feedbackScore').value;
+                if (!text || !text.trim()) {
+                    if (window.sasToast) window.sasToast({ type: 'warning', message: t('review.feedback_empty', 'متن بازخورد نمی‌تواند خالی باشد.') });
+                    return;
+                }
+                var result = window.db.submitFeedback(grantId, revId, text, score);
+                if (result) {
+                    document.getElementById('feedbackText').value = '';
+                    document.getElementById('feedbackScore').value = '';
+                    renderMyFeedbacks();
+                    if (window.sasToast) window.sasToast({ type: 'success', message: t('toast.feedback_submitted', 'بازخورد ثبت شد.') });
+                } else if (window.sasToast) {
+                    window.sasToast({ type: 'danger', message: t('review.feedback_duplicate', 'برای این نسخه بازخورد فعالی دارید؛ آن را ویرایش کنید یا ابتدا پس بگیرید.') });
+                }
+            });
+
+            // --- My feedbacks (edit / retract — BR-35) ---
+            function renderMyFeedbacks() {
+                var mine = (grant.feedbacks || []).slice().sort(function (a, b) { return new Date(b.createdAt) - new Date(a.createdAt); });
+                var card = document.getElementById('myFeedbackCard');
+                var list = document.getElementById('myFeedbackList');
+                if (mine.length === 0) { card.style.display = 'none'; return; }
+                card.style.display = '';
+                list.innerHTML = '';
+                mine.forEach(function (fb) {
+                    var rev = grant.revisions.find(function (r) { return r.id === fb.summaryRevisionId; });
+                    var revLabel = rev ? (t('workspace.version', 'نسخه') + ' ' + fn(rev.versionNo)) : t('workspace.unknown_version', 'نسخه نامشخص');
+                    var item = document.createElement('div');
+                    item.className = 'border-bottom pb-3 mb-3';
+                    item.innerHTML =
+                        '<div class="d-flex justify-content-between align-items-start flex-wrap gap-2">' +
+                            '<span class="badge status-badge-info">' + esc(revLabel) + '</span>' +
+                            '<div class="d-flex gap-2 align-items-center">' +
+                                (fb.score !== null && fb.score !== undefined
+                                    ? '<span class="badge status-badge-warning"><i class="bi bi-star-fill me-1"></i>' + fn(fb.score) + '/5</span>' : '') +
+                                (fb.isRetracted
+                                    ? '<span class="badge status-badge-neutral"><i class="bi bi-slash-circle me-1"></i>' + esc(t('workspace.retracted', 'پس‌گرفته‌شده')) + '</span>'
+                                    : '') +
+                            '</div>' +
+                        '</div>' +
+                        '<p class="mt-2 mb-1' + (fb.isRetracted ? ' text-secondary text-decoration-line-through' : '') + '">' + esc(fb.text || '') + '</p>' +
+                        '<small class="text-secondary">' + esc(fdt(fb.createdAt)) +
+                            (fb.updatedAt ? ' · <i class="bi bi-pencil"></i> ' + esc(t('discussion.edited', 'ویرایش‌شده')) : '') + '</small>';
+
+                    if (!fb.isRetracted) {
+                        var ops = document.createElement('div');
+                        ops.className = 'mt-2 d-flex gap-2';
+
+                        // BR-35 اصلاح بازخورد: only while the grant is active
+                        if (!grant.revokedAt) {
+                            var editBtn = document.createElement('button');
+                            editBtn.type = 'button';
+                            editBtn.className = 'btn btn-sm btn-outline-secondary';
+                            editBtn.innerHTML = '<i class="bi bi-pencil me-1"></i>' + t('common.edit', 'ویرایش');
+                            editBtn.addEventListener('click', function () { startEditFeedback(fb, item); });
+                            ops.appendChild(editBtn);
+
+                            var retractBtn = document.createElement('button');
+                            retractBtn.type = 'button';
+                            retractBtn.className = 'btn btn-sm btn-outline-danger';
+                            retractBtn.innerHTML = '<i class="bi bi-arrow-counterclockwise me-1"></i>' + t('btn.retract_feedback', 'پس‌گرفتن');
+                            retractBtn.addEventListener('click', function () {
+                                window.sasConfirm({
+                                    title: t('btn.retract_feedback', 'پس‌گرفتن بازخورد'),
+                                    message: t('review.confirm_retract', 'بازخورد پس‌گرفته می‌شود و برای دانشجو به‌صورت پس‌گرفته‌شده نمایش داده خواهد شد.'),
+                                    danger: true,
+                                    confirmText: t('btn.retract_feedback', 'پس‌گرفتن')
+                                }, function (ok) {
+                                    if (ok && window.db.retractFeedback(fb.id)) {
+                                        grant = window.db.getGrantById(grantId);
+                                        renderMyFeedbacks();
+                                        if (window.sasToast) window.sasToast({ type: 'success', message: t('toast.feedback_retracted', 'بازخورد پس گرفته شد.') });
+                                    }
+                                });
+                            });
+                            ops.appendChild(retractBtn);
+                        }
+                        item.appendChild(ops);
+                    }
+                    list.appendChild(item);
+                });
+            }
+
+            function startEditFeedback(fb, cardEl) {
+                var ta = document.createElement('textarea');
+                ta.className = 'form-control mb-2';
+                ta.rows = 3;
+                ta.value = fb.text || '';
+                var scoreWrap = document.createElement('input');
+                scoreWrap.type = 'number';
+                scoreWrap.className = 'form-control form-control-sm mb-2';
+                scoreWrap.min = 1; scoreWrap.max = 5; scoreWrap.step = 1;
+                scoreWrap.value = (fb.score === null || fb.score === undefined) ? '' : fb.score;
+                var save = document.createElement('button');
+                save.type = 'button';
+                save.className = 'btn btn-sm btn-primary me-2';
+                save.textContent = t('common.save', 'ذخیره');
+                var cancel = document.createElement('button');
+                cancel.type = 'button';
+                cancel.className = 'btn btn-sm btn-outline-secondary';
+                cancel.textContent = t('common.cancel', 'انصراف');
+                var wrap = document.createElement('div');
+                wrap.appendChild(ta);
+                wrap.appendChild(scoreWrap);
+                wrap.appendChild(save);
+                wrap.appendChild(cancel);
+                cardEl.replaceChildren(wrap);
+                save.addEventListener('click', function () {
+                    if (window.db.updateFeedback(fb.id, ta.value, scoreWrap.value)) {
+                        grant = window.db.getGrantById(grantId);
+                        renderMyFeedbacks();
+                        if (window.sasToast) window.sasToast({ type: 'success', message: t('toast.feedback_updated', 'بازخورد اصلاح شد.') });
+                    } else if (window.sasToast) {
+                        window.sasToast({ type: 'danger', message: t('review.feedback_edit_failed', 'اصلاح بازخورد انجام نشد؛ مجوز یا نسخه بررسی شود.') });
+                    }
+                });
+                cancel.addEventListener('click', function () { renderMyFeedbacks(); });
+                ta.focus();
+            }
+
+            renderMyFeedbacks();
+            if (window.i18n) window.i18n.onLangChange(function () { renderMyFeedbacks(); });
+        });
+    </script>
+}

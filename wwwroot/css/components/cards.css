@@ -1,0 +1,726 @@
+/* ============================================================
+   cards.css — MatDash Pro card system
+   .app-card, .stat-card (+ pastel variants), .bento-card, .feature-card
+   ============================================================ */
+
+/* ===== Base card ===== */
+/* Soft Accent Glow system (report §3.1): NO colored side bars anywhere.
+   Every accent is a radial glow from the inline-start corner that
+   intensifies on hover/focus. --card-accent-rgb drives the color. */
+.app-card {
+    --card-accent-rgb: var(--brand-primary-rgb, 85, 70, 217);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: var(--card-padding);
+    box-shadow: var(--shadow-card);
+    transition: transform 220ms ease,
+                box-shadow 220ms ease,
+                border-color 220ms ease;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+.app-card.flat {
+    box-shadow: none;
+}
+.app-card.hover,
+.app-card.is-clickable {
+    cursor: pointer;
+}
+/* Ambient glow layer — always present at low opacity, brighter on hover.
+   Replaces the old 4px accent BORDER STRIPE entirely. */
+.app-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(
+        ellipse at var(--glow-from, 100% 0%),
+        rgba(var(--card-accent-rgb), 0.16),
+        transparent 62%
+    );
+    opacity: 0.5;
+    transition: opacity 250ms ease;
+}
+.app-card.hover:hover,
+.app-card.is-clickable:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 28px rgba(var(--card-accent-rgb), 0.12),
+                0 2px 6px rgba(16, 24, 40, 0.05);
+    border-color: rgba(var(--card-accent-rgb), 0.38);
+}
+.app-card.hover:hover::before,
+.app-card.is-clickable:hover::before,
+.app-card:focus-within::before { opacity: 1; }
+
+/* Accent GLOW variants (was: colored border stripes) — same class names so
+   pages keep working, completely new visual: pastel halo from the corner */
+.app-card.accent-primary   { --card-accent-rgb: var(--brand-primary-rgb, 85, 70, 217); }
+.app-card.accent-secondary { --card-accent-rgb: var(--brand-secondary-rgb, 21, 159, 156); }
+.app-card.accent-accent    { --card-accent-rgb: var(--brand-accent-rgb, 217, 99, 137); }
+.app-card.accent-warning   { --card-accent-rgb: var(--brand-warning-rgb, 213, 164, 60); }
+.app-card.accent-success   { --card-accent-rgb: var(--brand-success-rgb, 41, 155, 105); }
+.app-card.accent-danger    { --card-accent-rgb: var(--brand-danger-rgb, 217, 99, 137); }
+.app-card.accent-info      { --card-accent-rgb: var(--brand-info-rgb, 66, 159, 200); }
+
+/* Card header + body + footer */
+.app-card .card-header,
+.app-card .app-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-block: var(--space-2) var(--space-4);
+    margin-block-end: var(--space-4);
+    border-bottom: 1px solid var(--border-color);
+    flex-wrap: wrap;
+}
+.app-card .card-header .card-title,
+.app-card .app-card-header .card-title {
+    margin: 0;
+    font-size: var(--fs-card-title);
+    font-weight: var(--fw-semibold);
+    color: var(--text-primary);
+}
+.app-card .card-body,
+.app-card .app-card-body { padding: 0; }
+.app-card .card-footer,
+.app-card .app-card-footer {
+    margin-block-start: var(--space-4);
+    padding-block-start: var(--space-4);
+    border-top: 1px solid var(--border-color);
+}
+
+/* ===== Stat card (KPI) — MatDash Pro grade =====
+   Pastel canvas + a soft AMBIENT GLOW radiating from the top corner (the
+   old 5px colored side bar is GONE per the design report), a glassy icon
+   tile, softer multi-layer shadow and a colored hover glow. Only
+   interactive stat cards lift; KPI cards get a gentler glow. */
+.stat-card {
+    --card-accent-rgb: var(--brand-primary-rgb, 85, 70, 217);
+    position: relative;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-xl, 16px);
+    padding: var(--space-6);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04),
+                0 4px 20px rgba(16, 24, 40, 0.05);
+    overflow: hidden;
+    transition: box-shadow 250ms ease,
+                border-color 250ms ease;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+/* ambient glow (replaces the colored edge bar) */
+.stat-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(
+        ellipse at 100% 0%,
+        rgba(var(--card-accent-rgb), 0.20),
+        transparent 60%
+    );
+    opacity: 0.55;
+    transition: opacity 250ms ease;
+}
+.stat-card:hover::before { opacity: 1; }
+.stat-card:hover {
+    box-shadow: 0 8px 24px rgba(var(--card-accent-rgb), 0.14),
+                0 2px 6px rgba(16, 24, 40, 0.05);
+    border-color: rgba(var(--card-accent-rgb), 0.32);
+}
+
+/* Pastel backgrounds for stat cards (MatDash pastel set) — accent drives
+   the glow color via --card-accent-rgb (the old --stat-accent bar is gone) */
+.stat-card-primary   { background: var(--pastel-primary);   border-color: transparent; --card-accent-rgb: var(--brand-primary-rgb); }
+.stat-card-secondary { background: var(--pastel-secondary); border-color: transparent; --card-accent-rgb: var(--brand-secondary-rgb); }
+.stat-card-accent    { background: var(--pastel-danger);    border-color: transparent; --card-accent-rgb: var(--brand-danger-rgb); }
+.stat-card-danger    { background: var(--pastel-danger);    border-color: transparent; --card-accent-rgb: var(--brand-danger-rgb); }
+.stat-card-success   { background: var(--pastel-success);   border-color: transparent; --card-accent-rgb: var(--brand-success-rgb); }
+.stat-card-warning   { background: var(--pastel-warning);    border-color: transparent; --card-accent-rgb: var(--brand-warning-rgb); }
+.stat-card-info      { background: var(--pastel-info);      border-color: transparent; --card-accent-rgb: var(--brand-info-rgb); }
+.stat-card-indigo    { background: var(--pastel-indigo);    border-color: transparent; --card-accent-rgb: var(--brand-info-rgb); }
+
+/* soft top sheen for the pastel cards (the "لعاب") */
+.stat-card-primary::after,
+.stat-card-secondary::after,
+.stat-card-success::after,
+.stat-card-warning::after,
+.stat-card-danger::after,
+.stat-card-info::after,
+.stat-card-accent::after,
+.stat-card-indigo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 42%);
+    pointer-events: none;
+}
+/* keep content above the glow + sheen */
+.stat-card > * { position: relative; z-index: 1; }
+
+.stat-card .stat-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-lg, 14px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    /* glassy depth — MatDash icon tile */
+    box-shadow: 0 4px 12px rgba(16, 24, 40, 0.06),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(4px);
+    color: var(--brand-primary);
+    flex-shrink: 0;
+    transition: transform 250ms ease, box-shadow 250ms ease;
+}
+.stat-card:hover .stat-icon {
+    transform: scale(1.06);
+    box-shadow: 0 6px 16px rgba(16, 24, 40, 0.10),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.stat-card-primary   .stat-icon { color: var(--brand-primary); }
+.stat-card-secondary .stat-icon { color: var(--brand-secondary-dark); }
+.stat-card-accent    .stat-icon,
+.stat-card-danger    .stat-icon { color: var(--brand-danger-dark); }
+.stat-card-success   .stat-icon { color: var(--brand-success-dark); }
+.stat-card-warning   .stat-icon { color: var(--brand-warning-dark); }
+.stat-card-info      .stat-icon { color: var(--brand-info-dark); }
+.stat-card-indigo    .stat-icon { color: var(--brand-info-dark); }
+
+[data-bs-theme="dark"] .stat-card-primary   .stat-icon { color: var(--brand-primary-light); }
+[data-bs-theme="dark"] .stat-card-secondary .stat-icon { color: var(--brand-secondary-light); }
+[data-bs-theme="dark"] .stat-card-accent    .stat-icon,
+[data-bs-theme="dark"] .stat-card-danger    .stat-icon { color: var(--brand-accent-light); }
+[data-bs-theme="dark"] .stat-card-success   .stat-icon { color: var(--brand-success-light); }
+[data-bs-theme="dark"] .stat-card-warning   .stat-icon { color: var(--brand-warning-light); }
+[data-bs-theme="dark"] .stat-card-info      .stat-icon { color: var(--brand-info-light); }
+[data-bs-theme="dark"] .stat-card-indigo    .stat-icon { color: var(--brand-info-light); }
+
+.stat-card .stat-label {
+    font-size: var(--fs-body-sm);
+    font-weight: var(--fw-semibold);
+    color: var(--text-secondary);
+    margin: 0;
+}
+.stat-card .stat-value,
+.stat-card .stat-number {
+    font-size: var(--fs-stat);
+    font-weight: var(--fw-extrabold);
+    color: var(--text-primary);
+    line-height: 1;
+    margin: 0;
+    letter-spacing: -0.02em;
+    /* count-up pop: subtle scale-settle when the number lands */
+    font-variant-numeric: tabular-nums;
+}
+.stat-card .stat-trend {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+    background: rgba(255, 255, 255, 0.6);
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+.stat-card .stat-trend.up   { color: var(--brand-success); }
+.stat-card .stat-trend.down { color: var(--brand-danger); }
+.stat-card .stat-trend.flat { color: var(--text-tertiary); }
+.stat-card .stat-trend i { font-size: 0.85em; }
+
+/* Sparkline area inside stat card */
+.stat-card .stat-spark {
+    height: 36px;
+    width: 100%;
+    margin-top: var(--space-2);
+}
+.stat-card .stat-spark canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.stat-card .stat-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+.stat-card .stat-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-top: auto;
+}
+
+/* ===== Bento card (homepage bento grid) =====
+   The old 3px hover side-line is gone — the card now carries a soft
+   corner glow that brightens on hover (Soft Accent Glow system). */
+.bento-card {
+    --card-accent-rgb: var(--brand-primary-rgb, 85, 70, 217);
+    position: relative;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: var(--space-6);
+    box-shadow: var(--shadow-card);
+    transition: transform 220ms ease,
+                box-shadow 220ms ease,
+                border-color 220ms ease;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+.bento-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(
+        ellipse at 100% 0%,
+        rgba(var(--card-accent-rgb), 0.18),
+        transparent 62%
+    );
+    opacity: 0.45;
+    transition: opacity 250ms ease;
+}
+.bento-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 28px rgba(var(--card-accent-rgb), 0.12),
+                0 2px 6px rgba(16, 24, 40, 0.05);
+    border-color: rgba(var(--card-accent-rgb), 0.34);
+}
+.bento-card:hover::before,
+.bento-card:focus-within::before { opacity: 1; }
+.bento-card .bento-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-md);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    background: var(--pastel-primary);
+    color: var(--brand-primary);
+    margin-bottom: var(--space-4);
+    transition: transform var(--transition-normal);
+}
+.bento-card:hover .bento-icon {
+    transform: translateY(-2px) scale(1.05);
+}
+.bento-card h4,
+.bento-card .bento-title {
+    font-size: var(--fs-card-title);
+    font-weight: var(--fw-bold);
+    color: var(--text-primary);
+    margin-bottom: var(--space-2);
+}
+.bento-card p,
+.bento-card .bento-desc {
+    color: var(--text-secondary);
+    margin: 0;
+    font-size: var(--fs-body-sm);
+    line-height: var(--lh-normal);
+}
+
+/* Pastel variants for bento */
+.bento-card.bento-primary   { background: var(--pastel-primary); border-color: transparent; }
+.bento-card.bento-secondary { background: var(--pastel-secondary); border-color: transparent; }
+.bento-card.bento-accent    { background: var(--pastel-danger); border-color: transparent; }
+.bento-card.bento-success   { background: var(--pastel-success); border-color: transparent; }
+.bento-card.bento-warning   { background: var(--pastel-warning); border-color: transparent; }
+.bento-card.bento-info      { background: var(--pastel-info); border-color: transparent; }
+.bento-card.bento-indigo    { background: var(--pastel-indigo); border-color: transparent; }
+
+.bento-card.bento-primary   .bento-icon { background: rgba(255,255,255,0.55); color: var(--brand-primary); }
+.bento-card.bento-secondary .bento-icon { background: rgba(255,255,255,0.55); color: var(--brand-secondary-dark); }
+.bento-card.bento-accent    .bento-icon { background: rgba(255,255,255,0.55); color: var(--brand-danger-dark); }
+.bento-card.bento-success   .bento-icon { background: rgba(255,255,255,0.55); color: var(--brand-success-dark); }
+.bento-card.bento-warning   .bento-icon { background: rgba(255,255,255,0.55); color: var(--brand-warning-dark); }
+.bento-card.bento-info      .bento-icon { background: rgba(255,255,255,0.55); color: var(--brand-info-dark); }
+.bento-card.bento-indigo    .bento-icon { background: rgba(255,255,255,0.55); color: var(--brand-info-dark); }
+
+/* Gradient bento card */
+.bento-card.bento-gradient {
+    background: var(--gradient-primary);
+    color: #fff;
+    border-color: transparent;
+}
+.bento-card.bento-gradient .bento-icon {
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+}
+.bento-card.bento-gradient h4,
+.bento-card.bento-gradient .bento-title { color: #fff; }
+.bento-card.bento-gradient p,
+.bento-card.bento-gradient .bento-desc { color: rgba(255, 255, 255, 0.85); }
+
+/* Span helpers (bento grid sizing) */
+.bento-card.col-span-2, .bento-col-2 { grid-column: span 2; }
+.bento-card.col-span-3, .bento-col-3 { grid-column: span 3; }
+.bento-card.col-span-4, .bento-col-4 { grid-column: span 4; }
+.bento-card.row-span-2, .bento-row-2 { grid-row: span 2; }
+.bento-card.row-span-3, .bento-row-3 { grid-row: span 3; }
+
+/* ===== Feature card (homepage feature grid) =====
+   Old animated side line removed — same Soft Accent Glow as the rest. */
+.feature-card {
+    --card-accent-rgb: var(--brand-primary-rgb, 85, 70, 217);
+    position: relative;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: var(--space-6);
+    box-shadow: var(--shadow-card);
+    transition: transform 220ms ease,
+                box-shadow 220ms ease,
+                border-color 220ms ease;
+    isolation: isolate;
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+.feature-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(
+        ellipse at 100% 0%,
+        rgba(var(--card-accent-rgb), 0.16),
+        transparent 62%
+    );
+    opacity: 0.45;
+    transition: opacity 250ms ease;
+}
+.feature-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 28px rgba(var(--card-accent-rgb), 0.12),
+                0 2px 6px rgba(16, 24, 40, 0.05);
+    border-color: rgba(var(--card-accent-rgb), 0.34);
+}
+.feature-card:hover::before,
+.feature-card:focus-within::before { opacity: 1; }
+
+.feature-card .feature-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius-md);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    background: var(--pastel-primary);
+    color: var(--brand-primary);
+    margin-bottom: var(--space-4);
+    transition: transform var(--transition-normal);
+}
+.feature-card:hover .feature-icon {
+    transform: translateY(-2px) scale(1.06);
+}
+.feature-card .feature-title {
+    font-size: var(--fs-card-title);
+    font-weight: var(--fw-bold);
+    color: var(--text-primary);
+    margin-bottom: var(--space-2);
+}
+.feature-card .feature-desc {
+    color: var(--text-secondary);
+    font-size: var(--fs-body-sm);
+    line-height: var(--lh-normal);
+    margin: 0;
+}
+
+/* Pastel feature card variants (accent maps to the rose pastel, NOT danger) */
+.feature-card.feature-primary   { background: var(--pastel-primary); border-color: transparent; }
+.feature-card.feature-secondary { background: var(--pastel-secondary); border-color: transparent; }
+.feature-card.feature-accent    { background: var(--pastel-accent); border-color: transparent; }
+.feature-card.feature-danger    { background: var(--pastel-danger); border-color: transparent; }
+.feature-card.feature-success   { background: var(--pastel-success); border-color: transparent; }
+.feature-card.feature-warning   { background: var(--pastel-warning); border-color: transparent; }
+.feature-card.feature-info      { background: var(--pastel-info); border-color: transparent; }
+.feature-card.feature-indigo    { background: var(--pastel-info); border-color: transparent; }
+
+.feature-card.feature-primary   .feature-icon { background: rgba(255,255,255,0.6); color: var(--brand-primary); }
+.feature-card.feature-secondary .feature-icon { background: rgba(255,255,255,0.6); color: var(--brand-secondary-dark); }
+.feature-card.feature-accent    .feature-icon { background: rgba(255,255,255,0.6); color: var(--brand-accent-dark); }
+.feature-card.feature-danger    .feature-icon { background: rgba(255,255,255,0.6); color: var(--brand-danger-dark); }
+.feature-card.feature-success   .feature-icon { background: rgba(255,255,255,0.6); color: var(--brand-success-dark); }
+.feature-card.feature-warning   .feature-icon { background: rgba(255,255,255,0.6); color: var(--brand-warning-dark); }
+.feature-card.feature-info      .feature-icon { background: rgba(255,255,255,0.6); color: var(--brand-info-dark); }
+.feature-card.feature-indigo    .feature-icon { background: rgba(255,255,255,0.6); color: var(--brand-info-dark); }
+
+[data-bs-theme="dark"] .feature-card.feature-primary   .feature-icon { color: var(--brand-primary-light); }
+[data-bs-theme="dark"] .feature-card.feature-secondary .feature-icon { color: var(--brand-secondary-light); }
+[data-bs-theme="dark"] .feature-card.feature-accent    .feature-icon { color: var(--brand-accent-light); }
+[data-bs-theme="dark"] .feature-card.feature-success   .feature-icon { color: var(--brand-success-light); }
+[data-bs-theme="dark"] .feature-card.feature-warning   .feature-icon { color: var(--brand-warning-light); }
+[data-bs-theme="dark"] .feature-card.feature-info      .feature-icon { color: var(--brand-info-light); }
+[data-bs-theme="dark"] .feature-card.feature-indigo    .feature-icon { color: var(--brand-info-light); }
+
+/* ===== KPI card (alias for stat-card, used on dashboards) =====
+   The old 4px top GRADIENT RIBBON is gone (report §3.1: no linear color
+   bars). Same soft ambient glow from the top corner as stat-card. */
+.kpi-card {
+    --card-accent-rgb: var(--brand-primary-rgb, 85, 70, 217);
+    position: relative;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-xl, 16px);
+    padding: var(--space-6);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04),
+                0 4px 20px rgba(16, 24, 40, 0.05);
+    isolation: isolate;
+    overflow: hidden;
+    transition: box-shadow 250ms ease,
+                border-color 250ms ease;
+}
+.kpi-card:hover {
+    box-shadow: 0 8px 24px rgba(var(--card-accent-rgb), 0.14),
+                0 2px 6px rgba(16, 24, 40, 0.05);
+    border-color: rgba(var(--card-accent-rgb), 0.32);
+}
+.kpi-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(
+        ellipse at 100% 0%,
+        rgba(var(--card-accent-rgb), 0.18),
+        transparent 60%
+    );
+    opacity: 0.55;
+    transition: opacity 250ms ease;
+}
+.kpi-card:hover::before { opacity: 1; }
+.kpi-card.kpi-secondary { --card-accent-rgb: var(--brand-secondary-rgb); }
+.kpi-card.kpi-accent    { --card-accent-rgb: var(--brand-accent-rgb); }
+.kpi-card.kpi-warning   { --card-accent-rgb: var(--brand-warning-rgb); }
+.kpi-card.kpi-success   { --card-accent-rgb: var(--brand-success-rgb); }
+.kpi-card.kpi-danger    { --card-accent-rgb: var(--brand-accent-rgb); }
+.kpi-card.kpi-info      { --card-accent-rgb: var(--brand-info-rgb); }
+
+.kpi-card .kpi-label {
+    color: var(--text-secondary);
+    font-weight: var(--fw-semibold);
+    font-size: var(--fs-body-sm);
+    margin: 0;
+}
+.kpi-card .kpi-value {
+    font-size: var(--fs-stat);
+    font-weight: var(--fw-extrabold);
+    color: var(--text-primary);
+    margin: var(--space-2) 0 0 0;
+    line-height: 1;
+}
+.kpi-card .kpi-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: var(--radius-lg, 14px);
+    background: rgba(var(--brand-primary-rgb), 0.12);
+    border: 1px solid rgba(var(--brand-primary-rgb), 0.18);
+    color: var(--brand-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(var(--brand-primary-rgb), 0.12),
+                inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    transition: transform 250ms ease, box-shadow 250ms ease;
+}
+.kpi-card:hover .kpi-icon {
+    transform: scale(1.06);
+    box-shadow: 0 6px 16px rgba(var(--brand-primary-rgb), 0.18),
+                inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.kpi-card.kpi-secondary .kpi-icon { background: rgba(var(--brand-secondary-rgb),0.14); color: var(--brand-secondary); }
+.kpi-card.kpi-accent    .kpi-icon { background: rgba(var(--brand-accent-rgb),0.14);    color: var(--brand-accent); }
+.kpi-card.kpi-warning   .kpi-icon { background: rgba(var(--brand-warning-rgb),0.20);   color: var(--brand-warning-dark); }
+.kpi-card.kpi-success   .kpi-icon { background: rgba(var(--brand-success-rgb),0.16);   color: var(--brand-success); }
+.kpi-card.kpi-danger    .kpi-icon { background: rgba(var(--brand-danger-rgb),0.16);    color: var(--brand-danger); }
+.kpi-card.kpi-info      .kpi-icon { background: rgba(var(--brand-info-rgb),0.16);      color: var(--brand-info); }
+
+[data-bs-theme="dark"] .kpi-card.kpi-warning .kpi-icon { color: var(--brand-warning-light); }
+
+/* ===== Chart card (for dashboard charts) ===== */
+.chart-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+}
+.chart-card .chart-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+    flex-wrap: wrap;
+}
+.chart-card .chart-card-title {
+    font-size: var(--fs-card-title);
+    font-weight: var(--fw-bold);
+    color: var(--text-primary);
+    margin: 0;
+}
+.chart-card .chart-wrap {
+    position: relative;
+    height: 320px;
+    width: 100%;
+}
+.chart-card .chart-wrap canvas {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: 100%;
+}
+
+/* ===== Activity timeline card ===== */
+.timeline {
+    position: relative;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.timeline::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 12px;
+    top: 6px;
+    bottom: 6px;
+    width: 2px;
+    background: var(--border-color);
+}
+[dir="rtl"] .timeline::before { inset-inline-start: 12px; }
+.timeline .timeline-item {
+    position: relative;
+    padding-inline-start: var(--space-8);
+    padding-block: var(--space-2);
+}
+.timeline .timeline-item::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 6px;
+    top: 14px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--brand-primary);
+    border: 3px solid var(--bg-card);
+    box-shadow: 0 0 0 2px var(--border-color);
+}
+.timeline .timeline-item.success::before { background: var(--brand-success); }
+.timeline .timeline-item.warning::before { background: var(--brand-warning); }
+.timeline .timeline-item.danger::before  { background: var(--brand-danger); }
+.timeline .timeline-item.info::before    { background: var(--brand-info); }
+.timeline .timeline-item.secondary::before { background: var(--brand-secondary); }
+.timeline .timeline-item .timeline-title {
+    font-weight: var(--fw-semibold);
+    color: var(--text-primary);
+    margin: 0;
+    font-size: var(--fs-body-sm);
+}
+.timeline .timeline-item .timeline-meta {
+    color: var(--text-tertiary);
+    font-size: var(--fs-sm);
+    margin: 2px 0 0 0;
+}
+
+/* ===== Progress bars (animated) ===== */
+.progress {
+    height: 8px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-muted);
+    overflow: hidden;
+}
+.progress-bar {
+    background: var(--brand-primary);
+    transition: width 800ms ease-out;
+}
+.progress-bar.bg-success { background: var(--brand-success) !important; }
+.progress-bar.bg-warning { background: var(--brand-warning) !important; }
+.progress-bar.bg-danger  { background: var(--brand-danger) !important; }
+.progress-bar.bg-info    { background: var(--brand-info) !important; }
+.progress-bar.bg-secondary { background: var(--brand-secondary) !important; }
+
+/* ===== Empty state ===== */
+.empty-state {
+    text-align: center;
+    padding: var(--space-8) var(--space-4);
+    color: var(--text-secondary);
+}
+.empty-state .empty-icon {
+    font-size: 3rem;
+    color: var(--text-tertiary);
+    margin-bottom: var(--space-3);
+}
+.empty-state .empty-title {
+    font-size: var(--fs-card-title);
+    font-weight: var(--fw-bold);
+    color: var(--text-primary);
+    margin-bottom: var(--space-2);
+}
+.empty-state .empty-desc {
+    color: var(--text-secondary);
+    font-size: var(--fs-body-sm);
+    margin-bottom: var(--space-4);
+}
+
+/* ===== Article card (legacy alias) ===== */
+.app-card .article-card-title {
+    color: var(--text-primary);
+    transition: color var(--transition-fast);
+}
+.app-card:hover .article-card-title {
+    color: var(--brand-primary);
+}
+
+/* ===== Dark mode tweaks ===== */
+[data-bs-theme="dark"] .app-card,
+[data-bs-theme="dark"] .stat-card,
+[data-bs-theme="dark"] .bento-card,
+[data-bs-theme="dark"] .feature-card,
+[data-bs-theme="dark"] .kpi-card,
+[data-bs-theme="dark"] .chart-card {
+    background: var(--bg-card);
+    border-color: var(--border-color);
+}
+[data-bs-theme="dark"] .stat-card .stat-icon,
+[data-bs-theme="dark"] .bento-card .bento-icon,
+[data-bs-theme="dark"] .feature-card .feature-icon {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* ===== Reduced motion (accessibility §20) =====
+   Glow opacity transitions are cheap, but lift/transform must stop. */
+@media (prefers-reduced-motion: reduce) {
+    .app-card,
+    .bento-card,
+    .feature-card {
+        transition: none;
+    }
+    .app-card.hover:hover,
+    .app-card.is-clickable:hover,
+    .bento-card:hover,
+    .feature-card:hover {
+        transform: none;
+    }
+}

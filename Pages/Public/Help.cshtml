@@ -1,0 +1,53 @@
+@page "/help"
+@model Matra.Pages.Public.HelpModel
+@{
+    ViewData["Title"] = "page.guide::راهنمای استفاده";
+    ViewData["Breadcrumb"] = new Tuple<string, string?>[]
+        {
+            new Tuple<string, string?>("page.home::صفحه اصلی", "/"),
+            new Tuple<string, string?>("page.guide::راهنمای استفاده", null),
+        };
+    Layout = "~/Pages/Shared/_PublicLayout.cshtml";
+}
+@* Requirement: P-03 (Stage 14 §4) — Help Center with EIGHT educational
+   sections, anchor links, search over public guide text and accordion
+   behavior. Guests clicking a private-area link are sent to login (the
+   access filter handles that server-side). *@
+
+
+<div class="app-container py-5" id="helpRoot">
+    <div class="app-card p-5 mb-4">
+        <h1 class="fw-bold mb-3" data-i18n="page.guide">راهنمای استفاده</h1>
+        <p class="lead-2 mb-4" data-i18n="help.intro">آموزش گام‌به‌گام ثبت مقاله، مطالعه، خلاصه‌نویسی، اشتراک‌گذاری، بررسی استاد و استفاده از PDF Reader.</p>
+        <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="search" id="helpSearch" class="form-control"
+                   data-i18n-attrs="placeholder=help.search_ph" placeholder="جستجو در مطالب راهنما..." />
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- TOC -->
+        <div class="col-lg-4">
+            <div class="app-card p-4">
+                <h6 class="fw-bold mb-3" data-i18n="help.toc_title">دسته‌های آموزشی</h6>
+                <ol class="toc-list mb-0" id="helpToc"></ol>
+            </div>
+        </div>
+
+        <!-- Sections -->
+        <div class="col-lg-8">
+            <div id="helpSections"></div>
+            <div class="app-card p-5 text-center" id="helpEmpty" style="display:none;">
+                <i class="bi bi-inbox display-5 text-secondary d-block mb-3"></i>
+                <h5 class="fw-bold mb-2" data-i18n="help.empty_title">مطلب آموزشی یافت نشد</h5>
+                <p class="text-secondary mb-0" data-i18n="help.empty_body">عبارت دیگری را جست‌وجو کنید.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script src="~/js/features/help.js" asp-append-version="true"></script>
+}

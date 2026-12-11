@@ -1,0 +1,43 @@
+@page "/researcher/articles/edit/{id:int}"
+@model Matra.Pages.Researcher.Articles.EditModel
+@{
+    ViewData["Title"] = "page.article_edit::ویرایش مقاله";
+    ViewData["Breadcrumb"] = new Tuple<string, string?>[]
+        {
+            new Tuple<string, string?>("page.home::صفحه اصلی", "/"),
+            new Tuple<string, string?>("page.articles::کتابخانه مقالات", "/researcher/articles"),
+            new Tuple<string, string?>("page.article_details::جزئیات مقاله", "/researcher/articles/details/" + Model.Id),
+            new Tuple<string, string?>("page.article_edit::ویرایش مقاله", null),
+        };
+    ViewData["FormMode"] = "edit";
+    Layout = "~/Pages/Shared/_ResearcherLayout.cshtml";
+}
+@* Requirement: P-17 — same fields as the create form + existing-file
+   management + re-validation. OWNER ONLY (gated in article-form.js).
+   Renders the SHARED _ArticleForm partial (no duplicated form code). *@
+
+<div class="container-fluid">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title" data-i18n="page.article_edit">ویرایش مقاله</h1>
+            <p class="page-subtitle" data-i18n="form.edit_subtitle">مشخصات، دسته‌بندی‌ها و فایل مقاله را ویرایش کنید.</p>
+        </div>
+    </div>
+
+    @await Html.PartialAsync("~/Pages/Shared/Partials/_ArticleForm.cshtml")
+</div>
+
+@section Styles {
+    <style>
+        .dropzone { border-color: var(--brand-primary) !important; background: var(--brand-primary-soft); cursor: pointer; transition: background var(--transition-fast); }
+        .dropzone.dragover { background: var(--pastel-primary); }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        window.articleFormMode = 'edit';
+        window.articleFormId = @Model.Id;
+    </script>
+    <script src="~/js/features/article-form.js" defer></script>
+}

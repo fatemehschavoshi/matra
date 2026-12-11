@@ -1,0 +1,42 @@
+@* Requirement: Stage 18 — Shared partial: Empty state
+   Usage:
+     ViewData["EmptyState"] = new {
+         Icon = "bi-inbox",
+         Title = "موردی یافت نشد",
+         Message = "...",
+         ActionText = "افزودن",
+         ActionUrl = "/researcher/articles/create"
+     };
+*@
+@{
+    var es = ViewData["EmptyState"] as dynamic;
+    var icon = "bi-inbox";
+    var title = "موردی یافت نشد";
+    var message = "";
+    var actionText = "";
+    var actionUrl = "";
+    if (es != null)
+    {
+        icon = (string?)es.Icon ?? icon;
+        title = (string?)es.Title ?? title;
+        message = (string?)(es.Message ?? "") ?? "";
+        actionText = (string?)(es.ActionText ?? "") ?? "";
+        actionUrl = (string?)(es.ActionUrl ?? "") ?? "";
+    }
+}
+<div class="empty-state text-center py-5">
+    <div class="empty-icon mb-3" style="font-size: 3rem; color: var(--text-tertiary);">
+        <i class="bi @icon"></i>
+    </div>
+    <h5 class="fw-bold mb-2">@title</h5>
+    @if (!string.IsNullOrEmpty(message))
+    {
+        <p class="text-secondary mb-4">@message</p>
+    }
+    @if (!string.IsNullOrEmpty(actionText) && !string.IsNullOrEmpty(actionUrl))
+    {
+        <a href="@actionUrl" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i> @actionText
+        </a>
+    }
+</div>

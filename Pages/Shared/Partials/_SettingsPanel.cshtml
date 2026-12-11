@@ -1,0 +1,298 @@
+@* Requirement: Stage 13 / Task 6 + final customization spec — Settings drawer
+   Controls: language · 8 themes + System Default · accent (6 approved colors)
+   · font size · sidebar position · reset.
+   All labels/aria strings are bilingual (data-i18n / data-i18n-attrs).
+*@
+<button type="button" class="settings-gear" id="sasSettingsGear" data-i18n-attrs="aria-label=aria.open_settings;title=aria.open_settings" aria-label="تنظیمات ظاهری" title="تنظیمات ظاهری">
+    <i class="bi bi-gear-fill"></i>
+</button>
+
+<div class="drawer-backdrop" id="sasSettingsBackdrop" style="display: none;"></div>
+
+<aside class="settings-drawer" id="sasSettingsDrawer" aria-hidden="true" data-i18n-attrs="aria-label=settings.title" aria-label="شخصی‌سازی">
+    <div class="drawer-header">
+        <h5 class="mb-0 fw-bold">
+            <i class="bi bi-sliders me-2"></i><span data-i18n="settings.title">شخصی‌سازی</span>
+        </h5>
+        <button type="button" class="btn-close" id="sasSettingsClose" data-i18n-attrs="aria-label=common.close" aria-label="بستن"></button>
+    </div>
+
+    <div class="drawer-body">
+        <!-- Language -->
+        <div class="drawer-section">
+            <h6 data-i18n="settings.language">زبان</h6>
+            <div class="btn-group w-100" role="group" id="sasLangGroup">
+                <input type="radio" class="btn-check" name="sasLang" id="sasLangFa" value="fa" autocomplete="off" />
+                <label class="btn btn-outline-secondary" for="sasLangFa" data-i18n="settings.lang.fa">فارسی</label>
+                <input type="radio" class="btn-check" name="sasLang" id="sasLangEn" value="en" autocomplete="off" />
+                <label class="btn btn-outline-secondary" for="sasLangEn" data-i18n="settings.lang.en">English</label>
+            </div>
+        </div>
+
+        <!-- Theme: 8 dedicated themes + System Default -->
+        <div class="drawer-section">
+            <h6 data-i18n="settings.theme">تم سامانه</h6>
+            <div class="row g-2" id="sasThemeGroup">
+                <div class="col-4">
+                    <input type="radio" class="btn-check" name="sasTheme" id="sasThemeClassic" value="classic" autocomplete="off" />
+                    <label class="btn btn-outline-secondary w-100 d-flex flex-column align-items-center py-2" for="sasThemeClassic">
+                        <i class="bi bi-sun mb-1"></i><small data-i18n="settings.theme.classic">کلاسیک</small>
+                    </label>
+                </div>
+                <div class="col-4">
+                    <input type="radio" class="btn-check" name="sasTheme" id="sasThemeLavender" value="lavender" autocomplete="off" />
+                    <label class="btn btn-outline-secondary w-100 d-flex flex-column align-items-center py-2" for="sasThemeLavender">
+                        <i class="bi bi-flower1 mb-1"></i><small data-i18n="settings.theme.lavender">بنفش ملایم</small>
+                    </label>
+                </div>
+                <div class="col-4">
+                    <input type="radio" class="btn-check" name="sasTheme" id="sasThemeIvory" value="ivory" autocomplete="off" />
+                    <label class="btn btn-outline-secondary w-100 d-flex flex-column align-items-center py-2" for="sasThemeIvory">
+                        <i class="bi bi-journal-bookmark mb-1"></i><small data-i18n="settings.theme.ivory">عاجی گرم</small>
+                    </label>
+                </div>
+                <div class="col-4">
+                    <input type="radio" class="btn-check" name="sasTheme" id="sasThemeMidnight" value="midnight" autocomplete="off" />
+                    <label class="btn btn-outline-secondary w-100 d-flex flex-column align-items-center py-2" for="sasThemeMidnight">
+                        <i class="bi bi-moon-stars mb-1"></i><small data-i18n="settings.theme.midnight">نیمه‌شب</small>
+                    </label>
+                </div>
+                <div class="col-4">
+                    <input type="radio" class="btn-check" name="sasTheme" id="sasThemeGraphite" value="graphite" autocomplete="off" />
+                    <label class="btn btn-outline-secondary w-100 d-flex flex-column align-items-center py-2" for="sasThemeGraphite">
+                        <i class="bi bi-circle mb-1"></i><small data-i18n="settings.theme.graphite">گرافیتی</small>
+                    </label>
+                </div>
+                <div class="col-4">
+                    <input type="radio" class="btn-check" name="sasTheme" id="sasThemeOcean" value="ocean" autocomplete="off" />
+                    <label class="btn btn-outline-secondary w-100 d-flex flex-column align-items-center py-2" for="sasThemeOcean">
+                        <i class="bi bi-water mb-1"></i><small data-i18n="settings.theme.ocean">اقیانوس</small>
+                    </label>
+                </div>
+                <div class="col-4">
+                    <input type="radio" class="btn-check" name="sasTheme" id="sasThemeViolet" value="violet" autocomplete="off" />
+                    <label class="btn btn-outline-secondary w-100 d-flex flex-column align-items-center py-2" for="sasThemeViolet">
+                        <i class="bi bi-gem mb-1"></i><small data-i18n="settings.theme.violet">بنفش تیره</small>
+                    </label>
+                </div>
+                <div class="col-4">
+                    <input type="radio" class="btn-check" name="sasTheme" id="sasThemeAmoled" value="amoled" autocomplete="off" />
+                    <label class="btn btn-outline-secondary w-100 d-flex flex-column align-items-center py-2" for="sasThemeAmoled">
+                        <i class="bi bi-brightness-alt-high-off mb-1"></i><small data-i18n="settings.theme.amoled">AMOLED</small>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        
+
+        <!-- Font size -->
+        <div class="drawer-section">
+            <h6 data-i18n="settings.font_size">اندازه فونت</h6>
+            <div class="btn-group w-100" role="group" id="sasFontGroup">
+                <input type="radio" class="btn-check" name="sasFont" id="sasFontSm" value="sm" autocomplete="off" />
+                <label class="btn btn-outline-secondary" for="sasFontSm" data-i18n="settings.font.sm">کوچک</label>
+                <input type="radio" class="btn-check" name="sasFont" id="sasFontMd" value="md" autocomplete="off" />
+                <label class="btn btn-outline-secondary" for="sasFontMd" data-i18n="settings.font.md">متوسط</label>
+                <input type="radio" class="btn-check" name="sasFont" id="sasFontLg" value="lg" autocomplete="off" />
+                <label class="btn btn-outline-secondary" for="sasFontLg" data-i18n="settings.font.lg">بزرگ</label>
+            </div>
+        </div>
+
+        <!-- Sidebar position -->
+        <div class="drawer-section">
+            <h6 data-i18n="settings.sidebar_pos">موقعیت سایدبار</h6>
+            <div class="btn-group w-100" role="group" id="sasSidebarPosGroup">
+                <input type="radio" class="btn-check" name="sasSidebarPos" id="sasSidebarRight" value="right" autocomplete="off" />
+                <label class="btn btn-outline-secondary" for="sasSidebarRight" data-i18n="settings.sidebar.right">راست</label>
+                <input type="radio" class="btn-check" name="sasSidebarPos" id="sasSidebarLeft" value="left" autocomplete="off" />
+                <label class="btn btn-outline-secondary" for="sasSidebarLeft" data-i18n="settings.sidebar.left">چپ</label>
+            </div>
+        </div>
+
+        <!-- Sidebar mode (issue 15): full / icons-only / hidden -->
+        <div class="drawer-section">
+            <h6 data-i18n="settings.sidebar_mode">حالت سایدبار</h6>
+            <div class="btn-group w-100" role="group" id="sasSidebarModeGroup">
+                <input type="radio" class="btn-check" name="sasSidebarMode" id="sasSidebarModeFull" value="full" autocomplete="off" />
+                <label class="btn btn-outline-secondary" for="sasSidebarModeFull" data-i18n="settings.sidebar.mode_full">کامل</label>
+                <input type="radio" class="btn-check" name="sasSidebarMode" id="sasSidebarModeMini" value="mini" autocomplete="off" />
+                <label class="btn btn-outline-secondary" for="sasSidebarModeMini" data-i18n="settings.sidebar.mode_mini">فقط آیکون</label>
+            </div>
+        </div>
+
+        <!-- Animations (issue 15): full / reduced / off -->
+        <div class="drawer-section">
+            <h6 data-i18n="settings.animations">انیمیشن‌ها</h6>
+            <div class="btn-group w-100" role="group" id="sasAnimationsGroup">
+                <input type="radio" class="btn-check" name="sasAnimations" id="sasAniFull" value="full" autocomplete="off" />
+                <label class="btn btn-outline-secondary" for="sasAniFull" data-i18n="settings.animations.full">کامل</label>
+                <input type="radio" class="btn-check" name="sasAnimations" id="sasAniReduced" value="reduced" autocomplete="off" />
+                <label class="btn btn-outline-secondary" for="sasAniReduced" data-i18n="settings.animations.reduced">محدود</label>
+                <input type="radio" class="btn-check" name="sasAnimations" id="sasAniOff" value="off" autocomplete="off" />
+                <label class="btn btn-outline-secondary" for="sasAniOff" data-i18n="settings.animations.off">غیرفعال</label>
+            </div>
+        </div>
+
+        <div class="drawer-section" id="sasDemoResetSection" hidden>
+            <h6 data-i18n="settings.demo_reset_title">داده‌های آزمایشی</h6>
+            <p class="small text-secondary" data-i18n="settings.demo_reset_help">بازنشانی، تغییرات علمی و فایل‌های محلی این مرورگر را پاک می‌کند و داده‌های نمونه جدید را جایگزین می‌کند.</p>
+            <button type="button" class="btn btn-outline-danger w-100" id="sasDemoReset" data-i18n="settings.demo_reset">بازنشانی داده‌های آزمایشی</button>
+        </div>
+        <!-- Reset -->
+        <div class="drawer-section">
+            <button type="button" class="btn btn-outline-danger w-100" id="sasSettingsReset">
+                <i class="bi bi-arrow-counterclockwise me-1"></i><span data-i18n="settings.reset">بازگردانی به پیش‌فرض</span>
+            </button>
+        </div>
+    </div>
+</aside>
+
+<script>
+    // Settings drawer wiring — depends on window.settings + window.i18n
+    (function () {
+        var THEME_IDS = {
+            classic: 'sasThemeClassic', lavender: 'sasThemeLavender', ivory: 'sasThemeIvory',
+            midnight: 'sasThemeMidnight', graphite: 'sasThemeGraphite', ocean: 'sasThemeOcean',
+            violet: 'sasThemeViolet', amoled: 'sasThemeAmoled'
+        };
+
+        function syncControls() {
+            if (!window.settings) return;
+            var cur = window.settings.getCurrent();
+
+            // Language
+            setRadio('sasLang', cur.lang === 'en' ? 'sasLangEn' : 'sasLangFa');
+
+            // Theme
+            setRadio('sasTheme', THEME_IDS[cur.theme] || THEME_IDS.classic);
+
+
+            // Font size
+            setRadio('sasFont', { sm: 'sasFontSm', md: 'sasFontMd', lg: 'sasFontLg' }[cur.fontSize] || 'sasFontMd');
+
+            // Sidebar position
+            setRadio('sasSidebarPos', cur.sidebarPos === 'left' ? 'sasSidebarLeft' : 'sasSidebarRight');
+
+            // Sidebar mode + animations
+            setRadio('sasSidebarMode', { full: 'sasSidebarModeFull', mini: 'sasSidebarModeMini' }[cur.sidebarMode] || 'sasSidebarModeFull');
+            setRadio('sasAnimations', { full: 'sasAniFull', reduced: 'sasAniReduced', off: 'sasAniOff' }[cur.animations] || 'sasAniFull');
+        }
+
+        function setRadio(name, id) {
+            var el = document.getElementById(id);
+            if (el) el.checked = true;
+        }
+
+        function openDrawer() {
+            var d = document.getElementById('sasSettingsDrawer');
+            var b = document.getElementById('sasSettingsBackdrop');
+            if (!d) return;
+            d.classList.add('show');
+            d.setAttribute('aria-hidden', 'false');
+            if (b) b.style.display = '';
+            syncControls();
+        }
+
+        function closeDrawer() {
+            var d = document.getElementById('sasSettingsDrawer');
+            var b = document.getElementById('sasSettingsBackdrop');
+            if (!d) return;
+            d.classList.remove('show');
+            d.setAttribute('aria-hidden', 'true');
+            if (b) b.style.display = 'none';
+        }
+
+        function bind() {
+            var gear = document.getElementById('sasSettingsGear');
+            var close = document.getElementById('sasSettingsClose');
+            var back = document.getElementById('sasSettingsBackdrop');
+            if (gear)  gear.addEventListener('click', openDrawer);
+            // any /settings link was replaced by this drawer opener
+            document.querySelectorAll('[data-sas-open-settings]').forEach(function (el) {
+                el.addEventListener('click', function (e) { e.preventDefault(); openDrawer(); });
+            });
+            if (close) close.addEventListener('click', closeDrawer);
+            if (back)  back.addEventListener('click', closeDrawer);
+
+            document.querySelectorAll('input[name="sasLang"]').forEach(function (r) {
+                r.addEventListener('change', function () {
+                    if (r.checked && window.i18n) window.i18n.setLang(r.value);
+                });
+            });
+
+            document.querySelectorAll('input[name="sasTheme"]').forEach(function (r) {
+                r.addEventListener('change', function () {
+                    if (r.checked && window.settings) window.settings.setTheme(r.value);
+                });
+            });
+
+
+            document.querySelectorAll('input[name="sasFont"]').forEach(function (r) {
+                r.addEventListener('change', function () {
+                    if (r.checked && window.settings) window.settings.setFontSize(r.value);
+                });
+            });
+
+            document.querySelectorAll('input[name="sasSidebarMode"]').forEach(function (r) {
+                r.addEventListener('change', function () {
+                    if (r.checked && window.settings) window.settings.setSidebarMode(r.value);
+                });
+            });
+
+            document.querySelectorAll('input[name="sasAnimations"]').forEach(function (r) {
+                r.addEventListener('change', function () {
+                    if (r.checked && window.settings) window.settings.setAnimations(r.value);
+                });
+            });
+
+            document.querySelectorAll('input[name="sasSidebarPos"]').forEach(function (r) {
+                r.addEventListener('change', function () {
+                    if (r.checked && window.settings) window.settings.setSidebarPos(r.value);
+                });
+            });
+
+            // Reset — reports the actual action (restored), not "saved"
+            var resetBtn = document.getElementById('sasSettingsReset');
+            if (resetBtn) {
+                resetBtn.addEventListener('click', function () {
+                    if (window.settings) window.settings.reset();
+                    syncControls();
+                    if (window.sasToast) {
+                        window.sasToast({
+                            type: 'info',
+                            message: window.i18n
+                                ? window.i18n.t('toast.reset_done', 'Settings restored to defaults.')
+                                : 'Settings restored to defaults.'
+                        });
+                    }
+                });
+            }
+
+            var demoReset=document.getElementById('sasDemoReset');
+            if(demoReset && window.SAS_BOOT && window.SAS_BOOT.uid){
+                document.getElementById('sasDemoResetSection').hidden=false;
+                demoReset.addEventListener('click',async function(){
+                    const en=window.i18n.getLang()==='en';
+                    if(!window.confirm(en?'Reset local research data, uploaded files and recorded reading time? This cannot be undone.':'داده‌های پژوهشی، فایل‌های بارگذاری‌شده و زمان مطالعه محلی پاک شوند؟ این عملیات قابل بازگشت نیست.'))return;
+                    demoReset.disabled=true;
+                    try { await window.db.reset(); for(let i=sessionStorage.length-1;i>=0;i--){const k=sessionStorage.key(i);if(k && k.startsWith('matra_summary_draft_'))sessionStorage.removeItem(k);} location.reload(); }
+                    catch(e){console.error(e);demoReset.disabled=false;window.alert(en?'Reset failed. Please retry.':'بازنشانی انجام نشد. دوباره تلاش کنید.');}
+                });
+            }
+            // Esc closes drawer
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') closeDrawer();
+            });
+
+            // Re-sync on language change (labels + aria retranslated by i18n.apply)
+            if (window.i18n) window.i18n.onLangChange(syncControls);
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', bind);
+        } else {
+            bind();
+        }
+    })();
+</script>

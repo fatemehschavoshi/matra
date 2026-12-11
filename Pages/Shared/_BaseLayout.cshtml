@@ -1,0 +1,235 @@
+@* Requirement: Stage 13 / Task 3 — Base layout (refactored)
+   - Server renders dir/lang/Bootstrap-RTL from the sas_lang cookie so the
+     FIRST paint is already correct (no LTR flash in English). i18n.js only
+     swaps the rtl/ltr variant at runtime, never the version (5.3.9 local).
+   - Local WOFF2 fonts (Vazirmatn + Manrope) per spec; local pinned libs:
+     Bootstrap 5.3.9, Bootstrap Icons 1.13.2 — no CDN dependency.
+   - Matra brand: favicon + bilingual title ("— مترا" / "— Matra").
+     ViewData["Title"] supports "key::text" — key is emitted as
+     <meta name="sas-title-key"> so i18n.js can retranslate document.title
+     on language switch.
+   - window.SAS_BOOT carries the server session (uid/role/displayName) so
+     the client MockDataService shows the SAME user that logged in —
+     fixes the "always u-01" simulation bug.
+   - Inline pre-paint script applies theme/accent/font BEFORE first paint.
+*@
+@{
+    Layout = null;
+
+    // ---- language: cookie → default fa (server-side, no flash) ----
+    // The cookie is written by i18n.js in BOTH formats: raw 'sas_lang' for
+    // this layout, and '.AspNetCore.Culture' for the request-localization
+    // pipeline (they previously collided on the same name → Persian-first
+    // flash then JS flip to English).
+    var savedLang = Context?.Request?.Cookies["sas_lang"];
+    if (string.IsNullOrEmpty(savedLang) || (savedLang != "fa" && savedLang != "en"))
+    {
+        savedLang = "fa";
+    }
+    var isRtl = savedLang != "en";
+    var htmlLang = isRtl ? "fa" : "en";
+    var htmlDir = isRtl ? "rtl" : "ltr";
+    var bootstrapHref = isRtl
+        ? "~/lib/bootstrap/css/bootstrap.rtl.min.css"
+        : "~/lib/bootstrap/css/bootstrap.min.css";
+    var brandSuffix = isRtl ? "مترا" : "Matra";
+
+    // ---- bilingual page title: "key::visible text" convention ----
+    var titleSpec = (ViewData["Title"] as string) ?? "";
+    var titleKey = "";
+    var titleText = titleSpec;
+    var sepIdx = titleSpec.IndexOf("::");
+    if (sepIdx >= 0)
+    {
+        titleKey = titleSpec.Substring(0, sepIdx);
+        titleText = titleSpec.Substring(sepIdx + 2);
+    }
+
+    // ---- server session boot (syncs client MockDataService user) ----
+    var uid = Context?.Session?.GetString("UserId");
+    var role = Context?.Session?.GetString("UserRole");
+    var dname = Context?.Session?.GetString("DisplayName");
+}
+<!DOCTYPE html>
+<html lang="@htmlLang" dir="@htmlDir">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(Matra.Infrastructure.UiText.Find(Context, titleKey) ?? titleText) — @brandSuffix</title>
+    @if (!string.IsNullOrEmpty(titleKey))
+    {
+        <meta name="sas-title-key" content="@titleKey" />
+    }
+    <meta name="color-scheme" content="light dark" />
+    @* SEO (issue 20): meta description per page + noindex for private sections.
+       Public pages get a real description; private sections are excluded from
+       indexing (belt-and-suspenders alongside robots.txt Disallow). *@
+    @{
+        var privatePrefixes = new[] { "/account", "/researcher", "/supervisor", "/admin", "/reader", "/settings", "/errors" };
+        var path = Context?.Request?.Path.Value ?? "/";
+        var isPrivate = privatePrefixes.Any(px => path.StartsWith(px, StringComparison.OrdinalIgnoreCase));
+        var metaDesc = (ViewData["MetaDescription"] as string)
+            ?? (savedLang == "en"
+                ? "Matra — an integrated system for studying, summarizing and evaluating scientific articles."
+                : "مترا — سامانه یکپارچه مطالعه، خلاصه‌نویسی و ارزیابی مقالات علمی.");
+    }
+    <meta name="description" content="@metaDesc" />
+    @if (isPrivate)
+    {
+        <meta name="robots" content="noindex, nofollow" />
+    }
+
+    <!-- Brand favicon (SVG + ICO fallback) -->
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="icon" type="image/x-icon" href="~/favicon.ico" />
+    <link rel="apple-touch-icon" href="~/images/brand/favicon-32.png" />
+
+    <!-- Local fonts (WOFF2): Vazirmatn (fa) + Manrope (en) -->
+    <link rel="stylesheet" href="~/css/fonts.css" />
+
+    <!-- Bootstrap 5.3.9 local (RTL/LTR rendered server-side) + Bootstrap Icons 1.13.2 local -->
+    @* BUGFIX: this link previously rendered href="@bootstrapHref" literally, so
+       the browser requested "/~/lib/..." which 404'd — the ENTIRE Bootstrap grid
+       (row/col/gutter) was silently dead on every page and every layout collapsed.
+       asp-href on <link> is processed only when the element is a tag helper
+       target, which <link> is not by default, so the URL is computed here and
+       passed through Url.Content in a plain href (resolves "~/" server-side). *@
+    <link id="sasBootstrapCss" rel="stylesheet" href="@Url.Content(bootstrapHref)">
+    <link id="sasBootstrapAlt" rel="stylesheet" media="not all" href="@Url.Content(isRtl ? "~/lib/bootstrap/css/bootstrap.min.css" : "~/lib/bootstrap/css/bootstrap.rtl.min.css")">
+    <style>html.sas-switching * { transition: none !important; } html.sas-localizing body { visibility: hidden; }</style>
+    <script>if(document.documentElement.lang === "en"){document.documentElement.classList.add("sas-localizing"); setTimeout(()=>document.documentElement.classList.remove("sas-localizing"), 1800);}</script>
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css">
+
+    <!-- Custom CSS: design tokens first, then site entry that imports all modules -->
+    <link rel="stylesheet" href="~/css/design-tokens.css" />
+    <link rel="stylesheet" href="~/css/site.bundle.css" asp-append-version="true" />
+
+    <style>
+        /* Ensure Chart.js canvases never overflow their containers */
+        canvas { max-width: 100%; }
+        .chart-wrap, .chart-container { position: relative; }
+        /* Sticky header blur safety fallback (main rules in navbar.css) */
+        .app-topbar, .public-navbar {
+            -webkit-backdrop-filter: saturate(180%) blur(14px);
+            backdrop-filter: saturate(180%) blur(14px);
+        }
+        /* Settings gear must not overlap content on small screens */
+        @@media (max-width: 575.98px) {
+            body { padding-bottom: 80px; }
+        }
+        /* No element should overflow off-screen horizontally.
+           Issue 18 fix: overflow-x:hidden on html+body breaks position:sticky
+           ancestors (header/topbar/sidebar) in Chromium. Clipping only the
+           body element keeps sticky working (the scrolling box stays the
+           viewport) and normal flow clipping handles the rest. */
+        body { overflow-x: clip; }
+        main, .app-content, .app-main { min-width: 0; }
+        /* Images and media never break layout */
+        img, svg, video, canvas { max-width: 100%; height: auto; }
+    </style>
+
+    <!--
+      Inline pre-paint script: apply theme/accent/font-size BEFORE first paint.
+      Must run synchronously in <head> to avoid FOUC. Mirrors settings.js logic:
+      8 themes (classic/lavender/ivory/midnight/graphite/ocean/violet/amoled)
+      + system; legacy 'light'→classic, 'dark'→midnight.
+    -->
+    <script>
+        (function () {
+            try {
+                var root = document.documentElement;
+                function normalizeTheme(v) {
+                    if (v === 'light') return 'classic';
+                    if (v === 'dark') return 'midnight';
+                    if (['classic','lavender','ivory','midnight','graphite','ocean','violet','amoled'].indexOf(v) >= 0) return v;
+                    return 'classic';
+                }
+                var LIGHT = ['classic', 'lavender', 'ivory'];
+
+                // 1. Theme (concrete + bootstrap family)
+                var pref = normalizeTheme(localStorage.getItem('sas_theme') || 'classic');
+                var concrete = pref;
+                if (pref === 'system') {
+                    concrete = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'midnight' : 'classic';
+                }
+                root.setAttribute('data-theme', concrete);
+                root.setAttribute('data-bs-theme', LIGHT.indexOf(concrete) >= 0 ? 'light' : 'dark');
+
+                // Brand colors are fixed across themes.
+                localStorage.removeItem('sas_accent');
+                // 3. Font size
+                root.setAttribute('data-font-size', localStorage.getItem('sas_font_size') || 'md');
+
+                // 4. Sidebar position (physical, language independent)
+                root.setAttribute('data-sidebar-pos', localStorage.getItem('sas_sidebar_pos') || (root.dir==='rtl'?'right':'left'));
+
+                // 4b. Sidebar mode + animations level (settings panel)
+                root.setAttribute('data-sidebar-mode', localStorage.getItem('sas_sidebar_mode') === 'mini' ? 'mini' : 'full');
+                root.setAttribute('data-animations', localStorage.getItem('sas_animations') || 'full');
+
+                // Language comes from the same server cookie as Razor. i18n migrates legacy preferences before revealing the page.
+            } catch (e) {
+                console.warn('Pre-paint init failed', e);
+            }
+        })();
+    </script>
+
+    <!-- Server session boot: the client MockDataService reads this so the
+         logged-in user (not a hard-coded default) drives every page.
+         BUGFIX: these values were rendered as plain Razor expressions, so
+         they got HTML-encoded to quot-entities inside the script tag —
+         invalid JS, so window.SAS_BOOT was never defined and the Mock DB
+         lost the logged-in user (dashboards showed zeros).
+         Html.Raw emits raw JSON. -->
+    <script>
+        window.SAS_BOOT = {
+            uid: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(uid)),
+            role: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(role)),
+            displayName: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(dname)),
+            lang: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(htmlLang))
+        };
+    </script>
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body data-authenticated="@(string.IsNullOrEmpty(uid) ? "false" : "true")">
+
+    <!--
+      Core JS — order matters:
+        1. translations + i18n (window.i18n.t available)
+        2. settings (depends on i18n)
+        3. Bootstrap bundle (local 5.3.9)
+        4. mock-data-service (uses SAS_BOOT + i18n)
+    -->
+    <script src="~/js/core/translations.js" asp-append-version="true"></script>
+    <script src="~/js/core/i18n.js" asp-append-version="true"></script>
+    <script src="~/js/core/settings.js" asp-append-version="true"></script>
+    <script src="~/js/core/category-labels.js" asp-append-version="true"></script>
+    <script src="~/js/core/activity-ledger.js" asp-append-version="true"></script>
+    <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/core/routes.js"></script>
+    <script src="~/js/core/file-provider.js"></script>
+    <script src="~/js/core/mock-data-service.js"></script>
+    @RenderBody()
+    <script src="~/js/core/interactions.js" asp-append-version="true"></script>
+    <script src="~/js/core/account-ui.js" asp-append-version="true"></script>
+    <!-- Page reading-progress bar (thin colored bar, grows as user scrolls) -->
+    @if ((Context?.Request?.Path.Value ?? "").StartsWith("/blog/", StringComparison.OrdinalIgnoreCase)) { <div class="sas-scroll-progress" aria-hidden="true"></div> }
+
+    <!-- Personalization drawer + gear (rendered once for every page) -->
+    @await Html.PartialAsync("~/Pages/Shared/Partials/_SettingsPanel.cshtml")
+    @await Html.PartialAsync("~/Pages/Shared/Partials/_ToastContainer.cshtml")
+    @await Html.PartialAsync("~/Pages/Shared/Partials/_ConfirmationModal.cshtml")
+
+    <script>
+        // Initialize Mock DB on every page load (after bootstrap is available)
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (window.db) {
+                try { await window.db.init(); } catch (e) { console.error('DB init failed', e); }
+            }
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

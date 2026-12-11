@@ -1,0 +1,152 @@
+@* Requirement: Stage 13 — Shared partial: Reusable confirmation modal
+   Usage (HTML):
+     <button data-sas-confirm="#myConfirm">...</button>
+   Or invoke via JS: sasConfirm({ title, message, confirmText, danger }, cb)
+
+   The modal element is rendered once per page; multiple confirm buttons can
+   drive it by setting data attributes before opening.
+*@
+<div class="modal fade" id="sasConfirmModal" tabindex="-1" aria-hidden="true" aria-labelledby="sasConfirmTitle">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="sasConfirmTitle" data-i18n="common.confirm">تأیید</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" data-i18n-attrs="aria-label=common.close" aria-label="بستن"></button>
+            </div>
+            <div class="modal-body">
+                <p id="sasConfirmMessage" class="mb-0" data-i18n="misc.confirm_delete">آیا مطمئن هستید؟</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" id="sasConfirmCancel" data-i18n="common.cancel">انصراف</button>
+                <button type="button" class="btn btn-primary" id="sasConfirmOk" data-i18n="common.confirm">تأیید</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Text-input modal (single-line prompt), used by the PDF reader etc. -->
+<div class="modal fade" id="sasPromptModal" tabindex="-1" aria-hidden="true" aria-labelledby="sasPromptTitle">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="sasPromptTitle" data-i18n="common.confirm">ورود متن</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" data-i18n-attrs="aria-label=common.close" aria-label="بستن"></button>
+            </div>
+            <div class="modal-body">
+                <textarea id="sasPromptInput" class="form-control" rows="3" maxlength="5000"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" id="sasPromptCancel" data-i18n="common.cancel">انصراف</button>
+                <button type="button" class="btn btn-primary" id="sasPromptOk" data-i18n="common.confirm">تأیید</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Reusable confirmation modal helper
+    (function () {
+        var currentCallback = null;
+        function sasConfirm(opts, cb) {
+            opts = opts || {};
+            var titleEl = document.getElementById('sasConfirmTitle');
+            var msgEl = document.getElementById('sasConfirmMessage');
+            var okBtn = document.getElementById('sasConfirmOk');
+            var cancelBtn = document.getElementById('sasConfirmCancel');
+            if (!titleEl || !msgEl || !okBtn) { if (cb) cb(false); return; }
+            titleEl.textContent = opts.title || (window.i18n ? window.i18n.t('common.confirm') : 'تأیید');
+            msgEl.textContent = opts.message || (window.i18n ? window.i18n.t('misc.confirm_delete') : 'Are you sure?');
+            okBtn.textContent = opts.confirmText || (window.i18n ? window.i18n.t('common.confirm') : 'OK');
+            okBtn.className = 'btn ' + (opts.danger ? 'btn-danger' : 'btn-primary');
+            currentCallback = cb || null;
+            var modalEl = document.getElementById('sasConfirmModal');
+            clearInterval(okBtn._delayTimer);okBtn.disabled=false;
+            if(opts.delaySeconds>0){
+                var remaining=opts.delaySeconds, baseText=okBtn.textContent;okBtn.disabled=true;
+                okBtn.textContent=baseText+' ('+remaining+')';
+                okBtn._delayTimer=setInterval(function(){remaining--;okBtn.textContent=remaining>0?baseText+' ('+remaining+')':baseText;if(remaining<=0){clearInterval(okBtn._delayTimer);okBtn.disabled=false;}},1000);
+            }
+            if (window.bootstrap && bootstrap.Modal) {
+                var m = bootstrap.Modal.getOrCreateInstance(modalEl);
+                m.show();
+            } else {
+                modalEl.classList.add('show');
+                modalEl.style.display = 'block';
+            }
+        }
+        document.addEventListener('DOMContentLoaded', function () {
+            var okBtn = document.getElementById('sasConfirmOk');
+            var cancelBtn = document.getElementById('sasConfirmCancel');
+            var confirmModal=document.getElementById('sasConfirmModal');
+            confirmModal.addEventListener('hidden.bs.modal',()=>{clearInterval(okBtn._delayTimer);okBtn.disabled=false;const cb=currentCallback;currentCallback=null;if(typeof cb==='function')Promise.resolve().then(()=>cb(false)).catch(console.error);});
+            if (okBtn) {
+                okBtn.addEventListener('click', function () {
+                    if(okBtn.disabled)return;
+                    clearInterval(okBtn._delayTimer);
+                    const cb=currentCallback;currentCallback=null;
+                    if(typeof cb==='function')Promise.resolve().then(()=>cb(true)).catch(e=>{console.error(e);window.sasToast?.({type:'danger',message:window.i18n.getLang()==='en'?'The operation could not be completed.':'عملیات انجام نشد.'});});
+                    var modalEl = document.getElementById('sasConfirmModal');
+                    if (window.bootstrap && bootstrap.Modal) {
+                        var m = bootstrap.Modal.getInstance(modalEl);
+                        if (m) m.hide();
+                    } else {
+                        modalEl.classList.remove('show');
+                        modalEl.style.display = 'none';
+                    }
+                });
+            }
+            if (cancelBtn) {
+                cancelBtn.addEventListener('click', function () {
+                    if (typeof currentCallback === 'function') {
+                        try { currentCallback(false); } catch (e) {}
+                    }
+                    currentCallback = null;
+                });
+            }
+        });
+        window.sasConfirm = sasConfirm;
+    })();
+
+    // Text-prompt modal helper: sasPrompt({title, placeholder, confirmText}, cb(text|null))
+    (function () {
+        var currentCallback = null;
+        function sasPrompt(opts, cb) {
+            opts = opts || {};
+            var titleEl = document.getElementById('sasPromptTitle');
+            var inputEl = document.getElementById('sasPromptInput');
+            var okBtn = document.getElementById('sasPromptOk');
+            var cancelBtn = document.getElementById('sasPromptCancel');
+            if (!titleEl || !inputEl || !okBtn) { if (cb) cb(null); return; }
+            titleEl.textContent = opts.title || '';
+            inputEl.value = '';
+            if (opts.placeholder) inputEl.setAttribute('placeholder', opts.placeholder);
+            else inputEl.removeAttribute('placeholder');
+            okBtn.textContent = opts.confirmText || (window.i18n ? window.i18n.t('common.confirm') : 'OK');
+            currentCallback = cb || null;
+            var modalEl = document.getElementById('sasPromptModal');
+            var m = window.bootstrap ? bootstrap.Modal.getOrCreateInstance(modalEl) : null;
+            if (m) m.show();
+            else { modalEl.classList.add('show'); modalEl.style.display = 'block'; }
+            setTimeout(function () { inputEl.focus(); }, 250);
+        }
+        document.addEventListener('DOMContentLoaded', function () {
+            var modalEl = document.getElementById('sasPromptModal');
+            var inputEl = document.getElementById('sasPromptInput');
+            modalEl.addEventListener('hidden.bs.modal',()=>{currentCallback=null;});
+            function close() {
+                var m = window.bootstrap ? bootstrap.Modal.getInstance(modalEl) : null;
+                if (m) m.hide(); else { modalEl.classList.remove('show'); modalEl.style.display = 'none'; }
+            }
+            document.getElementById('sasPromptOk').addEventListener('click', function () {
+                var v = inputEl.value;
+                var cb = currentCallback; currentCallback = null;
+                close();
+                if (typeof cb === 'function') { try { cb(v); } catch (e) { console.error(e); } }
+            });
+            document.getElementById('sasPromptCancel').addEventListener('click', function () {
+                currentCallback = null; close();
+            });
+        });
+        window.sasPrompt = sasPrompt;
+    })();
+</script>

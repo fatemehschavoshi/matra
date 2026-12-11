@@ -1,0 +1,75 @@
+@page
+@model Matra.Pages.Admin.Users.IndexModel
+@{
+    ViewData["Title"] = "page.users::مدیریت کاربران";
+    ViewData["Breadcrumb"] = new Tuple<string, string?>[]
+        {
+            new Tuple<string, string?>("page.home::صفحه اصلی", "/"),
+            new Tuple<string, string?>("page.admin_dashboard::داشبورد مدیریت", "/admin/dashboard"),
+            new Tuple<string, string?>("page.users::مدیریت کاربران", null),
+        };
+    Layout = "~/Pages/Shared/_AdminLayout.cshtml";
+}
+@* Requirement: FR-04, FR-05, BR-40, BR-41 (bilingual; paginated table with
+   the registration date column per spec 5.2). *@
+
+<div class="container-fluid">
+    <form id="demoAdminToken" method="post" hidden>@Html.AntiForgeryToken()</form>
+    <div class="page-header">
+        <div>
+            <h1 class="page-title" data-i18n="page.users">مدیریت کاربران و نقش‌ها</h1>
+            <p class="page-subtitle" data-i18n="admin.users_subtitle">فعال/غیرفعال‌سازی حساب‌ها و مدیریت نقش استاد.</p>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="app-card p-3 mb-4">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <input type="text" id="searchUser" class="form-control"
+                       data-i18n-attrs="placeholder=form.search_users" placeholder="جستجو در نام یا ایمیل..." />
+            </div>
+            <div class="col-md-3">
+                <select id="roleFilter" class="form-select" data-i18n-attrs="aria-label=filter.all_roles" aria-label="فیلتر نقش">
+                    <option value="all" data-i18n="filter.all_roles">همه نقش‌ها</option>
+                    <option value="Student" data-i18n="role.Student">دانشجو</option>
+                    <option value="Supervisor" data-i18n="role.Supervisor">استاد</option>
+                    <option value="Administrator" data-i18n="role.Administrator">مدیر</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select id="statusFilter" class="form-select" data-i18n-attrs="aria-label=filter.all_status" aria-label="فیلتر وضعیت">
+                    <option value="all" data-i18n="filter.all_status">همه وضعیت‌ها</option>
+                    <option value="active" data-i18n="filter.active">فعال</option>
+                    <option value="inactive" data-i18n="filter.inactive">غیرفعال</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Users Table -->
+    <div class="app-card p-4">
+        <div class="table-responsive"><table class="table table-hover">
+            <thead>
+                <tr>
+                    <th data-i18n="common.name">نام</th>
+                    <th data-i18n="common.email">ایمیل</th>
+                    <th data-i18n="common.role">نقش</th>
+                    <th data-i18n="common.status">وضعیت</th>
+                    <th data-i18n="admin.registered_at">تاریخ ثبت‌نام</th>
+                    <th data-i18n="common.actions">عملیات</th>
+                </tr>
+            </thead>
+            <tbody id="usersTableBody">
+                <tr><td colspan="6" class="text-center py-4 text-secondary" data-i18n="common.loading">در حال بارگذاری...</td></tr>
+            </tbody>
+        </table></div>
+    </div>
+    <nav aria-label="Pagination" class="d-flex justify-content-center py-3">
+        <ul class="pagination mb-0" id="usersPagination"></ul>
+    </nav>
+</div>
+
+@section Scripts {
+    <script src="~/js/features/admin-users.js"></script>
+}

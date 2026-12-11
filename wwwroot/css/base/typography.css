@@ -1,0 +1,177 @@
+/* ============================================================
+   typography.css — Vazirmatn (fa) + Manrope (en), MatDash Pro scale
+   ============================================================ */
+html, body {
+    min-height: 100vh;
+}
+
+body {
+    font-family: var(--font-fa);
+    background-color: var(--bg-body);
+    color: var(--text-primary);
+    transition: background-color var(--transition-normal), color var(--transition-normal);
+    line-height: var(--lh-normal);
+    font-size: var(--fs-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+/* English: switch to Manrope */
+html[lang="en"] body { font-family: var(--font-en); }
+html[lang="en"] .form-control,
+html[lang="en"] .form-select,
+html[lang="en"] .btn,
+html[lang="en"] .badge,
+html[lang="en"] .nav-link {
+    font-family: var(--font-en);
+}
+
+[dir="rtl"] .form-control,
+[dir="rtl"] .form-select,
+[dir="rtl"] .btn,
+[dir="rtl"] .badge,
+[dir="rtl"] .nav-link {
+    font-family: var(--font-fa);
+}
+
+/* Headings — MatDash Pro hierarchy */
+h1, h2, h3, h4, h5, h6 {
+    color: var(--text-primary);
+    font-weight: var(--fw-bold);
+    line-height: var(--lh-snug);
+    margin: 0;
+}
+
+h1, .h1 { font-size: var(--fs-page-title); font-weight: var(--fw-extrabold); letter-spacing: -0.02em; }
+h2, .h2 { font-size: var(--fs-section); font-weight: var(--fw-bold); }
+h3, .h3 { font-size: 1.25rem; font-weight: var(--fw-bold); }
+h4, .h4 { font-size: var(--fs-card-title); font-weight: var(--fw-semibold); }
+h5, .h5 { font-size: 1rem; font-weight: var(--fw-semibold); }
+h6, .h6 { font-size: 0.875rem; font-weight: var(--fw-semibold); color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* Hero title */
+.display-hero,
+.hero-title {
+    font-size: var(--fs-hero);
+    font-weight: var(--fw-extrabold);
+    line-height: var(--lh-tight);
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+}
+
+/* Page title */
+.page-title {
+    font-size: var(--fs-page-title);
+    font-weight: var(--fw-bold);
+    color: var(--text-primary);
+    line-height: var(--lh-snug);
+}
+
+/* Section title */
+.section-title {
+    font-size: var(--fs-section);
+    font-weight: var(--fw-bold);
+    color: var(--text-primary);
+}
+
+/* Card title */
+.card-title {
+    font-size: var(--fs-card-title);
+    font-weight: var(--fw-semibold);
+    color: var(--text-primary);
+}
+
+/* Stat number — big bold for KPI cards */
+.stat-number {
+    font-size: var(--fs-stat);
+    font-weight: var(--fw-extrabold);
+    color: var(--text-primary);
+    line-height: 1;
+    letter-spacing: -0.02em;
+}
+
+/* Body / lead text */
+.lead { font-size: 1.125rem; line-height: var(--lh-relaxed); color: var(--text-secondary); font-weight: var(--fw-regular); }
+.lead-2 { font-size: 1.15rem; line-height: var(--lh-relaxed); color: var(--text-secondary); }
+
+p { margin: 0 0 var(--space-3) 0; }
+
+a {
+    color: var(--brand-primary);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+}
+a:hover {
+    color: var(--brand-primary-dark);
+    text-decoration: underline;
+}
+
+.text-secondary { color: var(--text-secondary) !important; }
+.text-tertiary  { color: var(--text-tertiary) !important; }
+.text-muted     { color: var(--text-tertiary) !important; }
+
+/* Brand-colored highlight keyword for titles */
+.text-brand,
+.highlight,
+.accent {
+    color: var(--brand-primary);
+    font-weight: var(--fw-extrabold);
+}
+
+.text-gradient {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+}
+
+/* LTR text within RTL contexts (numbers, code, latin) */
+.font-en,
+.text-ltr {
+    font-family: var(--font-en) !important;
+    direction: ltr !important;
+    unicode-bidi: isolate;
+    display: inline-block;
+}
+
+/* Code & pre */
+code, pre, kbd, samp {
+    font-family: var(--font-mono);
+    direction: ltr;
+    text-align: left;
+}
+code {
+    background: var(--bg-muted);
+    color: var(--brand-primary);
+    padding: 2px 6px;
+    border-radius: var(--radius-xs);
+    font-size: 0.85em;
+}
+pre {
+    background: var(--bg-muted);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: var(--space-4);
+    overflow-x: auto;
+}
+
+/* Small text utilities */
+.small, small { font-size: var(--fs-sm); }
+.fs-7 { font-size: var(--fs-sm) !important; }
+.fs-8 { font-size: var(--fs-xs) !important; }
+
+/* Font weight utilities */
+.fw-regular { font-weight: var(--fw-regular) !important; }
+.fw-medium  { font-weight: var(--fw-medium) !important; }
+.fw-600 { font-weight: var(--fw-semibold) !important; }
+.fw-700 { font-weight: var(--fw-bold) !important; }
+.fw-800 { font-weight: var(--fw-extrabold) !important; }
+.fw-900 { font-weight: 900 !important; }
+
+/* Letter spacing helpers */
+.ls-tight  { letter-spacing: -0.01em; }
+.ls-normal { letter-spacing: 0; }
+.ls-wide   { letter-spacing: 0.04em; }
+.ls-wider  { letter-spacing: 0.08em; text-transform: uppercase; }

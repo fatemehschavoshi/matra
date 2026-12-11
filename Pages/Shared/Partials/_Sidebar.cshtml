@@ -1,0 +1,149 @@
+@* Requirement: Stage 13 — Shared partial: Sidebar
+   Reads ViewData["SidebarRole"] = "researcher" | "admin" to render appropriate links.
+   Brand block shows the Matra logo + «مترا» + role subtitle (bilingual).
+   Supervisor-only links are shown when the logged-in user has the role. *@
+@{
+    var role = (ViewData["SidebarRole"] as string) ?? "researcher";
+    var subKey = role == "admin" ? "nav.admin_panel" : "nav.researcher_panel";
+    var subDefault = role == "admin" ? "پنل مدیریت" : "پنل پژوهشگر";
+    ViewData["LogoSize"] = 34;
+}
+
+<aside class="app-sidebar" id="sasSidebar">
+    <div class="sidebar-heading">
+        <button type="button" class="icon-btn sidebar-close d-lg-none" data-sidebar-close data-i18n-attrs="aria-label=aria.close_menu"><i class="bi bi-x-lg"></i></button>
+        <h4>
+            @await Html.PartialAsync("~/Pages/Shared/Partials/_BrandLogo.cshtml", ViewData)
+            <span data-i18n="app.name">مترا</span>
+        </h4>
+        <small data-i18n="@subKey">@subDefault</small>
+    </div>
+
+    <ul class="sidebar-nav">
+        @if (role == "researcher")
+        {
+            
+            <li><a class="nav-link" href="/researcher/dashboard" data-nav="researcher-dashboard"><i class="bi bi-speedometer2"></i><span data-i18n="nav.dashboard">داشبورد</span></a></li>
+            <li class="sidebar-group"><details><summary data-i18n="menu.research"><i class="bi bi-journals" aria-hidden="true"></i> مقالات</summary><ul class="sidebar-subnav">
+            <li><a class="nav-link" href="/researcher/articles" data-nav="researcher-articles"><i class="bi bi-journal-text"></i><span data-i18n="nav.articles">کتابخانه مقالات</span></a></li>
+            <li><a class="nav-link" href="/researcher/articles/create" data-nav="researcher-articles-create"><i class="bi bi-plus-square"></i><span data-i18n="nav.articles_create">ثبت مقاله جدید</span></a></li>
+            <li><a class="nav-link" href="/researcher/articles/archive" data-nav="researcher-articles-archive"><i class="bi bi-archive"></i><span data-i18n="nav.archive">آرشیو مقالات</span></a></li>
+            </ul></details></li>
+            <li class="sidebar-group"><details><summary data-i18n="menu.studies"><i class="bi bi-book-half" aria-hidden="true"></i> مطالعات</summary><ul class="sidebar-subnav">
+            <li><a class="nav-link" href="/researcher/studies" data-nav="researcher-studies"><i class="bi bi-book-half"></i><span data-i18n="nav.studies">مطالعات من</span></a></li>
+            <li><a class="nav-link" href="/researcher/studies/history" data-nav="researcher-studies-history"><i class="bi bi-clock-history"></i><span data-i18n="page.study_history">تاریخچه مطالعات</span></a></li>
+
+            </ul></details></li>
+            <li class="sidebar-group"><details><summary data-i18n="menu.collaboration"><i class="bi bi-people" aria-hidden="true"></i> همکاری</summary><ul class="sidebar-subnav">
+            <li><a class="nav-link" href="/researcher/sharing" data-nav="researcher-sharing"><i class="bi bi-share"></i><span data-i18n="nav.sharing">اشتراک‌گذاری</span></a></li>
+            <li><a class="nav-link" href="/researcher/reviewgrants" data-nav="researcher-reviewgrants"><i class="bi bi-key"></i><span data-i18n="nav.review_grants">مجوزهای بررسی</span></a></li>
+
+            </ul></details></li>
+            <li class="sidebar-section-title sas-supervisor-only" style="display:none;" data-i18n="nav.supervisor_reviews">بررسی‌های استاد</li>
+            <li class="sas-supervisor-only" style="display:none;"><a class="nav-link" href="/supervisor/reviews" data-nav="supervisor-reviews"><i class="bi bi-clipboard-check"></i><span data-i18n="nav.supervisor_reviews">بررسی‌های استاد</span></a></li>
+
+            <li class="sidebar-section-title" data-i18n="nav.account">حساب کاربری</li>
+            <li><a class="nav-link" href="#" data-sas-open-settings="1" data-nav="settings"><i class="bi bi-gear"></i><span data-i18n="nav.settings">تنظیمات</span></a></li>
+            <li><a class="nav-link" href="/account/profile" data-nav="profile"><i class="bi bi-person"></i><span data-i18n="nav.profile">پروفایل</span></a></li>
+            <li class="sidebar-divider"></li>
+            <li>
+                    <form method="post" asp-page="/Account/Logout">
+                        <button type="submit" class="nav-link text-danger w-100 text-start bg-transparent border-0">
+                            <i class="bi bi-box-arrow-right"></i><span data-i18n="nav.logout">خروج</span>
+                        </button>
+                    </form>
+                </li>
+        }
+        else
+        {
+            <li class="sidebar-section-title" data-i18n="nav.admin_panel">پنل مدیریت</li>
+            <li><a class="nav-link" href="/admin/dashboard" data-nav="admin-dashboard"><i class="bi bi-speedometer2"></i><span data-i18n="nav.dashboard">داشبورد</span></a></li>
+            <li><a class="nav-link" href="/admin/users" data-nav="admin-users"><i class="bi bi-people"></i><span data-i18n="nav.users">مدیریت کاربران</span></a></li>
+            <li><a class="nav-link" href="/admin/categories" data-nav="admin-categories"><i class="bi bi-tags"></i><span data-i18n="nav.categories">دسته‌بندی‌ها</span></a></li>
+
+            <li class="sidebar-group"><details><summary data-i18n="nav.reports"><i class="bi bi-bar-chart" aria-hidden="true"></i> گزارش‌ها</summary><ul class="sidebar-subnav">
+            <li><a class="nav-link" href="/admin/reports" data-nav="admin-reports"><i class="bi bi-bar-chart-line"></i><span data-i18n="nav.reports">گزارش‌ها</span></a></li>
+            <li><a class="nav-link" href="/admin/reports/users" data-nav="admin-reports-users"><i class="bi bi-people"></i><span data-i18n="nav.report_users">گزارش کاربران</span></a></li>
+            <li><a class="nav-link" href="/admin/reports/articles" data-nav="admin-reports-articles"><i class="bi bi-journal-text"></i><span data-i18n="nav.report_articles">گزارش مقالات</span></a></li>
+            <li><a class="nav-link" href="/admin/reports/studies" data-nav="admin-reports-studies"><i class="bi bi-book-half"></i><span data-i18n="nav.report_studies">گزارش مطالعات</span></a></li>
+            <li><a class="nav-link" href="/admin/reports/collaboration" data-nav="admin-reports-collaboration"><i class="bi bi-share"></i><span data-i18n="nav.report_collaboration">گزارش اشتراک</span></a></li>
+
+            </ul></details></li>
+            <li class="sidebar-section-title" data-i18n="nav.account">حساب کاربری</li>
+            <li><a class="nav-link" href="#" data-sas-open-settings="1" data-nav="settings"><i class="bi bi-gear"></i><span data-i18n="nav.settings">تنظیمات</span></a></li>
+            <li><a class="nav-link" href="/account/profile" data-nav="profile"><i class="bi bi-person"></i><span data-i18n="nav.profile">پروفایل</span></a></li>
+            <li class="sidebar-divider"></li>
+            <li>
+                    <form method="post" asp-page="/Account/Logout">
+                        <button type="submit" class="nav-link text-danger w-100 text-start bg-transparent border-0">
+                            <i class="bi bi-box-arrow-right"></i><span data-i18n="nav.logout">خروج</span>
+                        </button>
+                    </form>
+                </li>
+        }
+    </ul>
+</aside>
+
+<script>
+    // Sidebar init: active link + role-based visibility + mobile drawer toggle
+    (function () {
+        async function initSidebar() {
+            var path = window.location.pathname.toLowerCase();
+            var links = document.querySelectorAll('#sasSidebar .nav-link[data-nav]');
+            // Activate only the LONGEST matching href so nested routes
+            // (e.g. /researcher/articles/archive) don't light up /researcher/articles too.
+            var bestLen = -1;
+            links.forEach(function (a) {
+                var href = (a.getAttribute('href') || '').toLowerCase();
+                var match = href === path || (href !== '/' && href && path.indexOf(href + '/') === 0);
+                if (match && href.length > bestLen) bestLen = href.length;
+            });
+            links.forEach(function (a) {
+                var href = (a.getAttribute('href') || '').toLowerCase();
+                var match = href === path || (href !== '/' && href && path.indexOf(href + '/') === 0);
+                a.classList.toggle('active', match && href.length === bestLen);
+            });
+
+            // Role visibility follows the server session, independent of network or data initialization.
+            if(window.SAS_BOOT?.role==='Supervisor')document.querySelectorAll('#sasSidebar .sas-supervisor-only').forEach(el=>el.style.display='');
+
+            // Mobile navigation: one backdrop, explicit close, resize cleanup.
+            document.querySelectorAll('#sasSidebar details').forEach(function(d){
+                const key='matra_menu_'+(window.SAS_BOOT?.uid||'')+'_'+d.querySelector('summary')?.dataset.i18n;
+                try{d.open=!!d.querySelector('.active')||localStorage.getItem(key)==='1';}catch(e){d.open=!!d.querySelector('.active');}
+                d.addEventListener('toggle',()=>{try{localStorage.setItem(key,d.open?'1':'0');}catch(e){}});
+            });
+            var sb=document.getElementById('sasSidebar');
+            var toggles=document.querySelectorAll('[data-sidebar-toggle]');
+            var lastToggle=null;
+            function closeDrawer(restore) {
+                sb.classList.remove('show'); document.body.classList.remove('sas-drawer-open');
+                document.querySelectorAll('.sidebar-backdrop').forEach(x=>x.remove());
+                toggles.forEach(x=>x.setAttribute('aria-expanded','false'));
+                if(restore && lastToggle)lastToggle.focus();
+            }
+            toggles.forEach(function(btn){
+                btn.setAttribute('aria-controls','sasSidebar');btn.setAttribute('aria-expanded','false');
+                btn.addEventListener('click',function(){
+                    if(matchMedia('(min-width: 992px)').matches){window.settings.setSidebarMode(window.settings.getCurrent().sidebarMode==='mini'?'full':'mini');btn.setAttribute('aria-expanded',String(window.settings.getCurrent().sidebarMode==='full'));return;}
+                    if(sb.classList.contains('show'))return closeDrawer(true);
+                    lastToggle=btn;sb.classList.add('show');document.body.classList.add('sas-drawer-open');
+                    btn.setAttribute('aria-expanded','true');
+                    var back=document.createElement('div');back.className='sidebar-backdrop';
+                    back.addEventListener('click',()=>closeDrawer(true));document.body.appendChild(back);
+                    sb.querySelector('a,button,summary')?.focus();
+                });
+            });
+            sb.querySelector("[data-sidebar-close]")?.addEventListener("click",()=>closeDrawer(true));
+            document.addEventListener('keydown',e=>{if(!sb.classList.contains('show'))return;if(e.key==='Escape'){closeDrawer(true);return;}
+                if(e.key==='Tab'){const nodes=Array.from(sb.querySelectorAll('a[href],button,summary,input')).filter(x=>!x.disabled&&x.getClientRects().length);if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&(document.activeElement===first||!sb.contains(document.activeElement))){e.preventDefault();last.focus();}else if(!e.shiftKey&&(document.activeElement===last||!sb.contains(document.activeElement))){e.preventDefault();first.focus();}}
+            });
+            matchMedia('(min-width: 992px)').addEventListener('change',()=>closeDrawer(false));
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initSidebar);
+        } else {
+            initSidebar();
+        }
+    })();
+</script>

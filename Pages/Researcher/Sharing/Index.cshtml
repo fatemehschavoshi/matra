@@ -1,0 +1,319 @@
+@page
+@model Matra.Pages.Researcher.Sharing.IndexModel
+@{
+    ViewData["Title"] = "page.sharing::مدیریت اشتراک‌گذاری";
+    ViewData["Breadcrumb"] = new Tuple<string, string?>[]
+        {
+            new Tuple<string, string?>("page.home::صفحه اصلی", "/"),
+            new Tuple<string, string?>("page.researcher_dashboard::داشبورد پژوهشگر", "/researcher/dashboard"),
+            new Tuple<string, string?>("page.sharing::مدیریت اشتراک‌گذاری", null),
+        };
+    Layout = "~/Pages/Shared/_ResearcherLayout.cshtml";
+}
+@* Requirement: FR-23, FR-24, FR-25 — share articles with view/comment permission,
+   revoke shares, and update permissions. BR-21..BR-24. Three tabs per spec 12:
+   received · sent · sent-history (owner's revoked periods). *@
+
+<div class="container-fluid">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title" data-i18n="page.sharing">مدیریت اشتراک‌گذاری</h1>
+            <p class="page-subtitle" data-i18n="sharing.subtitle">مدیریت اشتراک‌های ارسالی و دریافتی مقالات.</p>
+        </div>
+    </div>
+
+    <!-- Tabs (spec 12.1): دریافتی / ارسالی / سوابق ارسالی -->
+    <ul class="nav nav-tabs mb-4" id="sharingTabs">
+        <li class="nav-item"><button class="nav-link" type="button" data-tab="received" data-i18n="sharing.received">اشتراک‌های دریافتی</button></li>
+        <li class="nav-item"><button class="nav-link active" type="button" data-tab="sent" data-i18n="sharing.sent">اشتراک‌های ارسالی</button></li>
+        <li class="nav-item"><button class="nav-link" type="button" data-tab="history" data-i18n="sharing.history_title">سوابق ارسالی</button></li>
+    </ul>
+
+    <div class="row g-4" id="sharingContent">
+        <!-- Sent shares (default tab) -->
+        <div class="col-lg-7" id="sentCol">
+            <div class="app-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0" data-i18n="sharing.sent">اشتراک‌های ارسالی</h5>
+                    <button type="button" class="btn btn-primary btn-sm" id="newShareBtn">
+                        <i class="bi bi-plus-lg me-1"></i><span data-i18n="sharing.new">ایجاد اشتراک جدید</span>
+                    </button>
+                </div>
+                <div id="sentSharesList"></div>
+            </div>
+        </div>
+
+        <!-- Received shares -->
+        <div class="col-lg-5" id="receivedCol">
+            <div class="app-card p-4 h-100">
+                <h5 class="fw-bold mb-3" data-i18n="sharing.received">اشتراک‌های دریافتی</h5>
+                <div id="receivedSharesList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sent history (owner's revoked periods — spec 12.1 tab 3) -->
+    <div class="app-card p-4" id="historyCol" style="display:none;">
+        <h5 class="fw-bold mb-3" data-i18n="sharing.history_title">سوابق ارسالی</h5>
+        <p class="small text-secondary" data-i18n="sharing.history_note">دوره‌های لغوشده مقالات شما؛ گفت‌وگوی آن دوره برای گیرنده قابل بازیابی نیست اما با اشتراک مجدد، دوره‌ای مستقل ایجاد می‌شود.</p>
+        <div id="sentHistoryList"></div>
+    </div>
+</div>
+
+<!-- New share modal -->
+<div class="modal fade" id="newShareModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" data-i18n="sharing.new">ایجاد اشتراک جدید</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" data-i18n-attrs="aria-label=common.close" aria-label="بستن"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label" data-i18n="common.article">مقاله</label>
+                    <select id="shareArticleSelect" class="form-select"></select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" data-i18n="form.recipient">گیرنده</label>
+                    <select id="shareRecipientSelect" class="form-select"></select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" data-i18n="form.permission">سطح دسترسی</label>
+                    <select id="sharePermissionSelect" class="form-select">
+                        <option value="View" data-i18n="share.permission.View">فقط مشاهده</option>
+                        <option value="ViewComment" data-i18n="share.permission.ViewComment">مشاهده و نظر</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" data-i18n="common.cancel">انصراف</button>
+                <button type="button" class="btn btn-primary" id="submitShareBtn">
+                    <i class="bi bi-share me-1"></i><span data-i18n="btn.share">اشتراک‌گذاری</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/core/url-tabs.js" defer></script>
+    <script>
+        // FR-23..FR-25 — sharing manager
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!window.db) return;
+            await window.db.init();
+            var userId = window.db.getCurrentUserId();
+            var t = window.i18n ? window.i18n.t.bind(window.i18n) : function (k, fb) { return fb || k; };
+            var fd = window.i18n && window.i18n.formatDate ? window.i18n.formatDate.bind(window.i18n) : function (d) { return new Date(d).toLocaleDateString(); };
+
+            // ---- tab routing (spec 12.1): received | sent | history ----
+            function showTab(name) {
+                document.querySelectorAll('#sharingTabs .nav-link').forEach(function (b) {
+                    b.classList.toggle('active', b.getAttribute('data-tab') === name);
+                });
+                document.getElementById('sentCol').style.display = (name === 'sent') ? '' : 'none';
+                document.getElementById('receivedCol').style.display = (name === 'received') ? '' : 'none';
+                document.getElementById('historyCol').style.display = (name === 'history') ? '' : 'none';
+                if (name === 'received') renderReceived();
+                if (name === 'sent') renderSent();
+                if (name === 'history') renderSentHistory();
+                var p = new URLSearchParams(window.location.search); p.set('tab', name);
+                history.replaceState(null, '', window.location.pathname + '?' + p.toString());
+            }
+            document.querySelectorAll('#sharingTabs .nav-link').forEach(function (b) {
+                b.addEventListener('click', function () { showTab(b.getAttribute('data-tab')); });
+            });
+            var initialTab = new URLSearchParams(window.location.search).get('tab');
+            showTab(['received', 'sent', 'history'].indexOf(initialTab) >= 0 ? initialTab : 'sent');
+
+            // ---- sent history: owner's revoked periods (spec 12.1 tab 3) ----
+            function renderSentHistory() {
+                var past = window.db.getSentShares(userId).filter(function (s) { return !!s.revokedAt; })
+                    .sort(function (a, b) { return new Date(b.revokedAt) - new Date(a.revokedAt); });
+                var list = document.getElementById('sentHistoryList');
+                list.innerHTML = '';
+                if (past.length === 0) {
+                    list.innerHTML = '<p class="text-secondary text-center py-3 mb-0">' + t('sharing.no_history', 'دوره لغوشده‌ای وجود ندارد.') + '</p>';
+                    return;
+                }
+                past.forEach(function (s) {
+                    var item = document.createElement('div');
+                    item.className = 'border-bottom pb-3 mb-3';
+                    item.innerHTML =
+                        '<div class="d-flex justify-content-between align-items-start flex-wrap gap-2">' +
+                            '<div>' +
+                                '<strong>' + escapeHtml(s.articleTitle || '—') + '</strong> ' +
+                                '<span class="badge status-badge-primary ms-1">' + escapeHtml(t('share.permission.' + s.permission, s.permission)) + '</span>' +
+                                '<div class="small text-secondary">' + escapeHtml(t('sharing.recipient', 'گیرنده')) + ': ' + escapeHtml(s.recipientName) + '</div>' +
+                                '<div class="small text-secondary">' + escapeHtml(fd(s.sharedAt)) + ' ← ' + escapeHtml(fd(s.revokedAt)) + '</div>' +
+                            '</div>' +
+                            '<div class="d-flex flex-column gap-1 align-items-end">' +
+                                '<span class="badge status-badge-neutral"><i class="bi bi-slash-circle me-1"></i>' + t('sharing.revoked', 'لغوشده') + '</span>' +
+                                '<a class="small" href="' + window.sasRoute('articleSharing', s.articleId) + '"><i class="bi bi-gear me-1"></i>' + t('sharing.manage', 'مدیریت اشتراک مقاله') + '</a>' +
+                            '</div>' +
+                        '</div>';
+                    list.appendChild(item);
+                });
+            }
+
+            function renderSent() {
+                var shares = window.db.getSentShares(userId);
+                var list = document.getElementById('sentSharesList');
+                list.innerHTML = '';
+                if (shares.length === 0) {
+                    list.innerHTML = '<p class="text-secondary text-center py-3">' + t('empty.shares', 'No shares found.') + '</p>';
+                    return;
+                }
+                shares.forEach(function (s) {
+                    var revoked = !!s.revokedAt;
+                    var item = document.createElement('div');
+                    item.className = 'border-bottom pb-3 mb-3';
+                    item.innerHTML =
+                        '<div class="d-flex justify-content-between align-items-start">' +
+                          '<div>' +
+                            '<strong>' + escapeHtml(s.articleTitle || '—') + '</strong>' +
+                            '<div class="small text-secondary">' + escapeHtml(s.recipientName || '—') + '</div>' +
+                            '<div class="small text-secondary">' + ((window.i18n && window.i18n.formatDate) ? window.i18n.formatDate(s.sharedAt) : new Date(s.sharedAt).toLocaleDateString()) + '</div>' +
+                          '</div>' +
+                          '<div class="d-flex align-items-center gap-2">' +
+                            '<span class="badge ' + (revoked ? 'status-badge-neutral' : 'status-badge-success') + '">' + (revoked ? t('sharing.revoked','Revoked') : t('sharing.active','Active')) + '</span>' +
+                            '<span class="badge status-badge-primary">' + escapeHtml(t('share.permission.' + s.permission, s.permission)) + '</span>' +
+                          '</div>' +
+                        '</div>' +
+                        // P-23: per-article sharing management (create/level/revoke/history)
+                        '<a class="small d-inline-block mt-2" href="' + window.sasRoute('articleSharing', s.articleId) + '"><i class="bi bi-gear me-1"></i>' + t('sharing.manage','مدیریت اشتراک مقاله') + '</a>';
+                    if (!revoked) {
+                        var actions = document.createElement('div');
+                        actions.className = 'mt-2 d-flex gap-2';
+
+                        var permBtn = document.createElement('button');
+                        permBtn.className = 'btn btn-sm btn-outline-secondary';
+                        permBtn.innerHTML = '<i class="bi bi-pencil me-1"></i>' + t('common.edit', 'Edit');
+                        permBtn.addEventListener('click', function () {
+                            window.sasChooseSharePermission(s.permission, function(next){
+                                if(next && next!==s.permission && window.db.updateSharePermission(s.id,next)){renderSent();if(window.sasToast)window.sasToast({type:'success',message:t('toast.saved','Saved')});}
+                            });
+                        });
+                        actions.appendChild(permBtn);
+
+                        var revokeBtn = document.createElement('button');
+                        revokeBtn.className = 'btn btn-sm btn-outline-danger';
+                        revokeBtn.innerHTML = '<i class="bi bi-x-circle me-1"></i>' + t('btn.revoke','Revoke');
+                        revokeBtn.addEventListener('click', function () {
+                            window.sasConfirm({
+                                title: t('btn.revoke','Revoke'),
+                                message: t('sharing.confirm_revoke','The recipient loses article and discussion access; their personal notes remain.'),
+                                delaySeconds: 3,
+                                danger: true,
+                                confirmText: t('btn.revoke','Revoke')
+                            }, function (ok) {
+                                if (ok && window.db.revokeShare(s.id)) {
+                                    renderSent();
+                                    if (window.sasToast) window.sasToast({ type: 'success', message: t('toast.share_revoked','Revoked') });
+                                }
+                            });
+                        });
+                        actions.appendChild(revokeBtn);
+                        item.appendChild(actions);
+                    }
+                    list.appendChild(item);
+                });
+            }
+
+            function renderReceived() {
+                var shares = window.db.getReceivedShares(userId);
+                var list = document.getElementById('receivedSharesList');
+                list.innerHTML = '';
+                if (shares.length === 0) {
+                    list.innerHTML = '<p class="text-secondary text-center py-3">' + t('empty.shares','No shares.') + '</p>';
+                    return;
+                }
+                shares.forEach(function (s) {
+                    var active = !s.revokedAt;
+                    var item = document.createElement('div');
+                    item.className = 'border-bottom pb-2 mb-2';
+                    item.innerHTML =
+                        '<div class="d-flex justify-content-between align-items-center">' +
+                          '<div>' +
+                            '<strong>' + escapeHtml(s.articleTitle || '—') + '</strong>' +
+                            '<div class="small text-secondary">' + escapeHtml(t('share.permission.' + s.permission, s.permission)) + '</div>' +
+                          '</div>' +
+                          '<span class="badge ' + (active ? 'status-badge-success' : 'status-badge-neutral') + '">' + (active ? t('sharing.active','Active') : t('sharing.revoked','Revoked')) + '</span>' +
+                        '</div>';
+                    if (active) {
+                        var link = document.createElement('a');
+                        link.href = window.sasRoute('articleDetails', s.articleId);
+                        link.className = 'small d-inline-block mt-1';
+                        link.textContent = t('btn.open_reader','Open');
+                        item.appendChild(link);
+                    }
+                    list.appendChild(item);
+                });
+            }
+
+            function openNewShareModal() {
+                var artSel = document.getElementById('shareArticleSelect');
+                var recSel = document.getElementById('shareRecipientSelect');
+                artSel.innerHTML = '';
+                recSel.innerHTML = '';
+
+                // Articles owned by the current user (not deleted/archived)
+                var articles = window.db.data.articles.filter(function (a) {
+                    return a.ownerUserId === userId && !a.isDeleted && !a.isArchived;
+                });
+                articles.forEach(function (a) {
+                    var opt = document.createElement('option');
+                    opt.value = a.id; opt.textContent = a.title;
+                    artSel.appendChild(opt);
+                });
+
+                var recipients = window.db.getActiveStudents();
+                recipients.forEach(function (u) {
+                    var opt = document.createElement('option');
+                    opt.value = u.id; opt.textContent = u.displayName + ' (' + u.email + ')';
+                    recSel.appendChild(opt);
+                });
+
+                // Pre-select article from query string (?articleId=…)
+                @if (Model.ArticleId.HasValue)
+                {
+                    <text>artSel.value = "@Model.ArticleId.Value";</text>
+                }
+
+                if (window.bootstrap) {
+                    bootstrap.Modal.getOrCreateInstance(document.getElementById('newShareModal')).show();
+                }
+            }
+
+            var newBtn = document.getElementById('newShareBtn');
+            if (newBtn) newBtn.addEventListener('click', openNewShareModal);
+            var submitBtn = document.getElementById('submitShareBtn');
+            if (submitBtn) {
+                submitBtn.addEventListener('click', function () {
+                    var artId = document.getElementById('shareArticleSelect').value;
+                    var recId = document.getElementById('shareRecipientSelect').value;
+                    var perm  = document.getElementById('sharePermissionSelect').value;
+                    if (!artId || !recId) {
+                        if (window.sasToast) window.sasToast({ type: 'warning', message: t('error.required_field','Required') });
+                        return;
+                    }
+                    var result = window.db.createShare(parseInt(artId,10), recId, perm);
+                    if (result) {
+                        if (window.bootstrap) bootstrap.Modal.getInstance(document.getElementById('newShareModal')).hide();
+                        renderSent();
+                        if (window.sasToast) window.sasToast({ type: 'success', message: t('toast.share_created','Created') });
+                    } else if (window.sasToast) {
+                        window.sasToast({ type: 'danger', message: t('error.generic','Error') });
+                    }
+                });
+            }
+
+            renderSent();
+            renderReceived();
+
+            function escapeHtml(s) {
+                return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+            }
+        });
+    </script>
+}

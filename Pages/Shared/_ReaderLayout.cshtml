@@ -1,0 +1,19 @@
+@* Requirement: Stage 13 / Task 3 — Reader layout (issue 12)
+   Chrome-free full-height shell for the PDF reader (P-14): no public
+   header/footer, no dashboard sidebar — just the base pipeline and the
+   reading-optimized body. Pages contribute the toolbar + canvas. *@
+@{
+    Layout = "~/Pages/Shared/_BaseLayout.cshtml";
+}
+
+
+@RenderBody()
+
+
+
+@section Styles {
+    @await RenderSectionAsync("Styles", required: false)
+}
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

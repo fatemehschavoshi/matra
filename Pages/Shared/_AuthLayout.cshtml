@@ -1,0 +1,21 @@
+@* Requirement: Stage 13 / Task 3 — Auth layout (issue 12)
+   Shared shell for the split-screen login / register pages. Pages keep
+   their <div class="auth-shell"> markup; this layout only contributes the
+   base pipeline (fonts, i18n, settings, toasts) so the pages shrank to
+   pure content. No public _Header/_Footer here by design (spec §20:
+   authentication pages are centered/split, chrome-free). *@
+@{
+    Layout = "~/Pages/Shared/_BaseLayout.cshtml";
+}
+
+
+@RenderBody()
+
+
+
+@section Styles {
+    @await RenderSectionAsync("Styles", required: false)
+}
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

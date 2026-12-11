@@ -1,0 +1,53 @@
+@* Requirement: Stage 13 — Shared partial: Breadcrumb (bilingual)
+   Usage — each tuple item1 supports the "key::text" convention:
+     ViewData["Breadcrumb"] = new Tuple<string, string?>[] {
+         new Tuple<string, string?>("page.home::صفحه اصلی", "/"),
+         new Tuple<string, string?>("nav.studies::مطالعات من", null)
+     };
+   "key" is emitted as data-i18n so i18n.apply() translates it (and again on
+   every language switch); "text" is the server-rendered Persian fallback.
+*@
+@{
+    var crumbs = ViewData["Breadcrumb"] as IEnumerable<Tuple<string, string?>>;
+    if (crumbs != null)
+    {
+        <nav aria-label="breadcrumb" data-i18n-attrs="aria-label=aria.breadcrumb">
+            <ol class="breadcrumb">
+                @foreach (var c in crumbs)
+                {
+                    var spec = c.Item1 ?? "";
+                    var sepIdx = spec.IndexOf("::");
+                    var key = "";
+                    var text = spec;
+                    if (sepIdx >= 0)
+                    {
+                        key = spec.Substring(0, sepIdx);
+                        text = spec.Substring(sepIdx + 2);
+                    }
+                    if (string.IsNullOrEmpty(c.Item2))
+                    {
+                        if (string.IsNullOrEmpty(key))
+                        {
+                            <li class="breadcrumb-item active" aria-current="page">@text</li>
+                        }
+                        else
+                        {
+                            <li class="breadcrumb-item active" aria-current="page" data-i18n="@key">@text</li>
+                        }
+                    }
+                    else
+                    {
+                        if (string.IsNullOrEmpty(key))
+                        {
+                            <li class="breadcrumb-item"><a href="@c.Item2">@text</a></li>
+                        }
+                        else
+                        {
+                            <li class="breadcrumb-item"><a href="@c.Item2" data-i18n="@key">@text</a></li>
+                        }
+                    }
+                }
+            </ol>
+        </nav>
+    }
+}

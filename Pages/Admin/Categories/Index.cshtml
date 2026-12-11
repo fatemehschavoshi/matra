@@ -1,0 +1,75 @@
+@page
+@{
+    ViewData["Title"] = "page.categories::مدیریت دسته‌بندی‌ها";
+    ViewData["Breadcrumb"] = new Tuple<string, string?>[]
+        {
+            new Tuple<string, string?>("page.home::صفحه اصلی", "/"),
+            new Tuple<string, string?>("page.admin_dashboard::داشبورد مدیریت", "/admin/dashboard"),
+            new Tuple<string, string?>("page.categories::مدیریت دسته‌بندی‌ها", null),
+        };
+    Layout = "~/Pages/Shared/_AdminLayout.cshtml";
+}
+@* Requirement: FR-11, BR-05 (bilingual) *@
+
+<div class="container-fluid">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title" data-i18n="page.categories">مدیریت دسته‌بندی‌های علمی</h1>
+            <p class="page-subtitle" data-i18n="admin.categories_subtitle">دسته‌بندی موضوعی مقالات علمی.</p>
+        </div>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#categoryModal" onclick="openCategoryModal()">
+            <i class="bi bi-plus-lg me-1"></i><span data-i18n="admin.new_category">دسته‌بندی جدید</span>
+        </button>
+    </div>
+
+    <div class="app-card p-3 mb-4">
+        <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="text" id="categorySearch" class="form-control"
+                   data-i18n-attrs="placeholder=admin.search_categories" placeholder="جستجو در دسته‌بندی‌ها..." />
+        </div>
+    </div>
+
+    <div class="app-card p-4">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th data-i18n="common.category">نام دسته</th>
+                    <th data-i18n="admin.article_count">تعداد مقالات</th>
+                    <th data-i18n="common.status">وضعیت</th>
+                    <th data-i18n="common.actions">عملیات</th>
+                </tr>
+            </thead>
+            <tbody id="categoriesTableBody">
+                <tr><td colspan="4" class="text-center py-4 text-secondary" data-i18n="common.loading">در حال بارگذاری...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Category Modal -->
+<div class="modal fade" id="categoryModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="categoryModalTitle" data-i18n="admin.new_category">دسته‌بندی جدید</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" data-i18n-attrs="aria-label=common.close" aria-label="بستن"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="categoryId" />
+                <div class="mb-3">
+                    <label class="form-label" for="categoryName" data-i18n="admin.category_name">نام دسته‌بندی</label>
+                    <input type="text" id="categoryName" class="form-control" maxlength="100" required />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-i18n="common.cancel">انصراف</button>
+                <button type="button" class="btn btn-primary" onclick="saveCategory()" data-i18n="common.save">ذخیره</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/features/admin-categories.js"></script>
+}

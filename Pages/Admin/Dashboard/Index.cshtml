@@ -1,0 +1,135 @@
+@page
+@{
+    ViewData["Title"] = "page.admin_dashboard::داشبورد مدیریت";
+    ViewData["Breadcrumb"] = new Tuple<string, string?>[]
+        {
+            new Tuple<string, string?>("page.home::صفحه اصلی", "/"),
+            new Tuple<string, string?>("page.admin_dashboard::داشبورد مدیریت", null),
+        };
+    Layout = "~/Pages/Shared/_AdminLayout.cshtml";
+}
+@* Requirement: FR-39, UC-28 to UC-30 (bilingual, theme-aware charts) *@
+
+<div class="container-fluid">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title" data-i18n="page.admin_dashboard">داشبورد مدیریت سامانه</h1>
+            <p class="page-subtitle" data-i18n="dashboard.subtitle_admin">نمای کلی وضعیت سامانه و فعالیت کاربران.</p>
+        </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid mb-4">
+        <div class="kpi-card kpi-card fade-up-1">
+            <div class="kpi-top">
+                <div>
+                    <p class="kpi-label text-secondary" data-i18n="admin_stat.active_users">کل کاربران فعال</p>
+                    <h3 class="kpi-value" id="totalUsers">0</h3>
+                </div>
+                <div class="kpi-icon"><i class="bi bi-people"></i></div>
+            </div>
+        </div>
+        <div class="kpi-card kpi-secondary fade-up-2">
+            <div class="kpi-top">
+                <div>
+                    <p class="kpi-label text-secondary" data-i18n="admin_stat.total_articles">مقالات ثبت‌شده</p>
+                    <h3 class="kpi-value" id="totalArticles">0</h3>
+                </div>
+                <div class="kpi-icon"><i class="bi bi-journal-text"></i></div>
+            </div>
+        </div>
+        <div class="kpi-card kpi-accent fade-up-3">
+            <div class="kpi-top">
+                <div>
+                    <p class="kpi-label text-secondary" data-i18n="admin_stat.total_studies">مطالعات معتبر</p>
+                    <h3 class="kpi-value" id="totalStudies">0</h3>
+                </div>
+                <div class="kpi-icon"><i class="bi bi-book-half"></i></div>
+            </div>
+        </div>
+        <div class="kpi-card kpi-warning fade-up-4">
+            <div class="kpi-top">
+                <div>
+                    <p class="kpi-label text-secondary" data-i18n="admin_stat.completion_rate">درصد تکمیل مطالعه</p>
+                    <h3 class="kpi-value" id="completionRate">0%</h3>
+                </div>
+                <div class="kpi-icon"><i class="bi bi-graph-up"></i></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="sas-extra-kpis">
+        <div class="app-card kpi-compact"><span data-i18n="dashboard.user_active_rate">نرخ کاربران فعال</span><strong id="adminActiveRate">—</strong></div>
+        <div class="app-card kpi-compact"><span data-i18n="role.Student">پژوهشگران</span><strong id="adminStudentCount">—</strong></div>
+        <div class="app-card kpi-compact"><span data-i18n="role.Supervisor">استادان</span><strong id="adminSupervisorCount">—</strong></div>
+        <div class="app-card kpi-compact"><span data-i18n="dashboard.share_active_count">اشتراک‌های فعال</span><strong id="adminShareCount">—</strong></div>
+    </div>
+    <!-- Quick Access -->
+    <div class="quick-access">
+        <a href="/admin/users" class="quick-card fade-up">
+            <div class="quick-icon"><i class="bi bi-people"></i></div>
+            <h6 data-i18n="nav.users">مدیریت کاربران</h6>
+            <p data-i18n="admin_qa.users_desc">افزودن، ویرایش و مدیریت نقش کاربران سامانه.</p>
+        </a>
+        <a href="/admin/categories" class="quick-card fade-up-1">
+            <div class="quick-icon bg-pastel-secondary text-brand-secondary"><i class="bi bi-tags"></i></div>
+            <h6 data-i18n="nav.categories">دسته‌بندی‌ها</h6>
+            <p data-i18n="admin_qa.categories_desc">تعریف و مدیریت دسته‌بندی موضوعی مقالات.</p>
+        </a>
+        <a href="/admin/reports" class="quick-card fade-up-2">
+            <div class="quick-icon bg-pastel-danger text-brand-danger"><i class="bi bi-bar-chart-line"></i></div>
+            <h6 data-i18n="nav.reports">گزارش‌ها</h6>
+            <p data-i18n="admin_qa.reports_desc">چهار گزارش تخصصی برای تحلیل فعالیت‌ها.</p>
+        </a>
+    </div>
+
+    <!-- Charts: FR-39 aggregate data only. -->
+    <div class="chart-row"><div class="chart-card fade-up">
+        <div class="chart-card-header">
+            <h3 class="chart-card-title"><i class="bi bi-pie-chart text-brand-primary"></i> <span data-i18n="dashboard.study_status_chart">توزیع وضعیت مطالعات</span></h3>
+            <span class="badge badge-soft-primary badge-pill" data-i18n="admin_stat.whole_system">کل سامانه</span>
+        </div>
+        <div class="chart-wrap chart-wrap-lg">
+            <canvas id="studyStatusChart" aria-label="نمودار وضعیت مطالعات" role="img" data-i18n-attrs="aria-label=dashboard.study_status_chart"></canvas>
+        </div>
+    </div>
+
+    <div class="chart-card fade-up"><div class="chart-card-header"><h3 class="chart-card-title" data-i18n="dashboard.category_count">مقالات بر اساس دسته‌بندی</h3></div><div class="chart-wrap chart-wrap-lg"><canvas id="adminCategoryChart" role="img" data-i18n-attrs="aria-label=dashboard.category_count"></canvas></div></div></div>
+    <!-- Audit activity timeline (AuditLog — spec 10-2: جدول/تایم‌لاین لاگ در پنل ادمین) -->
+    <div class="app-card p-4 mt-4 fade-up">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <h5 class="fw-bold mb-0"><i class="bi bi-activity me-1 text-brand-primary"></i><span data-i18n="admin.activity_title">فعالیت‌های اخیر سامانه</span></h5>
+            <span class="badge status-badge-neutral" id="activityCount">0</span>
+        </div>
+        <p class="small text-secondary" data-i18n="admin.activity_note">گزارش رویدادهای ثبت‌شده در لاگ ممیزی؛ فقط عملیات حساس، بدون محتوای خصوصی کاربران.</p>
+        <div id="activityTimeline" class="activity-timeline"></div>
+    </div>
+<section id="matraActivityAnalytics" class="matra-analysis mt-4" data-role="admin" aria-label="Activity analytics"></section>
+</div>
+
+@section Styles {
+    <style>
+        .activity-timeline { position: relative; padding-inline-start: 1.25rem; }
+        .activity-timeline::before {
+            content: ''; position: absolute; inset-block: .25rem; inset-inline-start: .35rem;
+            width: 2px; background: var(--border-color); border-radius: 2px;
+        }
+        .activity-item { position: relative; padding-bottom: var(--space-3); }
+        .activity-item::before {
+            content: ''; position: absolute; inset-inline-start: -1.1rem; top: .35rem;
+            width: 10px; height: 10px; border-radius: 50%;
+            background: var(--brand-primary); box-shadow: 0 0 0 3px var(--brand-primary-soft);
+        }
+    </style>
+}
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.min.js"></script>
+    <script src="~/lib/chartjs/chartjs-helpers-shim.js"></script>
+    <script src="~/js/core/chart-theme.js"></script>
+    <script src="~/lib/chartjs/hammer.min.js"></script>
+    <script src="~/lib/chartjs/chartjs-plugin-zoom.min.js"></script>
+    <script src="~/js/core/chart-extras.js"></script>
+    <script src="~/js/features/admin-dashboard.js"></script>
+    <script src="~/js/features/activity-dashboard.js" asp-append-version="true"></script>
+}

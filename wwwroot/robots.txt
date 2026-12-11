@@ -1,0 +1,14 @@
+# Sitemap URL must be absolute; replace the example.edu origin at deployment.
+# Stage 11 §13 — SEO: private sections, the Reader and error pages
+# must NOT be indexed; only public pages are crawlable.
+User-agent: *
+Allow: /
+Disallow: /account/
+Disallow: /researcher/
+Disallow: /supervisor/
+Disallow: /admin/
+Disallow: /reader/
+Disallow: /settings/
+Disallow: /errors/
+
+Sitemap: https://matra.example.edu/sitemap.xml

@@ -1,0 +1,182 @@
+/* ============================================================
+   badge.css — MatDash Pro status badges
+   Solid + soft (pastel) + pill + dot + status badges
+   ============================================================ */
+.badge {
+    --badge-bg: var(--bg-muted);
+    --badge-color: var(--text-secondary);
+    --badge-radius: var(--radius-sm);
+    --badge-padding: 0.4em 0.7em;
+    --badge-font-size: var(--fs-sm);
+    --badge-font-weight: var(--fw-semibold);
+
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: var(--badge-padding);
+    font-size: var(--badge-font-size);
+    font-weight: var(--badge-font-weight);
+    line-height: 1.2;
+    color: var(--badge-color);
+    background-color: var(--badge-bg);
+    border-radius: var(--badge-radius);
+    border: 1px solid transparent;
+    text-decoration: none;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+/* ===== Pill shape ===== */
+.badge-pill,
+.badge.rounded-pill {
+    --badge-radius: var(--radius-pill);
+    --badge-padding: 0.4em 0.85em;
+}
+
+/* ===== Sizes ===== */
+.badge-sm { --badge-font-size: var(--fs-xs); --badge-padding: 0.3em 0.6em; }
+.badge-lg { --badge-font-size: var(--fs-body); --badge-padding: 0.5em 0.9em; }
+
+/* ===== Solid color badges ===== */
+.badge.bg-primary   { --badge-bg: var(--brand-primary);   --badge-color: #fff; }
+.badge.bg-secondary { --badge-bg: var(--brand-secondary); --badge-color: #fff; }
+.badge.bg-accent    { --badge-bg: var(--brand-accent);    --badge-color: #fff; }
+.badge.bg-success   { --badge-bg: var(--brand-success);   --badge-color: #fff; }
+.badge.bg-warning   { --badge-bg: var(--brand-warning);   --badge-color: #2A2300; }
+.badge.bg-danger    { --badge-bg: var(--brand-danger);    --badge-color: #fff; }
+.badge.bg-info      { --badge-bg: var(--brand-info);      --badge-color: #08243A; }
+
+/* Force override Bootstrap's !important defaults */
+.badge.bg-primary,
+.badge.bg-secondary,
+.badge.bg-accent,
+.badge.bg-success,
+.badge.bg-warning,
+.badge.bg-danger,
+.badge.bg-info {
+    background-color: var(--badge-bg) !important;
+    color: var(--badge-color) !important;
+}
+
+/* ===== Soft (pastel) badges ===== */
+.badge-soft,
+.badge-soft-primary {
+    --badge-bg: var(--pastel-primary);
+    --badge-color: var(--brand-primary);
+}
+.badge-soft-secondary {
+    --badge-bg: var(--pastel-secondary);
+    --badge-color: var(--brand-secondary-dark);
+}
+.badge-soft-accent,
+.badge-soft-danger {
+    --badge-bg: var(--pastel-danger);
+    --badge-color: var(--brand-danger-dark);
+}
+.badge-soft-success {
+    --badge-bg: var(--pastel-success);
+    --badge-color: var(--brand-success-dark);
+}
+.badge-soft-warning {
+    --badge-bg: var(--pastel-warning);
+    --badge-color: var(--brand-warning-dark);
+}
+.badge-soft-info {
+    --badge-bg: var(--pastel-info);
+    --badge-color: var(--brand-info-dark);
+}
+
+[data-bs-theme="dark"] .badge-soft-primary   { --badge-color: var(--brand-primary-light); }
+[data-bs-theme="dark"] .badge-soft-secondary { --badge-color: var(--brand-secondary-light); }
+[data-bs-theme="dark"] .badge-soft-success   { --badge-color: var(--brand-success-light); }
+[data-bs-theme="dark"] .badge-soft-accent,
+[data-bs-theme="dark"] .badge-soft-danger    { --badge-color: var(--brand-accent-light); }
+[data-bs-theme="dark"] .badge-soft-warning   { --badge-color: var(--brand-warning-light); }
+[data-bs-theme="dark"] .badge-soft-info      { --badge-color: var(--brand-info-light); }
+
+/* ===== Status badges (study states — BR-11) ===== */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0.35em 0.7em;
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+    border-radius: var(--radius-pill);
+    background: var(--bg-muted);
+    color: var(--text-secondary);
+}
+.status-badge .status-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; display: inline-block; }
+
+.status-badge-Queued,
+.status-badge.status-queued     { background: var(--gray-300); color: var(--text-secondary); }
+.status-badge-Reading,
+.status-badge.status-reading    { background: var(--pastel-primary); color: var(--brand-primary); }
+.status-badge-Completed,
+.status-badge.status-completed  { background: var(--pastel-success); color: var(--brand-success-dark); }
+.status-badge-Pending,
+.status-badge.status-pending    { background: var(--pastel-warning); color: var(--brand-warning-dark); }
+.status-badge-Rejected,
+.status-badge.status-rejected   { background: var(--pastel-danger); color: var(--brand-danger-dark); }
+.status-badge-Approved,
+.status-badge.status-approved   { background: var(--pastel-secondary); color: var(--brand-secondary-dark); }
+
+[data-bs-theme="dark"] .status-badge-Reading,
+[data-bs-theme="dark"] .status-badge.status-reading    { color: var(--brand-primary-light); }
+[data-bs-theme="dark"] .status-badge-Completed,
+[data-bs-theme="dark"] .status-badge.status-completed  { color: var(--brand-success-light); }
+[data-bs-theme="dark"] .status-badge-Pending,
+[data-bs-theme="dark"] .status-badge.status-pending    { color: var(--brand-warning-light); }
+[data-bs-theme="dark"] .status-badge-Rejected,
+[data-bs-theme="dark"] .status-badge.status-rejected   { color: var(--brand-accent-light); }
+[data-bs-theme="dark"] .status-badge-Approved,
+[data-bs-theme="dark"] .status-badge.status-approved   { color: var(--brand-secondary-light); }
+
+/* ===== Semantic status-badge variants (used across tables/lists) =====
+   These map to the six approved brand colors so every status chip follows
+   the active theme and palette (replaces raw bootstrap bg-* utilities). */
+.status-badge-neutral   { background: var(--gray-300);        color: var(--text-secondary); }
+.status-badge-primary   { background: var(--pastel-primary);   color: var(--brand-primary); }
+.status-badge-secondary { background: var(--pastel-secondary); color: var(--brand-secondary-dark); }
+.status-badge-success   { background: var(--pastel-success);   color: var(--brand-success-dark); }
+.status-badge-warning   { background: var(--pastel-warning);   color: var(--brand-warning-dark); }
+.status-badge-info      { background: var(--pastel-info);      color: var(--brand-info-dark); }
+.status-badge-danger    { background: var(--pastel-danger);    color: var(--brand-danger-dark); }
+
+[data-bs-theme="dark"] .status-badge-primary   { color: var(--brand-primary-light); }
+[data-bs-theme="dark"] .status-badge-secondary { color: var(--brand-secondary-light); }
+[data-bs-theme="dark"] .status-badge-success   { color: var(--brand-success-light); }
+[data-bs-theme="dark"] .status-badge-warning   { color: var(--brand-warning-light); }
+[data-bs-theme="dark"] .status-badge-info      { color: var(--brand-info-light); }
+[data-bs-theme="dark"] .status-badge-danger    { color: var(--brand-danger-light); }
+
+/* ===== Dot badge (no text, just a colored dot) ===== */
+.status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    margin-inline-end: 6px;
+    vertical-align: middle;
+}
+.status-dot.lg { width: 12px; height: 12px; }
+.status-dot.sm { width: 6px; height: 6px; }
+
+/* ===== Counter badge (for notification dots) ===== */
+.badge-counter {
+    --badge-padding: 0 6px;
+    --badge-radius: var(--radius-pill);
+    --badge-font-size: 11px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 6px;
+    border-radius: var(--radius-pill);
+    background: var(--brand-accent);
+    color: #fff;
+    font-size: 11px;
+    font-weight: var(--fw-bold);
+    line-height: 18px;
+    text-align: center;
+    display: inline-block;
+}

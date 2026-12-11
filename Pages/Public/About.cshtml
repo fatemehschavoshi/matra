@@ -1,0 +1,170 @@
+@page "/about"
+@model Matra.Pages.Public.AboutModel
+@{
+    ViewData["Title"] = "page.about::درباره سامانه";
+    ViewData["Breadcrumb"] = new Tuple<string, string?>[]
+        {
+            new Tuple<string, string?>("page.home::صفحه اصلی", "/"),
+            new Tuple<string, string?>("page.about::درباره سامانه", null),
+        };
+    Layout = "~/Pages/Shared/_PublicLayout.cshtml";
+}
+@* Requirement: P-02 (Stage 14 §3) — About with the NINE approved sections:
+   header · introduction · problem · mission · objectives · unique value
+   (the shared-article / independent-study diagram the professor stressed) ·
+   target audience · academic project · CTA. *@
+
+
+<div class="app-container py-5">
+
+    <!-- 1. Page header -->
+    <div class="app-card p-5 mb-4">
+        <h1 class="fw-bold mb-3" data-i18n="page.about">درباره سامانه</h1>
+        <p class="lead-2 mb-0" data-i18n="about.intro_short">معرفی ماهیت، اهداف و کاربردهای پروژه.</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+
+            <!-- 2. Introduction -->
+            <section class="app-card p-4 mb-4" id="about-intro">
+                <h5 class="fw-bold mb-3"><i class="bi bi-info-circle me-1 text-brand-primary"></i><span data-i18n="about.intro_title">معرفی پروژه</span></h5>
+                <p class="text-secondary mb-2" data-i18n="about.intro_p1">
+                    سامانه مطالعه، خلاصه‌نویسی و ارزیابی مقالات علمی، یک وب‌اپلیکیشن دانشگاهی است که با هدف سازمان‌دهی منابع علمی، مدیریت فرآیند مطالعه، ثبت خلاصه‌ها و تسهیل همکاری میان پژوهشگران و استادان طراحی شده است.
+                </p>
+                <p class="text-secondary mb-0" data-i18n="about.intro_p2">
+                    این سامانه تلاش می‌کند فعالیت‌هایی را که معمولاً در فایل‌ها، یادداشت‌ها و ابزارهای مختلف انجام می‌شوند، در یک محیط منسجم قرار دهد.
+                </p>
+            </section>
+
+            <!-- 3. Problem statement -->
+            <section class="app-card p-4 mb-4" id="about-problem">
+                <h5 class="fw-bold mb-3"><i class="bi bi-exclamation-triangle me-1 text-brand-warning"></i><span data-i18n="about.problem_title">مسئله‌ای که حل می‌کنیم</span></h5>
+                <p class="text-secondary mb-0" data-i18n="about.problem_body">
+                    مطالعه علمی امروز میان فایل‌های پراکنده، وضعیت‌های فراموش‌شده و خلاصه‌های بدون نظم گم می‌شود؛ همکاری با استاد نیز اغلب غیررسمی و بدون ساختار انجام می‌شود.
+                </p>
+            </section>
+
+            <!-- 4. Mission -->
+            <section class="app-card p-4 mb-4" id="about-mission">
+                <h5 class="fw-bold mb-3"><i class="bi bi-bullseye me-1 text-brand-danger"></i><span data-i18n="about.mission_title">هدف اصلی</span></h5>
+                <p class="text-secondary mb-0" data-i18n="about.mission_body">
+                    یک محیط یکپارچه و امن برای مطالعه، خلاصه‌نویسی و ارزیابی مقالات علمی که حریم شخصی هر پژوهشگر را حفظ و همکاری علمی را ساختارمند می‌کند.
+                </p>
+            </section>
+
+            <!-- 5. Objectives -->
+            <section class="app-card p-4 mb-4" id="about-objectives">
+                <h5 class="fw-bold mb-3"><i class="bi bi-check2-circle me-1 text-brand-success"></i><span data-i18n="about.objectives_title">اهداف کاربردی</span></h5>
+                <ul class="text-secondary mb-0 ps-3">
+                    <li data-i18n="about.obj1">مدیریت و دسته‌بندی مقالات علمی.</li>
+                    <li data-i18n="about.obj2">پیگیری وضعیت و پیشرفت مطالعه.</li>
+                    <li data-i18n="about.obj3">نگهداری خلاصه‌ها و یادداشت‌های شخصی.</li>
+                    <li data-i18n="about.obj4">فراهم کردن محیط مطالعه PDF.</li>
+                    <li data-i18n="about.obj5">اشتراک‌گذاری مقاله با کنترل سطح دسترسی.</li>
+                    <li data-i18n="about.obj6">تسهیل بررسی خلاصه و دریافت بازخورد استاد.</li>
+                    <li data-i18n="about.obj7">ارائه گزارش‌های مدیریتی مبتنی بر داده.</li>
+                </ul>
+            </section>
+
+            <!-- 6. Unique value (the professor's highlighted feature) -->
+            <section class="app-card p-4 mb-4" id="about-unique">
+                <h5 class="fw-bold mb-3"><i class="bi bi-stars me-1 text-brand-primary"></i><span data-i18n="about.unique_title">ویژگی متمایز پروژه</span></h5>
+                <p class="text-secondary" data-i18n="about.unique_body">
+                    ویژگی متمایز سامانه، تفکیک اطلاعات مقاله از اطلاعات مطالعه شخصی هر کاربر است. چند پژوهشگر می‌توانند یک مقاله را مطالعه کنند، اما وضعیت مطالعه، خلاصه‌ها و یادداشت‌های آن‌ها مستقل باقی می‌ماند. مجوز بررسی استاد نیز جدا از مجوز اشتراک مقاله مدیریت می‌شود.
+                </p>
+
+                <!-- diagram: one shared article → independent studies → scoped supervisor view -->
+                <div class="unique-diagram mt-4">
+                    <div class="ud-article">
+                        <i class="bi bi-journal-richtext"></i>
+                        <span data-i18n="about.ud_article">یک مقاله مشترک</span>
+                    </div>
+                    <div class="ud-lines" aria-hidden="true"></div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="ud-study">
+                                <strong data-i18n="about.ud_r1">پژوهشگر اول</strong>
+                                <span class="badge status-badge-success" data-i18n="study.status.Completed">تمام‌شده</span>
+                                <small data-i18n="about.ud_r1_sub">خلاصه شخصی · یادداشت شخصی</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="ud-study">
+                                <strong data-i18n="about.ud_r2">پژوهشگر دوم</strong>
+                                <span class="badge status-badge-reading" data-i18n="study.status.Reading">در حال مطالعه</span>
+                                <small data-i18n="about.ud_r2_sub">خلاصه مستقل · یادداشت مستقل</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ud-lines" aria-hidden="true"></div>
+                    <div class="ud-supervisor">
+                        <i class="bi bi-person-badge"></i>
+                        <span data-i18n="about.ud_supervisor">بررسی توسط استاد منتخب</span>
+                        <small data-i18n="about.ud_supervisor_sub">فقط اطلاعاتی که برای آن‌ها مجوز صادر شده است.</small>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7. Target audience -->
+            <section class="app-card p-4 mb-4" id="about-audience">
+                <h5 class="fw-bold mb-3"><i class="bi bi-people me-1 text-brand-info"></i><span data-i18n="home.users_title">کاربران هدف</span></h5>
+                <p class="text-secondary mb-1" data-i18n="home.user1_desc">مقالات علمی خود را سازمان‌دهی کنید و مطالعه، خلاصه‌ها و یادداشت‌های شخصی خود را مدیریت کنید.</p>
+                <p class="text-secondary mb-1" data-i18n="home.user2_desc">در کنار امکانات پژوهشگری، مطالعاتی را که برای بررسی به شما واگذار شده‌اند مشاهده کرده و بازخورد علمی ثبت کنید.</p>
+                <p class="text-secondary mb-0" data-i18n="home.user3_desc">کاربران، نقش‌ها و دسته‌بندی‌ها را مدیریت کرده و گزارش‌های آماری سامانه را مشاهده کنید.</p>
+            </section>
+
+            <!-- 8. Academic project -->
+            <section class="app-card p-4" id="about-academic">
+                <h5 class="fw-bold mb-3"><i class="bi bi-mortarboard me-1 text-brand-secondary"></i><span data-i18n="about.academic_title">ماهیت دانشگاهی پروژه</span></h5>
+                <p class="text-secondary mb-0" data-i18n="about.academic_body">
+                    مترا با تمرکز بر تجربه کاربری، حریم خصوصی پژوهشگران و ساختارمند کردن همکاری علمی طراحی شده است.
+                </p>
+            </section>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- 9. CTA -->
+            <div class="blog-cta p-4 mb-4">
+                <h5 class="fw-bold mb-2" data-i18n="about.cta_title">از امکانات سامانه استفاده کنید.</h5>
+                <p class="small mb-3" data-i18n="about.cta_body">راهنمای گام‌به‌گام را بخوانید یا همین حالا حساب بسازید.</p>
+                <a href="/account/register" class="btn btn-light btn-sm fw-bold mb-2 d-block text-center" data-i18n="btn.register">ثبت‌نام</a>
+                <a href="/help" class="btn btn-outline-light btn-sm d-block text-center" data-i18n="nav.guide">راهنمای استفاده</a>
+            </div>
+            <div class="app-card p-4">
+                <h6 class="fw-bold mb-3" data-i18n="about.quick_links">دسترسی سریع</h6>
+                <ul class="list-unstyled small mb-0">
+                    <li class="mb-2"><a href="/faq" data-i18n="nav.faq">سؤالات متداول</a></li>
+                    <li class="mb-2"><a href="/blog" data-i18n="nav.blog">وبلاگ آموزشی</a></li>
+                    <li class="mb-2"><a href="/privacy" data-i18n="nav.privacy">حریم خصوصی</a></li>
+                    <li><a href="/contact" data-i18n="nav.contact">ارتباط با ما</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Styles {
+    <style>
+        .unique-diagram { display: flex; flex-direction: column; gap: var(--space-2); }
+        .ud-article, .ud-supervisor {
+            align-self: center; text-align: center;
+            background: var(--brand-primary-soft);
+            border: 1px solid var(--brand-primary);
+            border-radius: var(--radius-lg, 12px);
+            padding: var(--space-3) var(--space-4);
+            display: flex; flex-direction: column; align-items: center; gap: .25rem;
+            max-width: 320px; width: 100%;
+        }
+        .ud-article i, .ud-supervisor i { font-size: 1.4rem; color: var(--brand-primary); }
+        .ud-article small, .ud-supervisor small { color: var(--text-secondary); }
+        .ud-lines { height: 22px; width: 2px; background: var(--border-color); align-self: center; }
+        .ud-study {
+            border: 1px solid var(--border-color); border-radius: var(--radius-md, 10px);
+            padding: var(--space-3); background: var(--bg-card);
+            display: flex; flex-direction: column; gap: .25rem; height: 100%;
+        }
+        .ud-study small { color: var(--text-secondary); }
+    </style>
+}
