@@ -197,7 +197,7 @@ const SasReport = (() => {
         ctx.setAttribute('role','img');
         ctx.setAttribute('aria-label',config.data.labels.map((label,i)=>String(label)+': '+config.data.datasets.map(ds=>(ds.label?ds.label+' ': '')+fn(ds.data[i])).join(', ')).join('; '));
         const ch = new window.Chart(ctx, config);
-        const host=ctx.parentElement; if(host&&!host.previousElementSibling?.classList.contains('sas-chart-actions')){const b=document.createElement('button');b.className='sas-chart-download btn btn-sm btn-outline-secondary';b.type='button';b.textContent=window.i18n.getLang()==='en'?'Save chart':'ذخیره نمودار';b.onclick=()=>{const c=window.Chart.getChart(ctx);if(!c)return;const a=document.createElement('a');a.href=c.toBase64Image();a.download='matra-'+canvasId+'.png';a.click();};const actions=document.createElement('div');actions.className='sas-chart-actions';actions.append(b);host.before(actions);}
+        if(X)X.attachExport(ctx,ch);
         // zoom/pan for cartesian charts + reset chip (needs zoom+hammer)
         if (X && ch.options.scales) {
             var zopts = X.zoomOpts();
@@ -217,6 +217,10 @@ const SasReport = (() => {
         window.sasLanguageState?.restore(root);
         const fromEl = root.querySelector('[data-rf="from"]');
         const toEl = root.querySelector('[data-rf="to"]');
+        const saved=window.sasLanguageState?.takeExtra('report:'+rootId);
+        if(saved)root.querySelectorAll('input[data-rf],select[data-rf]').forEach(el=>{if(Object.hasOwn(saved,el.dataset.rf)&&(el.tagName!=='SELECT'||[...el.options].some(o=>o.value===saved[el.dataset.rf])))el.value=saved[el.dataset.rf];});
+        window.sasLanguageState?.register('report:'+rootId,()=>Object.fromEntries([...root.querySelectorAll('input[data-rf],select[data-rf]')].map(el=>[el.dataset.rf,el.value])));
+
         root.querySelectorAll('[data-rquick]').forEach(btn => {
             btn.addEventListener('click', () => {
                 const q = btn.getAttribute('data-rquick');

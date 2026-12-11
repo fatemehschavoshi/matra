@@ -87,7 +87,7 @@
         if (!blob || !blob.size || blob.size > 25 * 1024 * 1024) throw new Error('size');
         var signature = new TextDecoder().decode(await blob.slice(0,1024).arrayBuffer());
         if (signature.indexOf('%PDF-') < 0) throw new Error('type');
-        var lib = window.pdfjsLib || await (window.matraPdfModule || import('/lib/pdfjs/reader.mjs'));
+        var lib = window.pdfjsLib || await (window.matraPdfModule || import('/lib/pdfjs/reader.mjs?v=6.5.438-f10'));
         var task = await lib.openMatraPdf(await blob.arrayBuffer());
         try {
             var doc = task.doc, pages=[];
@@ -132,9 +132,23 @@
         const blob=await getFile(storedFile.id);
         return blob&&blob.size===storedFile.size&&window.db.canReadFile(storedFile.id)?{url:URL.createObjectURL(blob),source:'idb'}:null;
     }
-    // FR-33 / BR-44: return bytes only after checking the article and file permission.
+    // FR-33 / BR-43 / BR-44: recheck the current snapshot, even during async I/O.
+    function canReadArticlePdf(article, file) {
+        const db=window.db;
+        if(!db || !article || !file || article.pdfFileId!==file.id) return false;
+        let d=db.data;
+        try {
+            if(db._lastStored!==undefined) {
+                const raw=localStorage.getItem(db.storageKey);
+                if(raw!==db._lastStored) { if(!raw) return false; d=JSON.parse(raw); }
+            }
+            const uid=db.getCurrentUserId(), a=d.articles.find(x=>x.id===article.id);
+            const user=d.users.find(x=>x.id===uid),owner=d.users.find(x=>x.id===a?.ownerUserId);
+            return !!(a&&!a.isDeleted&&a.pdfFileId===file.id&&user?.isActive&&user.roles.includes('Student')&&owner?.isActive&&d.storedFiles.some(x=>x.id===file.id)&&(a.ownerUserId===uid||d.articleShares.some(x=>x.articleId===a.id&&x.recipientUserId===uid&&!x.revokedAt)));
+        } catch(e) { console.error('[MATRA PDF] Access snapshot',e); return false; }
+    }
     async function readPdfBytes(article, file, signal) {
-        const allowed=()=>article && file && article.pdfFileId===file.id && window.db?._canViewArticle(window.db.data.articles.find(a=>a.id===article.id)) && window.db.canReadFile(file.id);
+        const allowed=()=>canReadArticlePdf(article,file);
         if(!allowed()) throw Object.assign(new Error('PDF access denied'),{code:'forbidden'});
         let bytes;
         if(isSeedFile(file.id)) {
@@ -165,6 +179,7 @@
         clearFiles,
         resolveFileBlob: resolveFileBlob,
         readPdfBytes: readPdfBytes,
+        canReadArticlePdf: canReadArticlePdf,
         putFile: putFile,
         getFile: getFile,
         deleteFile: deleteFile,

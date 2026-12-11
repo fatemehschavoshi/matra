@@ -46,48 +46,15 @@
         localStorage.setItem(key, val);
     }
 
-    function resolveSystemTheme() {
-        return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
-            ? 'dark' : 'light';
-    }
-
-    // Resolve a stored preference ('system' or concrete) into a concrete
-    // theme name + the bootstrap light/dark family.
-    function resolveTheme(pref) {
-        pref = normalizeTheme(pref);
-        if (pref === 'system') {
-            return resolveSystemTheme() === 'dark' ? 'midnight' : 'classic';
-        }
-        return pref;
-    }
-
     function applyTheme(pref) {
         pref = normalizeTheme(pref);
-        var concrete = resolveTheme(pref);
+        var concrete = pref;
         var family = LIGHT_THEMES.indexOf(concrete) >= 0 ? 'light' : 'dark';
         var root = document.documentElement;
         root.setAttribute('data-theme', concrete);
         root.setAttribute('data-bs-theme', family);
         setPref(KEYS.theme, pref);
-        ensureSystemListener(pref);
-    }
 
-    var systemListenerBound = false;
-    function ensureSystemListener(pref) {
-        if (pref !== 'system') return;
-        if (systemListenerBound) return;
-        if (!window.matchMedia) return;
-        var mq = window.matchMedia('(prefers-color-scheme: dark)');
-        var handler = function (e) {
-            if (normalizeTheme(getPref(KEYS.theme, 'classic')) === 'system') {
-                var concrete = e.matches ? 'midnight' : 'classic';
-                document.documentElement.setAttribute('data-theme', concrete);
-                document.documentElement.setAttribute('data-bs-theme', e.matches ? 'dark' : 'light');
-            }
-        };
-        if (mq.addEventListener) mq.addEventListener('change', handler);
-        else if (mq.addListener) mq.addListener(handler);
-        systemListenerBound = true;
     }
 
     function applyFontSize(size) {
@@ -102,7 +69,7 @@
     }
 
     function applySidebarMode(mode) {
-        // 'full' | 'mini' | 'hidden' — CSS reads data-sidebar-mode on <html>
+        // 'full' | 'mini' — CSS reads data-sidebar-mode on <html>
         var m = ['full', 'mini'].indexOf(mode) >= 0 ? mode : 'full';
         document.documentElement.setAttribute('data-sidebar-mode', m);
         setPref(KEYS.sidebarMode,m);

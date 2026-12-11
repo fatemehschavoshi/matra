@@ -76,7 +76,7 @@ function renderUsers() {
 
         tbody.innerHTML += `
             <tr>
-                <td>${esc(user.displayName)}</td>
+                <td>${window.sasAvatarMarkup?.(user.id)||''}${esc(user.displayName)}</td>
                 <td dir="ltr">${esc(user.email)}</td>
                 <td>${esc(roleNames)}</td>
                 <td>${statusBadge}</td>

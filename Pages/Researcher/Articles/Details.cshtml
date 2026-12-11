@@ -103,7 +103,7 @@
             document.getElementById('articleYear').textContent = article.year || '—';
             document.getElementById('articleDoi').textContent = article.doi || '—';
             document.getElementById('articleSource').textContent = article.sourceUrl || '—';
-            document.getElementById('articleOwner').textContent = article.ownerName || '—';
+            const ownerEl=document.getElementById('articleOwner');ownerEl.innerHTML=window.sasAvatarMarkup?.(article.ownerUserId)||'';ownerEl.append(document.createTextNode(article.ownerName||'—'));
                     document.getElementById('articleCreated').textContent = article.createdAt
                         ? ((window.i18n && window.i18n.formatDate) ? window.i18n.formatDate(article.createdAt) : new Date(article.createdAt).toLocaleDateString())
                         : '—';

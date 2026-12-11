@@ -1,0 +1,6 @@
+bash: line 1: dotnet: command not found
+exit=127
+bash: line 1: dotnet: command not found
+exit=127
+bash: line 1: dotnet: command not found
+exit=127

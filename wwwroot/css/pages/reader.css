@@ -203,3 +203,8 @@ html[data-reading="night"] .pdf-text-layer ::selection {
 
 /* Account identity shared by discussion and review lists. */
 .matra-inline-avatar{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;width:1.8rem;height:1.8rem;border-radius:50%;overflow:hidden;background:var(--bs-secondary-bg);margin-inline-end:.4rem;flex-shrink:0}.matra-inline-avatar img{width:100%;height:100%;object-fit:cover}
+/* Loading surface stays distinct from an empty/failed document. */
+.reader-loading{display:flex;align-items:center;justify-content:center;gap:.65rem;min-height:240px;color:#fff}
+.reader-canvas-wrap[aria-busy=true] .pdf-stage{visibility:hidden}
+.reader-canvas-wrap[aria-busy=false] .reader-loading{display:none}
+@media(max-width:767.98px){.reader-panel{width:min(320px,92vw);max-width:92vw;overflow:auto}.reader-toolbar{padding:10px;margin:8px}.reader-canvas-wrap{margin:0 8px 8px;max-height:calc(100dvh - 168px);padding:8px}.reader-canvas-wrap .pdf-stage{max-width:none}.reader-body{min-height:0}}

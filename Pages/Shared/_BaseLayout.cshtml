@@ -149,9 +149,6 @@
                 // 1. Theme (concrete + bootstrap family)
                 var pref = normalizeTheme(localStorage.getItem('sas_theme') || 'classic');
                 var concrete = pref;
-                if (pref === 'system') {
-                    concrete = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'midnight' : 'classic';
-                }
                 root.setAttribute('data-theme', concrete);
                 root.setAttribute('data-bs-theme', LIGHT.indexOf(concrete) >= 0 ? 'light' : 'dark');
 

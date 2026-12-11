@@ -18,7 +18,7 @@ function initAdminDashboard() {
         Chart.getChart(cc)?.destroy();
         const ids=new Set(data.articles.filter(a=>!a.isDeleted).map(a=>a.id));
         const colors=['#635aff','#24bdb9','#ff6692','#d5a43c','#299b69','#a9a4e9','#429fc8'];
-        new Chart(cc,{type:'bar',data:{labels:data.categories.map(c=>window.sasCategoryLabel(c)),datasets:[{label:adminTr('dashboard.category_count','Articles by category'),data:data.categories.map(c=>data.articleCategories.filter(a=>a.categoryId===c.id&&ids.has(a.articleId)).length),backgroundColor:data.categories.map((_,i)=>colors[i%colors.length]),borderRadius:7,maxBarThickness:36}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{enabled:true,backgroundColor:'#1e2739',cornerRadius:9,callbacks:{label:c=>adminNum(c.parsed.y)}}},scales:{y:{beginAtZero:true,ticks:{precision:0}},x:{ticks:{maxRotation:40}}}}});
+        new Chart(cc,{type:'bar',data:{labels:data.categories.map(c=>window.sasCategoryLabel(c)),datasets:[{label:adminTr('dashboard.category_count','Articles by category'),data:data.categories.map(c=>data.articleCategories.filter(a=>a.categoryId===c.id&&ids.has(a.articleId)).length),backgroundColor:data.categories.map((_,i)=>colors[i%colors.length]),borderRadius:7,maxBarThickness:36}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:window.sasChartExtras.tooltip()},scales:{y:{beginAtZero:true,ticks:{precision:0}},x:{ticks:{maxRotation:40}}}}});
     }
     // Count-up animation for KPI numbers
     animateCount(document.getElementById('totalUsers'), stats.activeUsers);

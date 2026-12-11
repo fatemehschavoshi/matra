@@ -55,8 +55,9 @@
 
     <div class="reader-body">
         <!-- PDF canvas -->
-        <div id="pdfContainer" class="reader-canvas-wrap">
-            <div id="pdfStage" class="pdf-stage"><canvas id="pdfCanvas" aria-label="PDF"></canvas>
+        <div id="pdfContainer" class="reader-canvas-wrap" aria-busy="true">
+            <div id="readerLoading" class="reader-loading" role="status"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span><span data-i18n="common.loading">در حال بارگذاری...</span></div>
+            <div id="pdfStage" class="pdf-stage"><canvas id="pdfCanvas" aria-label="PDF" width="1" height="1"></canvas>
             <div class="reader-selection-tip" id="selectionTip" style="display:none;">
                 <button type="button" class="btn btn-sm btn-warning" id="highlightSelBtn" data-i18n-attrs="title=reader.highlight_sel" title="هایلایت متن انتخابی"><i class="bi bi-highlighter"></i></button>
                 <button type="button" class="btn btn-sm btn-primary" id="commentSelBtn" data-i18n-attrs="title=reader.comment_sel" title="نظر روی همین بخش"><i class="bi bi-chat-left-text"></i></button>
@@ -125,11 +126,7 @@
     <script>
         window.articleId = @Model.ArticleId;
     </script>
-    <!-- PDF.js 6.5.438 — local, ESM build -->
-    <script>
-        window.matraPdfModule = import('/lib/pdfjs/reader.mjs');
-        window.matraPdfModule.then(lib=>{window.pdfjsLib=lib;document.dispatchEvent(new Event('pdfjs-ready'));},error=>console.error('[MATRA PDF] Module import',error));
-    </script>
+    @* FR-33: the reader imports the local PDF.js module only after the permission check. *@
     <script>
         // Reading tone + focus mode (issue 16) — persisted per user, applied on <html>.
         (function () {
@@ -163,6 +160,6 @@
             });
         })();
     </script>
-    <script src="~/js/features/pdf-reader.js" defer></script>
-    <script src="~/js/features/reader-session.js" defer></script>
+    <script src="~/js/features/pdf-reader.js" asp-append-version="true" defer></script>
+    <script src="~/js/features/reader-session.js" asp-append-version="true" defer></script>
 }

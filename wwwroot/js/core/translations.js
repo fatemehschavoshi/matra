@@ -54,7 +54,7 @@ window.SAS_TRANSLATIONS = {
         "profile.avatar": "تصویر حساب",
         "profile.photo_upload": "انتخاب عکس شخصی",
         "profile.photo_remove": "حذف عکس",
-        "profile.avatar_hint": "تصویر انتخابی فقط در این مرورگر ذخیره می‌شود.",
+        "profile.avatar_hint": "تصویر حساب در نمایه و تعاملات شما نمایش داده می‌شود.",
 
         // app
         "app.name": "مترا",
@@ -1412,7 +1412,7 @@ window.SAS_TRANSLATIONS = {
         "profile.avatar": "Account avatar",
         "profile.photo_upload": "Upload profile photo",
         "profile.photo_remove": "Remove photo",
-        "profile.avatar_hint": "Your selection is stored only in this browser.",
+        "profile.avatar_hint": "Your account photo appears on your profile and interactions.",
 
         // app
         "app.name": "Matra",

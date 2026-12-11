@@ -1,0 +1,57 @@
+[
+  {
+    "test": "JSON Schema original",
+    "passed": true,
+    "detail": "16 collections"
+  },
+  {
+    "test": "All sample PDFs open and render",
+    "passed": true,
+    "detail": "16"
+  },
+  {
+    "test": "Chromium Reader UI fallback fixture",
+    "passed": true,
+    "detail": "fallback wrapper, resume, navigation, zoom, search, bookmark click, reading ledger"
+  },
+  {
+    "test": "researcher analytics fixture",
+    "passed": true,
+    "detail": "6 charts, KPIs, period switch, 90 days heatmap"
+  },
+  {
+    "test": "supervisor analytics fixture",
+    "passed": true,
+    "detail": "4 charts, KPIs, period switch, 90 days heatmap"
+  },
+  {
+    "test": "admin analytics fixture",
+    "passed": true,
+    "detail": "5 charts, KPIs, period switch, 90 days heatmap"
+  },
+  {
+    "test": "External tooltip and viewport bounds",
+    "passed": true,
+    "detail": "actual Chart.js external tooltip, metric, unit and bounds"
+  },
+  {
+    "test": "Language-switch snapshot of real input",
+    "passed": true,
+    "detail": "typed query and view state serialized without domain changes"
+  },
+  {
+    "test": "Chromium report filters and CSV fixture",
+    "passed": true,
+    "detail": "counts, filters, chart legend, CSV"
+  },
+  {
+    "test": "Chromium article library fixture",
+    "passed": true,
+    "detail": "folder view and filter persistence"
+  },
+  {
+    "test": "Chromium confirmation modal fixture",
+    "passed": true,
+    "detail": "countdown, Escape cancels, confirm once"
+  }
+]

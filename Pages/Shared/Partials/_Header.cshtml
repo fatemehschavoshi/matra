@@ -117,12 +117,7 @@
             if (themeBtn) {
                 themeBtn.addEventListener('click', function () {
                     if (!window.settings) return;
-                    // cycle: classic → midnight → system → classic
-                    var order = ['classic', 'midnight', 'system'];
-                    var cur = window.settings.getCurrent().theme;
-                    var idx = order.indexOf(cur);
-                    if (idx < 0) idx = 0; // legacy values map to position 0
-                    window.settings.setTheme(order[(idx + 1) % order.length]);
+                    window.settings.setTheme(document.documentElement.dataset.bsTheme==='dark'?'classic':'midnight');
                     applyIcon();
                 });
             }

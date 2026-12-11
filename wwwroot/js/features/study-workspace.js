@@ -531,7 +531,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             card.className = 'app-card p-4 mb-3 hover-lift';
             card.innerHTML =
                 '<div class="d-flex justify-content-between mb-2 flex-wrap gap-2">' +
-                    '<h6 class="fw-bold text-brand-primary mb-0">' + esc(tr('workspace.feedback_from', 'بازخورد از')) + ' ' + esc(supervisor ? supervisor.displayName : tr('role.Supervisor', 'استاد')) + '</h6>' +
+                    '<h6 class="fw-bold text-brand-primary mb-0">' + (window.sasAvatarMarkup?.(supervisor?.id)||'') + esc(tr('workspace.feedback_from', 'بازخورد از')) + ' ' + esc(supervisor ? supervisor.displayName : tr('role.Supervisor', 'استاد')) + '</h6>' +
                     '<div><span class="badge status-badge-info me-2">' + esc(versionLabel) + '</span>' + retracted + score + '</div>' +
                 '</div>' +
                 '<p class="mb-2' + (fb.isRetracted ? ' text-secondary text-decoration-line-through' : '') + '">' + esc(fb.text || '') + '</p>' +
@@ -621,7 +621,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 row.innerHTML =
                     '<div class="d-flex justify-content-between align-items-start flex-wrap gap-2">' +
                         '<div>' +
-                            '<strong>' + esc(sup ? sup.displayName : '—') + '</strong> ' +
+                            '<strong>' + (window.sasAvatarMarkup?.(g.supervisorUserId)||'') + esc(sup ? sup.displayName : '—') + '</strong> ' +
                             '<span class="badge ' + (g.revokedAt ? 'status-badge-neutral' : 'status-badge-success') + ' ms-1">' +
                                 (g.revokedAt ? esc(tr('sharing.revoked', 'لغوشده')) : esc(tr('sharing.active', 'فعال'))) + '</span>' +
                             '<div class="small text-secondary">' + esc(fd(g.createdAt)) + '</div>' +

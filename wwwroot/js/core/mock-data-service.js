@@ -1481,6 +1481,7 @@ class MockDataService {
             study: grant.canViewStatus && study ? {id:study.id, status:study.status, startedAt:study.startedAt, completedAt:study.completedAt} : null,
             article: article ? {id:article.id,title:article.title,isDeleted:article.isDeleted} : null,
             feedbacks: grant.canViewSummary ? enriched.feedbacks : [],
+            feedbackCount: grant.canViewSummary ? enriched.feedbackCount : 0,
             summary: summary,
             revisions: revisions,
             attachments: attachments,

@@ -1,0 +1,10 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
+const seed=JSON.parse(fs.readFileSync(path.join(__dirname,'../wwwroot/data/dataset.json')));
+const article=seed.articles.find(a=>a.id===101),file=seed.storedFiles.find(f=>f.id===article.pdfFileId);
+let raw=JSON.stringify(seed),uid='u-02',fetches=0,revoke=false;
+global.window=global;global.localStorage={getItem:()=>raw};
+global.db={data:structuredClone(seed),_lastStored:raw,storageKey:'test',getCurrentUserId:()=>uid,seedFileIds:new Set([file.id])};
+global.fetch=async()=>{fetches++;if(revoke){let d=JSON.parse(raw);d.articleShares.filter(s=>s.articleId===101&&s.recipientUserId===uid).forEach(s=>s.revokedAt='2026-12-11T00:00:00Z');raw=JSON.stringify(d);}const b=fs.readFileSync(path.join(__dirname,'../wwwroot/samples',file.originalName));return {ok:true,arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)};};
+eval(fs.readFileSync(path.join(__dirname,'../wwwroot/js/core/file-provider.js'),'utf8'));
+(async()=>{assert.ok((await sasFiles.readPdfBytes(article,file)).byteLength>100);console.log('PASS authorized seed bytes');uid='u-06';await assert.rejects(sasFiles.readPdfBytes(article,file),{code:'forbidden'});assert.equal(fetches,1);console.log('PASS admin denied before fetch');uid='u-02';await assert.rejects(sasFiles.readPdfBytes(article,{...file,id:999}),{code:'forbidden'});assert.equal(fetches,1);console.log('PASS mismatched file denied');revoke=true;await assert.rejects(sasFiles.readPdfBytes(article,file),{code:'forbidden'});assert.equal(fetches,2);assert.equal(sasFiles.canReadArticlePdf(article,file),false);console.log('PASS revocation during fetch denied');console.log('4 passed, 0 failed');})().catch(e=>{console.error(e);process.exitCode=1;});

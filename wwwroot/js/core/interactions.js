@@ -2,7 +2,7 @@
 (function () {
     'use strict';
 
-    var HOVER_SELECTOR = location.pathname==='/' ? '.feature-card, .bento-card' : '[data-glow="on"]';
+    var HOVER_SELECTOR = location.pathname==='/' ? 'a.feature-card, .feature-card:has(a[href],button), a.bento-card, .bento-card:has(a[href],button)' : '[data-glow="on"]';
 
     /* ---------- 1. accent-bar hover ---------- */
     function enhanceCard(card) {

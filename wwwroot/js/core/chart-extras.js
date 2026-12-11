@@ -30,6 +30,7 @@
     function tooltip(extra) {
         var T = theme();
         var base = {
+            enabled: false, external: externalTooltip,
             backgroundColor: 'rgba(20, 26, 33, 0.95)',
             titleColor: '#FFFFFF',
             bodyColor: '#E8EDF5',
@@ -51,16 +52,31 @@
 
     function externalTooltip({chart,tooltip}) {
         let el=document.getElementById('matra-chart-tooltip');
-        if(!el){el=document.createElement('div');el.id='matra-chart-tooltip';el.setAttribute('role','tooltip');document.body.append(el);}
-        if(!tooltip.opacity){el.hidden=true;return;}
-        el.replaceChildren();
+        if(!el){el=document.createElement('div');el.id='matra-chart-tooltip';el.setAttribute('role','tooltip');el.hidden=true;document.body.append(el);}
+        if(!tooltip.opacity){if(el._owner===chart)el.hidden=true;return;}
+        el._owner=chart;el.dir=document.documentElement.dir||'ltr';el.replaceChildren();
         for(const title of tooltip.title||[]){const b=document.createElement('strong');b.textContent=title;el.append(b);}
-        for(const body of tooltip.body||[]){const line=document.createElement('div');line.textContent=body.lines.join(' ');el.append(line);}
-        el.hidden=false;const rect=chart.canvas.getBoundingClientRect();
-        el.style.left=Math.max(8,Math.min(innerWidth-el.offsetWidth-8,rect.left+tooltip.caretX-el.offsetWidth/2))+'px';
-        el.style.top=Math.max(8,rect.top+tooltip.caretY-el.offsetHeight-10)+'px';
-        if(!chart.canvas.dataset.tipBound){chart.canvas.dataset.tipBound='1';chart.canvas.addEventListener('pointerleave',()=>el.hidden=true);}
+        for(const point of tooltip.dataPoints||[]){const line=document.createElement('div');line.className='matra-tip-row';const marker=document.createElement('span');marker.className='matra-tip-dot';const color=point.dataset.borderColor||point.dataset.backgroundColor;if(typeof color==='string')marker.style.background=color;else if(Array.isArray(color)&&typeof color[point.dataIndex]==='string')marker.style.background=color[point.dataIndex];
+            const metric=point.dataset.label||chart.canvas.closest('.stat-card,.kpi-card,.chart-card,.app-card')?.querySelector('.stat-label,.kpi-label,.chart-card-title,h3,h5')?.textContent.trim()||t('common.total','Total');
+            const raw=typeof point.parsed==='number'?point.parsed:point.parsed?.[chart.options.indexAxis==='y'?'x':'y'];
+            const unit=point.dataset.matraUnit|| (global.i18n?.getLang()==='en'?'count':'مورد');
+            const text=document.createElement('span');text.textContent=metric+': '+fn(raw??point.raw)+' '+unit;line.append(marker,text);el.append(line);}
+        if(!tooltip.dataPoints?.length)for(const body of tooltip.body||[]){const line=document.createElement('div');line.textContent=body.lines.join(' ');el.append(line);}
+        el.hidden=false;const rect=chart.canvas.getBoundingClientRect(),x=rect.left+tooltip.caretX,y=rect.top+tooltip.caretY;
+        el.style.left=Math.max(8,Math.min(innerWidth-el.offsetWidth-8,x-el.offsetWidth/2))+'px';
+        const above=y-el.offsetHeight-10;el.style.top=Math.max(8,Math.min(innerHeight-el.offsetHeight-8,above>=8?above:y+12))+'px';
+        if(!chart.canvas.dataset.tipBound){chart.canvas.dataset.tipBound='1';chart.canvas.addEventListener('pointerleave',()=>{if(el._owner?.canvas===chart.canvas)el.hidden=true;});}
     }
+    function attachExport(canvas, chart) {
+        const card=canvas.closest('.chart-card,.app-card,.matra-analysis-card');if(!card)return;
+        let header=card.querySelector('.chart-card-header,.matra-analysis-head,.sas-chart-actions');
+        if(!header){header=document.createElement('div');header.className='sas-chart-actions';canvas.parentElement.before(header);}
+        if(header.querySelector('[data-chart-export="'+canvas.id+'"]'))return;
+        const b=document.createElement('button');b.type='button';b.className='btn btn-sm btn-outline-secondary sas-chart-download';b.dataset.chartExport=canvas.id;b.textContent=global.i18n?.getLang()==='en'?'Save chart':'ذخیره نمودار';
+        b.onclick=()=>{const current=global.Chart.getChart(canvas);if(!current)return;const a=document.createElement('a');a.download='matra-'+(canvas.id||'chart')+'.png';a.href=current.toBase64Image();a.click();};header.append(b);
+    }
+    function bindDashboardExports(){if(!global.Chart)return;document.querySelectorAll('.chart-card canvas').forEach(canvas=>{const chart=global.Chart.getChart(canvas);if(chart)attachExport(canvas,chart);});}
+    document.addEventListener('DOMContentLoaded',()=>{setTimeout(bindDashboardExports,750);setTimeout(bindDashboardExports,1800);});
     window.addEventListener('scroll',()=>{const el=document.getElementById('matra-chart-tooltip');if(el)el.hidden=true;},true);
 
     /* ---------- gradient area fill for line/area datasets ---------- */
@@ -201,6 +217,7 @@
         font: font,
         tooltip: tooltip,
         externalTooltip: externalTooltip,
+        attachExport: attachExport,
         areaGradient: areaGradient,
         hexA: hexA,
         roundedBars: ROUNDED_BARS,

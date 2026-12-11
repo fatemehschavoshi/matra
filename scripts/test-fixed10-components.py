@@ -1,0 +1,124 @@
+import base64,json,re,threading,http.server,functools, pathlib, traceback
+from playwright.sync_api import sync_playwright
+from jsonschema import Draft202012Validator,FormatChecker
+import fitz
+r=pathlib.Path(__file__).resolve().parents[1]; www=r/'wwwroot'; data=json.loads((www/'data/dataset.json').read_text(encoding='utf-8')); schema=json.loads((www/'data/dataset.schema.json').read_text(encoding='utf-8'))
+results=[]
+def check(name,fn):
+ try: result=fn();results.append({'test':name,'passed':True,'detail':str(result)[:1000]});print('PASS',name,result,flush=True)
+ except Exception as e:results.append({'test':name,'passed':False,'detail':str(e)[:2000]});print('FAIL',name,str(e)[:400],flush=True)
+def body(path):
+ s=(r/path).read_text(encoding='utf-8');s=re.sub(r'@\*.*?\*@','',s,flags=re.S);return s[s.index('<div'):s.index('@section')]
+def scripts(paths):return ''.join(f'<script src="/{p}"></script>' for p in paths)
+core=['js/core/translations.js','js/core/language-state.js','js/core/i18n.js','lib/bootstrap/js/bootstrap.bundle.min.js','js/core/routes.js','js/core/file-provider.js','js/core/mock-data-service.js','js/core/activity-ledger.js','js/core/category-labels.js']
+chart=['lib/chartjs/chart.umd.min.js','lib/chartjs/chartjs-helpers-shim.js','js/core/chart-theme.js','lib/chartjs/hammer.min.js','lib/chartjs/chartjs-plugin-zoom.min.js','js/core/chart-extras.js','js/features/admin-report-core.js']
+def fixture(content,uid,extra,inline='',lang='en'):
+ return f'<!doctype html><html lang="{lang}" data-animations="off"><head><meta charset="utf-8"><link rel="stylesheet" href="/lib/bootstrap/css/bootstrap.min.css"><link rel="stylesheet" href="/css/design-tokens.css"><link rel="stylesheet" href="/css/site.bundle.css"><script>window.SAS_BOOT={{uid:{json.dumps(uid)},role:"Student"}};</script></head><body>{scripts(core)}{content}{inline}{scripts(extra)}</body></html>'
+art=next(a for a in data['articles'] if a['id']==101); owner=art['ownerUserId']; print('article',art['id'],owner,art['pdfFileId'])
+pdfLib=www/'lib/pdfjs'
+pdfSource={k:(pdfLib/v).read_text() for k,v in {'compat':'compat.mjs','main':'pdf.min.mjs','worker':'pdf.worker.min.mjs','wrap':'reader.mjs'}.items()}
+module="""window.matraPdfModule=(async()=>{const s=SOURCE;const url=s=>URL.createObjectURL(new Blob([s],{type:'text/javascript'}));const main=url(s.compat+'\\n'+s.main),worker=url(s.compat+'\\n'+s.worker);await import(worker);const wrap=s.wrap.replace("import './compat.mjs';",'').replaceAll("'./pdf.min.mjs'",JSON.stringify(main)).replace("new URL('./worker.mjs',import.meta.url).href",JSON.stringify(worker)).replace("'./worker.mjs'",JSON.stringify(worker));window.pdfjsLib=await import(url(wrap));document.dispatchEvent(new Event('pdfjs-ready'));return window.pdfjsLib;})();""".replace('SOURCE',json.dumps(pdfSource)).replace('</script>','<\\/script>')
+fixtures={
+ '/fixture-reader':fixture(body('Pages/Reader/Index.cshtml'),owner,['js/features/pdf-reader.js','js/features/reader-session.js'],f'<script>window.articleId={art["id"]}</script><script>{module}</script>'),
+ **{f'/analytics-{role}':fixture(f'<div id="matraActivityAnalytics" data-role="{role}"></div>',uid,chart+['js/features/activity-dashboard.js']) for role,uid in [('researcher','u-01'),('supervisor','u-04'),('admin',next(u['id'] for u in data['users'] if 'Administrator' in u['roles']))]},
+ '/fixture-users':fixture(body('Pages/Admin/Reports/Users.cshtml'),'u-06',chart+['js/features/admin-report-users.js']),
+ '/fixture-library':fixture(body('Pages/Researcher/Articles/Index.cshtml'),owner,['js/features/article-library.js']),
+ '/fixture-modal':fixture((r/'Pages/Shared/Partials/_ConfirmationModal.cshtml').read_text(encoding='utf-8').split('*@',1)[1],owner,[]),
+}
+check('JSON Schema original',lambda: (Draft202012Validator(schema,format_checker=FormatChecker()).validate(data) or '16 collections'))
+def pdfs():
+ paths=list((www/'samples').glob('*.pdf'))
+ for p in paths:
+  with fitz.open(p) as d: assert d.page_count and d[0].get_pixmap().width
+ return len(paths)
+check('All sample PDFs open and render',pdfs)
+with sync_playwright() as p:
+ import shutil
+ executable=shutil.which('chromium') or shutil.which('chromium-browser')
+ b=p.chromium.launch(**({'executable_path':executable} if executable else {}),args=['--no-sandbox','--disable-dev-shm-usage'])
+ def get(path):
+  c=b.new_context(accept_downloads=True); page=c.new_page(); errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+  # Offline fixture: no browser network navigation; in-memory stubs for browser storage and HTTP data.
+  html=fixtures[path]
+  boot="<script>"+"""function mem(){const m=new Map();return {getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k),clear:()=>m.clear()}};Object.defineProperty(window,'localStorage',{value:mem()});Object.defineProperty(window,'sessionStorage',{value:mem()});"""+"const SEED="+json.dumps(data,ensure_ascii=False)+";const PDFS="+json.dumps({p.name:base64.b64encode(p.read_bytes()).decode() for p in (www/'samples').glob('*.pdf')})+";window.fetch=async u=>{if(u.includes('/samples/')){const a=PDFS[decodeURIComponent(u.split('/').pop())];return new Response(a?Uint8Array.from(atob(a),c=>c.charCodeAt(0)):null,{status:a?200:404});}return new Response(JSON.stringify(u.includes('registered-users')?SEED.users:u.includes('seed-file-ids')?SEED.storedFiles.map(f=>f.id):SEED),{status:200,headers:{'Content-Type':'application/json'}});};</script>"
+  html=html.replace('<head>','<head>'+boot,1)
+  def inline(m):
+   f=www/m[1];return '<script>'+f.read_text(encoding='utf-8').replace('</script>','<\\/script>')+'</script>'
+  html=re.sub(r'<script src="/([^"]+)"></script>',inline,html)
+  html=re.sub(r'<link rel="stylesheet" href="/([^"]+)">',lambda m:'<style>'+ (www/m[1]).read_text(encoding='utf-8')+'</style>',html)
+  page.set_content(html,wait_until='domcontentloaded');return c,page,errors
+
+ def reader():
+  c,page,errs=get('/fixture-reader')
+  try:
+   page.wait_for_function('document.querySelector(".reader-session-time button")?.disabled===false',timeout=12000)
+   assert page.locator('#currentPage').input_value()=='4'
+   assert page.locator('#pdfCanvas').evaluate('c=>c.width>300 && c.getContext("2d").getImageData(0,0,c.width,c.height).data.some((x,i)=>i%4===0&&x<200)')
+   assert page.locator('#pdfTextLayer span').count()>0;assert page.locator('#readerLoading').count()==0;assert page.locator('#pdfContainer').get_attribute('aria-busy')=='false'
+   page.locator('#prevPage').click();page.wait_for_function('document.querySelector("#currentPage").value==="3"',timeout=5000)
+   old=page.locator('#pdfCanvas').evaluate('e=>e.width');page.locator('#zoomIn').click();page.wait_for_function('(old)=>document.querySelector("#pdfCanvas").width>old',arg=old,timeout=5000)
+   page.locator('#searchText').fill('research');page.locator('#searchGo').click();page.wait_for_function('document.querySelectorAll(".search-hit").length>0',timeout=5000)
+   page.locator('#bookmarkBtn').click();page.wait_for_timeout(1100);page.locator('.reader-session-time button').click();assert page.evaluate('sasActivity.records().some(r=>r.userId==="u-01" && r.articleId===101 && r.seconds>0)');assert page.evaluate('sasActivity.sessions().some(r=>r.userId==="u-01" && r.articleId===101 && r.seconds>0)');assert not errs,errs
+   return 'fallback wrapper, resume, navigation, zoom, search, bookmark click, reading ledger'
+  finally:c.close()
+ check('Chromium Reader UI fallback fixture',reader)
+ for role in ['researcher','supervisor','admin']:
+  def analytics():
+   c,page,errs=get('/analytics-'+role)
+   try:
+    page.wait_for_function('document.querySelectorAll("#matraActivityAnalytics canvas").length>=4',timeout=6000);count=page.locator('#matraActivityAnalytics canvas').count();page.get_by_label('Chart period',exact=True).select_option('7');
+    if page.get_by_label('Activity group',exact=True).count(): page.get_by_label('Activity group',exact=True).select_option('1')
+    assert page.locator('.matra-heat-cell').count()==90;assert page.locator('.matra-gauge').count()==1;page.get_by_label('Time grouping').select_option('year');assert page.evaluate('Object.values(Chart.instances).some(c=>c.data.labels.length===5)');assert page.locator('.matra-analysis-kpi').count()>=3;assert not errs,errs;return str(count)+' charts, KPIs, period switch, 90 days heatmap'
+   finally:c.close()
+  check(role+' analytics fixture',analytics)
+ def tooltip():
+  c,page,errs=get('/analytics-researcher')
+  try:
+   page.wait_for_function('document.querySelectorAll("#matraActivityAnalytics canvas").length>=4',timeout=8000)
+   page.evaluate("""()=>{const chart=Object.values(Chart.instances)[0];const element=chart.getDatasetMeta(0).data[0];chart.tooltip.setActiveElements([{datasetIndex:0,index:0}],{x:element.x,y:element.y});chart.update('none');}""")
+   tip=page.locator('#matra-chart-tooltip');assert tip.is_visible();assert tip.locator('.matra-tip-row').count()>0;assert 'count' in tip.inner_text();r=tip.bounding_box();v=page.viewport_size;assert r['x']>=0 and r['y']>=0 and r['x']+r['width']<=v['width']+1 and r['y']+r['height']<=v['height']+1;assert not errs,errs
+   return 'actual Chart.js external tooltip, metric, unit and bounds'
+  finally:c.close()
+ check('External tooltip and viewport bounds',tooltip)
+ def language():
+  c,page,errs=get('/fixture-library')
+  try:
+   page.wait_for_function('document.querySelector("#resultCount")?.textContent.trim()!==""',timeout=10000)
+   page.locator('#searchInput').fill('Draft phrase فارسی');page.evaluate('sasLanguageState.register("test",()=>({page:4,scale:1.5}))');page.evaluate('sasLanguageState.save()');v=page.evaluate('JSON.parse(sessionStorage.getItem("matra_language_snapshot_v2"))');assert v['fields']['#searchInput']['value']=='Draft phrase فارسی';assert v['extras']['test']=={'page':4,'scale':1.5};assert not errs,errs
+   return 'typed query and view state serialized without domain changes'
+  finally:c.close()
+ check('Language-switch snapshot of real input',language)
+ def users():
+  c,page,errs=get('/fixture-users')
+  try:
+   page.wait_for_function('window.Chart?.getChart("regTrendChart") != null',timeout=15000)
+   assert page.locator('#kTotal').inner_text()==str(len(data['users']))
+   page.locator('[data-rf=status]').select_option('inactive');expected=sum(not u['isActive'] for u in data['users']);assert page.locator('#kTotal').inner_text()==str(expected)
+   page.locator('[data-rf=from]').fill('1900-01-01');page.locator('[data-rf=to]').fill('1900-02-01');page.locator('[data-rf=apply]').click();assert page.locator('#kTotal').inner_text()=='0'
+   assert page.evaluate('Chart.getChart("regTrendChart").data.datasets[0].data.every(x=>x===0)')
+   page.locator('[data-rf=reset]').click(); page.evaluate('''()=>{const c=Chart.getChart('statusChart');c.options.plugins.legend.onClick({}, {index:0}, {chart:c});}''');assert page.evaluate('!Chart.getChart("statusChart").getDataVisibility(0)')
+   with page.expect_download() as dl:page.locator('.report-export-actions button').first.click()
+   txt=pathlib.Path(dl.value.path()).read_text(encoding='utf-8-sig');assert 'matra' in dl.value.suggested_filename and len(txt.splitlines())>4
+   assert not errs,errs
+   return 'counts, filters, chart legend, CSV'
+  finally:c.close()
+ check('Chromium report filters and CSV fixture',users)
+ def library():
+  c,page,errs=get('/fixture-library')
+  try:
+   page.wait_for_function('document.querySelector("#resultCount")?.textContent.trim()!==""',timeout=10000)
+   page.locator('[data-library-view="folder"]').click();page.wait_for_timeout(300);assert page.locator('.sas-library-folder').count()>0
+   page.locator('#searchInput').fill('unfindable-test-text');page.wait_for_timeout(400);assert page.evaluate('JSON.parse(sessionStorage.getItem("matra_library_filters_u-01")).search')=='unfindable-test-text';assert not errs,errs
+   return 'folder view and filter persistence'
+  finally:c.close()
+ check('Chromium article library fixture',library)
+ def modal():
+  c,page,errs=get('/fixture-modal')
+  try:
+   page.evaluate('window.calls=[]; sasConfirm({delaySeconds:3},x=>calls.push(x));');page.wait_for_timeout(350);assert page.locator('#sasConfirmOk').is_disabled();page.keyboard.press('Escape');page.wait_for_timeout(400);assert page.evaluate('calls.join()')=='false';page.evaluate('sasConfirm({},x=>calls.push(x));');page.wait_for_timeout(350);page.locator('#sasConfirmOk').click();page.wait_for_timeout(350);assert page.evaluate('calls.join()')=='false,true';assert not errs,errs
+   return 'countdown, Escape cancels, confirm once'
+  finally:c.close()
+ check('Chromium confirmation modal fixture',modal)
+ b.close()
+(r/'docs/FIX10-COMPONENT-TESTS.json').write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding='utf-8')
+if any(not x['passed'] for x in results): raise SystemExit(1)

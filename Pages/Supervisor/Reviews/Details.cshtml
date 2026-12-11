@@ -186,7 +186,7 @@
                 t('reviews.student', 'دانشجو') + ': ' + grant.studentName;
 
             // --- Grant info + permission matrix ---
-            document.getElementById('grantStudent').textContent = grant.studentName || '—';
+            const studentEl=document.getElementById('grantStudent');studentEl.innerHTML=window.sasAvatarMarkup?.(grant.studentId)||'';studentEl.append(document.createTextNode(grant.studentName||'—'));
             document.getElementById('grantArticle').textContent = (grant.article && grant.article.title) || '—';
             document.getElementById('grantIssued').textContent = grant.createdAt ? fd(grant.createdAt) : '—';
 

@@ -27,7 +27,11 @@ with sync_playwright() as p:
   assert page.locator('#currentPage').input_value()=='4';page.locator('#prevPage').click();page.wait_for_function('document.querySelector("#currentPage").value==="3"');old=page.locator('#pdfCanvas').evaluate('c=>c.width');page.locator('#zoomIn').click();page.wait_for_function('(x)=>document.querySelector("#pdfCanvas").width>x',arg=old);page.locator('#searchText').fill('research');page.locator('#searchGo').click();page.wait_for_function('document.querySelectorAll(".search-hit").length>0');return 'sample visible, text layer, resume, previous, zoom, search; separate worker evidence in log'
  run('FR-33/34/35/37 Reader over actual Razor HTTP',pdf)
  def forbidden(page):
-  login(page,'admin');page.goto(base+'/reader/101');assert '/errors/forbidden' in page.url.lower() or page.locator('#pdfCanvas').count()==0;return page.url
+  login(page,'admin');res=page.goto(base+'/reader/101');assert res.status==403 and page.locator('h1').filter(has_text='403').is_visible();assert page.locator('#pdfCanvas').count()==0;return page.url
  run('BR-42 Administrator PDF denied',forbidden)
+ def upload(page):
+  login(page,'student');page.goto(base+'/researcher/articles/create');page.locator('#articleTitle').fill('Acceptance uploaded PDF');page.locator('#articleAuthors').fill('Demo Author');page.locator('#categoryChecks input').first.check();page.locator('#pdfFileInput').set_input_files(str(root/'wwwroot/samples/sample-text.pdf'));page.locator('#submitArticleBtn').click();page.wait_for_url('**/articles/details/**',timeout=45000)
+  article_id=int(page.url.rstrip('/').split('/')[-1]);page.goto(base+'/reader/'+str(article_id));page.wait_for_function('document.querySelector("#pdfCanvas")?.width>300 && document.querySelectorAll("#pdfTextLayer span").length>0',timeout=30000);assert page.locator('#pdfCanvas').evaluate('c=>c.getContext("2d").getImageData(0,0,c.width,c.height).data.some((x,i)=>i%4===0&&x<200)');page.reload();page.wait_for_function('document.querySelectorAll("#pdfTextLayer span").length>0',timeout=30000);return 'uploaded PDF persisted and rendered after reload'
+ run('FR-10/33 actual upload and reopen',upload)
  browser.close()
 output=root/'docs'/'RAZOR-E2E-LOCAL.json';output.write_text(json.dumps(results,ensure_ascii=False,indent=2));sys.exit(any(r['status']!='Passed' for r in results))
