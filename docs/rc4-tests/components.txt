@@ -1,0 +1,24 @@
+article 101 u-01 901
+PASS JSON Schema original 16 collections
+PASS All sample PDFs open and render 16
+PASS Chromium Reader UI fallback fixture direct PDF 204, JSON transport, fallback wrapper, resume, navigation, zoom, search, bookmark, reading ledger
+PASS RC3 annotation tools free drawing, schema, undo/redo, rotation, authorized JSON export, continuous/spread and single modes
+PASS PDF compatibility with missing runtime APIs in fallback realm {'polyfilled': ['try', 'withResolvers', 'sumPrecise', 'toHex', 'fromBase64', 'getOrInsertComputed', 'getOrInsert', 'getOrInsertComputed', 'getOrInsert', 'intersection', 'Iterator', 'join'], 'mode': 'main-thread'}
+PASS All 16 sample PDFs through PDF.js canvas {'rendered': 16, 'scanned_text_items': 0}
+PASS Real File upload inspection and invalid signature {'pages': 4, 'hasText': True, 'rejectsFake': True}
+PASS researcher analytics fixture 8 charts, KPIs, period switch, full monthly calendar
+PASS supervisor analytics fixture 5 charts, KPIs, period switch, full monthly calendar
+PASS admin analytics fixture 7 charts, KPIs, period switch, full monthly calendar
+PASS External tooltip and viewport bounds actual Chart.js external tooltip, metric, unit and bounds
+PASS Language-switch snapshot of real input typed query and view state serialized without domain changes
+PASS Chromium report filters and CSV fixture counts, filters, chart legend, CSV
+PASS Chromium article library fixture folder view and filter persistence
+PASS Chromium confirmation modal fixture countdown, Escape cancels, confirm once
+PASS Researcher dashboard hierarchy two primary charts; advanced content lazily mounted and destroyed; feedback and resume link
+PASS RC3 duration chart and role isolation 120 actual seconds = 2 minutes; other user excluded
+PASS Persian mobile calendar Persian dates, monthly cells, today, selection, mobile calendar width
+PASS Landing glow isolation only explicit landing card gets pointer tracking; dashboard stat card untouched
+PASS articles report fixture base count and empty interval
+PASS studies report fixture base count and empty interval
+PASS collaboration report fixture base count and empty interval
+PASS DOCX ZIP and required XML validation {'valid': True, 'fake': False}
