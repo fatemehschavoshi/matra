@@ -27,6 +27,8 @@
    }catch(e){console.error('Reading activity not saved',e);return false;}
  }
  function finish(userId,articleId,sessionId,meta={}){try{const l=ledger();const matches=l.sessions.filter(r=>r.userId===userId&&r.articleId===articleId&&r.sessionId===sessionId).sort((a,b)=>b.day.localeCompare(a.day));if(!matches.length)return true;const r=matches[0];r.endedAt=meta.endedAt||new Date().toISOString();r.updatedAt=r.endedAt;r.pausedSeconds+=Math.max(0,Number(meta.pausedSeconds)||0);if(Number.isInteger(meta.lastPage)&&meta.lastPage>0)r.lastPage=meta.lastPage;localStorage.setItem(contractKey,JSON.stringify(l));return true;}catch(e){console.error(e);return false;}}
+ // Remove only the selected session across midnight; never touch legacy or other sessions.
+ function discardSession(userId,articleId,sessionId){if(typeof userId!=='string'||!userId||!Number.isInteger(articleId)||!sessionId||typeof sessionId!=='string')return false;try{const l=ledger();l.sessions=l.sessions.filter(r=>!(r.userId===userId&&r.articleId===articleId&&r.sessionId===sessionId));localStorage.setItem(contractKey,JSON.stringify(l));return true;}catch(e){console.error('Discard failed',e);return false;}}
  function exportUser(userId){const l=ledger();return {schemaVersion:'1.0.0',sessions:l.sessions.filter(r=>r.userId===userId),legacyDaily:l.legacyDaily.filter(r=>r.userId===userId)};}
  // Backup restore is idempotent, scoped to the signed-in user, and never overwrites a newer session.
  function restoreUser(userId,payload,allowedArticles){
@@ -44,5 +46,5 @@
    const current=count(start,end),previous=count(pastStart,pastEnd);return {current,previous,growth:previous?100*(current-previous)/previous:null};
  }
  function clear(){localStorage.removeItem(key);localStorage.removeItem(sessionKey);localStorage.removeItem(contractKey);}
- global.sasActivity={records,sessions,add,finish,exportUser,restoreUser,day,compare,clear,key,sessionKey,contractKey};
+ global.sasActivity={records,sessions,add,finish,discardSession,exportUser,restoreUser,day,compare,clear,key,sessionKey,contractKey};
 })(typeof window!=='undefined'?window:globalThis);

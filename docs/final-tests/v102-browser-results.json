@@ -1,0 +1,45 @@
+{
+  "scope": "Chromium offline fixture with actual markup and inlined local assets; mock storage and data transport; not full Razor/HTTP",
+  "tests": [
+    {
+      "test": "JSON Schema original",
+      "passed": true,
+      "detail": "16 collections"
+    },
+    {
+      "test": "All sample PDFs open and render",
+      "passed": true,
+      "detail": "16"
+    },
+    {
+      "test": "v1.0.2 annotations, export, bookmarks, comment anchors and timer reset",
+      "passed": true,
+      "detail": "native marks, pointer drawing, real annotated PDF, original text retained"
+    },
+    {
+      "test": "Compact full-height layout, eight themes and zoom anchor",
+      "passed": true,
+      "detail": "{'toolbarHeight': 88, 'workspaceHeight': 812, 'contrast': [['classic', 12.71], ['lavender', 14.27], ['ivory', 13.03], ['midnight', 8.42], ['graphite', 13.91], ['ocean', 13.12], ['violet', 14.59], ['amoled', 17.68]], 'zoomBefore': {'page': 4, 'y': 0.4634650640274581}, 'zoomAfter': {'page': 4, 'y': 0.4636302094029771}}"
+    },
+    {
+      "test": "Persian RTL mobile and reset visibility",
+      "passed": true,
+      "detail": "{'workspaceHeight': 684, 'resetLabel': 'شروع جلسه جدید (ریست)'}"
+    },
+    {
+      "test": "Five homepage cards: hover only and reduced motion",
+      "passed": true,
+      "detail": "{'hoverLiftPx': 6.92, 'hoverWidthIncreasePx': 5.9}"
+    },
+    {
+      "test": "Dashboard v1.0.2 analytics",
+      "passed": true,
+      "detail": "default open, lazy chart, 7 distinct tabs, discard recomputes analysis, mobile calendar"
+    },
+    {
+      "test": "Reset timer: preserve and discard modes",
+      "passed": true,
+      "detail": "keep then discard only current timer session"
+    }
+  ]
+}

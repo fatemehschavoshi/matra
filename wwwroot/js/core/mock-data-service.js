@@ -854,6 +854,13 @@ class MockDataService {
         const anchor={...a.anchorJson,style};if(!this._validAnnotationStyle(anchor))return null;
         a.anchorJson=anchor;a.updatedAt=new Date().toISOString();a.rowVersion=this._bumpAnnotationVersion(a.rowVersion);this.logAction('PdfAnnotationUpdated',String(a.id),'PdfAnnotation');this.save();return a;
     }
+    updatePdfTextAnnotation(id,style,rect,expectedVersion) {
+        const a=this.data.pdfAnnotations.find(x=>x.id===Number(id));
+        if(!a||a.type!=='Highlight'||a.anchorJson?.style?.tool!=='text'||style.tool!=='text'||a.authorId!==this.getCurrentUserId()||this._editableStudy(a.userStudyId).error||a.rowVersion!==expectedVersion)return null;
+        if(!rect||![rect.x,rect.y,rect.width,rect.height].every(Number.isFinite)||rect.x<0||rect.y<0||rect.width<=0||rect.height<=0||rect.x+rect.width>1.00001||rect.y+rect.height>1.00001)return null;
+        const anchor={...a.anchorJson,selectedText:style.text,rects:[rect],style};if(!this._validAnnotationStyle(anchor))return null;
+        a.anchorJson=anchor;a.updatedAt=new Date().toISOString();a.rowVersion=this._bumpAnnotationVersion(a.rowVersion);this.logAction('PdfAnnotationUpdated',String(a.id),'PdfAnnotation');this.save();return a;
+    }
     removePdfAnnotation(annotationId) {
         const a = (this.data.pdfAnnotations || []).find(x => x.id === parseInt(annotationId));
         if (!a) return false;

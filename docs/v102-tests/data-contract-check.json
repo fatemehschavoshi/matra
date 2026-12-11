@@ -1,0 +1,37 @@
+[
+  {
+    "file": "wwwroot/data/annotation-export.schema.json",
+    "unchanged": true,
+    "sha256": "6d94a2a364bde9f377f75ddb5bfe03cbca8729e0dd36f102ea0a4e5d09a280c6"
+  },
+  {
+    "file": "wwwroot/data/contract.manifest.json",
+    "unchanged": true,
+    "sha256": "c48ec4e761fb04271717a80a7af8b9873ba0a50350df1d714a6ab9fc327c0380"
+  },
+  {
+    "file": "wwwroot/data/dataset.schema.json",
+    "unchanged": true,
+    "sha256": "982919c9b08951ede10a4c060085313f17ba3bf4fa58f8ea58895a765fac03e4"
+  },
+  {
+    "file": "wwwroot/data/reading-ledger.json",
+    "unchanged": true,
+    "sha256": "14d13f09bbc79c45a0798b8e27a2ea73ea851a38549e54e364cd0c14097c84fc"
+  },
+  {
+    "file": "wwwroot/data/reading-ledger.schema.json",
+    "unchanged": true,
+    "sha256": "26ffd8883bb3b682f31d7b0944dca3897c08766816095b5d1f87004495de504a"
+  },
+  {
+    "file": "wwwroot/data/dataset.json",
+    "unchanged": true,
+    "sha256": "78498e4ada228571933beee7e73469a64a3f3d947b8670b8a198bfca695748f6"
+  },
+  {
+    "file": "wwwroot/data/seed-file-ids.json",
+    "unchanged": true,
+    "sha256": "304798a1df1b8375432104889e998faaa4b4c1f7523842fd945fabadd7030c7d"
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "scope": "Chromium offline fixture with actual markup and inlined local assets; mock storage and data transport; not full Razor/HTTP",
+  "tests": [
+    {
+      "test": "Reader text position and actual comment interaction",
+      "passed": true,
+      "detail": "actual click position, drag, select all, synthetic clipboard event, compact real comment and pin"
+    }
+  ]
+}

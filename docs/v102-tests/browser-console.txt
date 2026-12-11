@@ -1,0 +1,19 @@
+article 101 u-01 901
+PASS JSON Schema original 16 collections
+PASS All sample PDFs open and render 16
+canvas {'x': 230.6875, 'y': 88, 'width': 803.609375, 'height': 1136.546875}
+EXPORTED [(3, 'Highlight', ''), (3, 'Ink', ''), (3, 'Stamp', 'Position test'), (3, 'Stamp', 'یادداشت فارسی'), (3, 'Ink', ''), (3, 'Ink', ''), (3, 'Highlight', 'نظر آزمایشی')]
+PASS v1.0.2 annotations, export, bookmarks, comment anchors and timer reset native marks, pointer drawing, real annotated PDF, original text retained
+THEME classic 12.705216937271969 ['rgb(255, 255, 255)', 'rgb(41, 52, 61)']
+THEME lavender 14.27275005565506 ['rgb(255, 255, 255)', 'rgb(44, 39, 64)']
+THEME ivory 13.030346967242664 ['rgb(255, 254, 250)', 'rgb(51, 48, 42)']
+THEME midnight 10.769610451978666 ['rgb(27, 35, 45)', 'rgb(211, 213, 215)']
+THEME graphite 13.906736810071104 ['rgb(30, 33, 38)', 'rgb(237, 238, 240)']
+THEME ocean 13.116379102523382 ['rgb(19, 42, 51)', 'rgb(232, 242, 245)']
+THEME violet 14.588036684815428 ['rgb(31, 26, 43)', 'rgb(239, 237, 245)']
+THEME amoled 17.68489386009229 ['rgb(10, 10, 10)', 'rgb(242, 242, 242)']
+PASS Compact full-height layout, eight themes and zoom anchor {'toolbarHeight': 88, 'workspaceHeight': 812, 'contrast': [['classic', 12.71], ['lavender', 14.27], ['ivory', 13.03], ['midnight', 10.77], ['graphite', 13.91], ['ocean', 13.12], ['violet', 14.59], ['amoled', 17.68]], 'zoomBefore': {'page': 4, 'y': 0.4634650640274581}, 'zoomAfter': {'page': 4, 'y': 0.4636302094029771}}
+PASS Persian RTL mobile and reset visibility {'workspaceHeight': 684, 'resetLabel': 'شروع جلسه جدید (ریست)'}
+PASS Five homepage cards: hover only and reduced motion {'hoverLiftPx': 6.92, 'hoverWidthIncreasePx': 5.9}
+PASS Dashboard v1.0.2 analytics default open, lazy chart, 7 distinct tabs, discard recomputes analysis, mobile calendar
+PASS Reset timer: preserve and discard modes keep then discard only current timer session
