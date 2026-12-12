@@ -44,8 +44,8 @@ function initDashboard() {
         const name = user.displayName || user.fullName || user.email || '';
         const comma = (window.i18n && window.i18n.getLang() === 'en') ? ', ' : '، ';
         welcomeEl.textContent = name;
-        welcomeEl.before(document.createTextNode(comma));
-        welcomeEl.after(document.createTextNode('!'));
+        const separator = document.getElementById('welcomeSeparator');
+        if(separator) separator.textContent = comma;
         welcomeEl.removeAttribute('data-i18n');
     }
 
@@ -62,6 +62,14 @@ function initDashboard() {
     const resume=document.getElementById('continueStudyLink');
     if(resume){const latest=readingStudies.slice().sort((a,b)=>Date.parse(b.updatedAt||b.createdAt)-Date.parse(a.updatedAt||a.createdAt))[0];resume.href=latest?window.sasRoute('studyDetails',latest.id):window.sasRoute('studies');}
     renderRecentFeedback(data,userId);
+    // FR-17: use actual data, never invent historic activity.
+    const ledger = window.sasActivity.records().filter(r=>r.userId===userId);
+    const since = new Date(); since.setDate(since.getDate()-29);
+    const minutes = Math.round(ledger.filter(r=>r.day>=window.sasActivity.day(since)).reduce((sum,r)=>sum+r.seconds,0)/60);
+    const metric = document.getElementById('welcomeReadingMinutes');
+    if(metric) metric.textContent = fn(minutes) + (window.i18n.getLang()==='en'?' min':' دقیقه');
+    const T = window.sasCharts?.theme();
+    if(T) {drawSparkline('sparkArticles',cumulativeSeries(myArticles,7),T.primary);drawSparkline('sparkCompleted',cumulativeSeries(completedStudies,7,'Completed'),T.success);}
     // ===== Count-up (bilingual digits) =====
     animateCount(document.getElementById('totalArticles'), myArticles.length);
     animateCount(document.getElementById('readingStudies'), readingStudies.length);
@@ -136,7 +144,7 @@ function initDashboard() {
                 responsive: true,
                 maintainAspectRatio: false,
                 cutout: '68%',
-                animation: { duration: 1100, animateRotate: true, animateScale: true, easing: 'easeOutQuart' },
+                animation: X ? X.animation(700) : false,
                 onHover: X ? X.hoverCursor() : function (evt, elems) {
                     evt.native.target.style.cursor = elems.length ? 'pointer' : 'default';
                 },

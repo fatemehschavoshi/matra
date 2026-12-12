@@ -226,33 +226,21 @@
                     put({ ...base, annotationType: 15, rect: [box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad], thickness, paths: { points: paths.map(p => p.flat()), lines: paths.map(line) } });
                 }
                 else if (st.tool === 'text') {
-                    const r = rs[0].r, c = document.createElement('canvas'), factor = 3, font = Math.max(10, st.width * v.width * 2);
+                    const r = rs[0].r, c = document.createElement('canvas'), factor = 3, font = st.width * v.width * 2;
                     c.width = Math.max(1, Math.ceil(r.width * v.width * factor));
                     c.height = Math.max(1, Math.ceil(r.height * v.height * factor));
                     const g = c.getContext('2d');
                     g.scale(factor, factor);
                     g.fillStyle = st.color;
                     g.globalAlpha = st.opacity;
-                    g.font = font + 'px sans-serif';
+                    g.font = font + 'px Arial, sans-serif';
                     g.textBaseline = 'top';
                     g.direction = /[\u0600-\u06ff]/.test(st.text) ? 'rtl' : 'ltr';
                     g.textAlign = 'left';
-                    const w = c.width / factor;
-                    let y = 0;
-                    for (const paragraph of st.text.split('\n')) {
-                        let row = '';
-                        for (const word of paragraph.split(' ')) {
-                            const next = row ? row + ' ' + word : word;
-                            if (row && g.measureText(next).width > w) {
-                                g.fillText(row, 0, y, w);
-                                y += font * 1.2;
-                                row = word;
-                            }
-                            else
-                                row = next;
-                        }
-                        g.fillText(row, 0, y, w);
-                        y += font * 1.2;
+                    const layout = measureTextMark(st.text, st, r, v.width, v.height);
+                    for (const [i, row] of layout.lines.entries()) {
+                        g.direction = /[\u0600-\u06ff]/.test(row) ? 'rtl' : 'ltr';
+                        g.fillText(row, 0, i * font * 1.35);
                     }
                     const bitmap = await createImageBitmap(c);
                     put({ ...base, annotationType: 13, rotation: page.rotate, bitmapId: 'matra-text-' + index, bitmap, isSvg: false, popup: { contents: st.text, rect: [rect[2], rect[3] - 100, rect[2] + 180, rect[3]] } });
@@ -501,6 +489,7 @@
         (document.getElementById('readerControls') || document.querySelector('.reader-toolbar')).append(toolBar);
         setTool('select');
         // Selection menu mirrors Edge; preserve the actual range when clicking a toolbar button.
+        toolBar.addEventListener('click', e => { if (innerWidth <= 1024 && e.target.closest('button[data-tool]')) { toolBar.dataset.mobileGroup = ''; mobileEdit.setAttribute('aria-expanded','false'); mobileFile.setAttribute('aria-expanded','false'); } });
         toolBar.addEventListener('pointerdown', e => { if (e.target.closest('button[data-tool]'))
             e.preventDefault(); });
         container.addEventListener('contextmenu', e => { const a = captureSelection(); if (!allowed())
@@ -672,7 +661,8 @@
         input.setAttribute('aria-label', title);
         if (style) {
             input.style.color = style.color;
-            input.style.fontSize = Math.max(12, style.width * parseFloat(canvas.style.width) * 2) + 'px';
+            // Keep the editor legible; the saved text uses the actual PDF point size.
+            input.style.fontSize = '16px';
         }
         d.append(input);
         const actions = document.createElement('div');
@@ -707,6 +697,55 @@
         input.focus({ preventScroll: true });
         return d;
     }
+    // FR-36 / BR-31 / BR-45: text is a private mark. Font ratio and box geometry
+    // are independent fields in the frozen Phase 2 contract. Canvas and DOM use
+    // the same measured lines, including Persian shaping and explicit newlines.
+    function measureTextMark(text, style, rect, width, height) {
+        const font = style.width * width * 2;
+        const g = document.createElement('canvas').getContext('2d');
+        g.font = font + 'px Arial, sans-serif';
+        const limit = Math.max(1, rect.width * width - 1);
+        const lines = [];
+        const segments = value => typeof Intl.Segmenter === 'function'
+            ? Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(value), p => p.segment)
+            : Array.from(value);
+        for (const paragraph of text.split('\n')) {
+            let line = '';
+            for (const token of paragraph.match(/\S+\s*|\s+/gu) || []) {
+                if (line && g.measureText(line + token).width > limit) { lines.push(line.trimEnd()); line = ''; }
+                if (g.measureText(token).width <= limit) { line += token; continue; }
+                for (const ch of segments(token)) {
+                    if (line && g.measureText(line + ch).width > limit) { lines.push(line); line = ''; }
+                    line += ch;
+                }
+            }
+            lines.push(line.trimEnd());
+        }
+        return { font, lines, height: (lines.length * font * 1.35 + 1) / height,
+            naturalWidth: (Math.max(...text.split('\n').map(line => g.measureText(line).width), 0) + 2) / width };
+    }
+    function textGeometry(style, rect, width, height) {
+        const r = { ...rect, width: Math.min(1 - rect.x, Math.max(.001, rect.width)) };
+        const layout = measureTextMark(style.text, style, r, width, height);
+        if (layout.height > 1) return null;
+        r.height = Math.max(.001, layout.height);
+        r.y = Math.min(r.y, 1 - r.height);
+        return r;
+    }
+    function paintTextMark(el, style, raw, width, height) {
+        const w = rotation % 180 ? height : width, h = rotation % 180 ? width : height;
+        const layout = measureTextMark(style.text, style, raw, w, h);
+        // Keep the unrotated text box and rotate it with the PDF around its centre.
+        const r = transformRect(raw, rotation);
+        el.style.left = ((r.x + r.width / 2) * width - raw.width * w / 2) + 'px';
+        el.style.top = ((r.y + r.height / 2) * height - raw.height * h / 2) + 'px';
+        el.style.width = raw.width * w + 'px';
+        el.style.height = raw.height * h + 'px';
+        el.style.transform = rotation ? `rotate(${rotation}deg)` : 'none';
+        el.style.fontSize = layout.font + 'px';
+        el.style.whiteSpace = 'pre';
+        el.textContent = layout.lines.join('\n');
+    }
     // FR-36 / BR-31 / BR-45: private text marks, versioned edits and normalized geometry.
     function commitText(record, style, rect) {
         const before = structuredClone(record), updated = window.db.updatePdfTextAnnotation(record.id, style, rect, record.rowVersion);
@@ -739,11 +778,44 @@
         bar.setAttribute('role', 'group');
         bar.setAttribute('aria-label', bi('ویرایش متن انتخابی', 'Selected text tools'));
         const st = record.anchorJson.style, rect = record.anchorJson.rects[0];
-        const alter = (patch, newRect = rect) => commitText(record, { ...st, ...patch }, newRect);
-        const resize = (factor) => { const width = Math.max(.001, Math.min(.05, st.width * factor)), ratio = width / st.width; alter({ width }, { ...rect, width: Math.min(1 - rect.x, rect.width * ratio), height: Math.min(1 - rect.y, rect.height * ratio) }); };
-        const font = document.createElement('span');
-        font.textContent = Math.round(st.width * (rotation % 180 ? c.clientHeight : c.clientWidth) * 2 / scale) + ' pt';
-        font.className = 'reader-text-size';
+        const box = c.getBoundingClientRect();
+        const w = rotation % 180 ? box.height : box.width, h = rotation % 180 ? box.width : box.height;
+        const pageWidth = w / scale;
+        const alter = (patch, newRect = rect) => {
+            const next = { ...st, ...patch };
+            const geometry = textGeometry(next, newRect, w, h);
+            if (!geometry) { toast('warning', bi('متن در صفحه جا نمی‌شود.', 'Text does not fit on the page.')); return false; }
+            return commitText(record, next, geometry);
+        };
+        const setPoints = value => alter({ width: Math.max(.001, Math.min(.05, value / (2 * pageWidth))) });
+        const points = st.width * pageWidth * 2;
+        const resize = factor => setPoints(points * factor);
+        const font = document.createElement('input');
+        font.type = 'number'; font.step = '.5'; font.min = Math.ceil(.002 * pageWidth * 10) / 10;
+        font.max = Math.floor(.1 * pageWidth * 10) / 10;
+        font.value = Number(points.toFixed(1)); font.className = 'reader-text-size';
+        font.title = bi('اندازه فونت (pt)', 'Font size (pt)'); font.setAttribute('aria-label', font.title);
+        font.onchange = () => { if (Number.isFinite(font.valueAsNumber) && font.valueAsNumber > 0) setPoints(font.valueAsNumber); else font.value = Number(points.toFixed(1)); };
+        const unit = document.createElement('span'); unit.textContent = 'pt';
+        const widthControl = makeButton(bi('عرض کادر متن', 'Text box width'), 'arrows-expand', () => {
+            const d = document.createElement('dialog'); d.className = 'rc103-style-dialog';
+            const heading = document.createElement('h3'); heading.textContent = bi('عرض کادر متن', 'Text box width');
+            const label = document.createElement('label'); label.textContent = bi('درصد عرض صفحه', 'Percent of page width');
+            const range = document.createElement('input'); range.type = 'range'; range.min = '1'; range.max = String(Math.floor((1-rect.x)*100)); range.value = String(rect.width*100); range.step = '1'; label.append(range);
+            const save = makeButton(bi('ذخیره', 'Save'), 'check', () => { if (alter({}, {...rect, width:Number(range.value)/100})) d.close(); });
+            const cancel = makeButton(bi('انصراف', 'Cancel'), 'x', () => d.close());
+            d.append(heading,label,save,cancel); document.body.append(d); d.addEventListener('close',()=>d.remove()); d.showModal();
+        });
+        const fitLine = makeButton(bi('جا دادن در یک خط', 'Fit on one line'), 'text-paragraph', () => {
+            const text = st.text.replace(/\s*\n\s*/g,' ');
+            const max = 1 - rect.x;
+            const natural = measureTextMark(text, {...st,text}, {...rect,width:max}, w,h).naturalWidth;
+            const width = Math.max(.001, Math.min(.05, st.width * Math.min(1, max / natural) * .995));
+            if (measureTextMark(text,{...st,width}, {...rect,width:max},w,h).naturalWidth > max) {
+                toast('warning', bi('برای این متن فضای بیشتری لازم است.', 'Move the text left or shorten it to fit one line.')); return;
+            }
+            alter({text,width}, {...rect,width:max});
+        });
         const color = document.createElement('input');
         color.type = 'color';
         color.value = st.color;
@@ -755,7 +827,7 @@
         const edit = makeButton(bi('ویرایش متن', 'Edit text'), 'pencil', () => { const b = node.getBoundingClientRect(); editPageText(host, c, rect, record.page, b.left, b.top, record); });
         const remove = makeButton(bi('حذف متن', 'Delete text'), 'trash', () => { if (removeMark(record.id))
             clearTextSelection(); });
-        bar.append(minus, font, plus, color, edit, remove);
+        bar.append(minus, font, unit, plus, color, widthControl, fitLine, edit, remove);
         document.body.append(bar);
         const b = node.getBoundingClientRect();
         bar.style.left = Math.max(8, Math.min(b.left, innerWidth - bar.offsetWidth - 8)) + 'px';
@@ -764,16 +836,14 @@
     function editPageText(host, c, p, page, clientX, clientY, record = null) {
         const style = record?.anchorJson.style || selectedStyle('text');
         const b = c.getBoundingClientRect(), display = pointRotate(p, rotation);
-        const font = Math.max(10 * scale, style.width * (rotation % 180 ? b.height : b.width) * 2);
         localEditor({ title: bi('متن روی صفحه', 'Page text'), value: style.text || '', inline: true, x: b.left + display.x * b.width, y: b.top + display.y * b.height, style, save: v => {
                 const originalW = rotation % 180 ? b.height : b.width, originalH = rotation % 180 ? b.width : b.height;
-                const g = document.createElement('canvas').getContext('2d');
-                g.font = font + 'px sans-serif';
-                const maxW = Math.max(.015, Math.min(.48, 1 - p.x));
-                const widths = v.split('\n').map(l => g.measureText(l).width);
-                const w = Math.min(maxW, Math.max(.015, (Math.max(...widths) + 3) / originalW));
-                const lines = widths.reduce((n, x) => n + Math.max(1, Math.ceil(x / Math.max(1, w * originalW - 3))), 0);
-                const rect = { x: Math.min(p.x, 1 - w), y: p.y, width: w, height: Math.min(1 - p.y, Math.max(.001, (lines * font * 1.35 + 4) / originalH)) };
+                const next = { ...style, text: v };
+                const maxW = Math.max(.001, 1 - p.x);
+                const natural = measureTextMark(v, next, {width:maxW}, originalW, originalH).naturalWidth;
+                const w = record ? Math.min(maxW, Math.max(record.anchorJson.rects[0].width, natural)) : Math.min(maxW, Math.max(.015,natural));
+                const rect = textGeometry(next, { x:p.x, y:p.y, width:w }, originalW, originalH);
+                if (!rect) { toast('warning', bi('متن بیش از فضای صفحه است.', 'Text exceeds the available page space.')); return false; }
                 if (record) {
                     return commitText(record, { ...style, text: v }, rect);
                 }
@@ -899,7 +969,7 @@
                 el.style.whiteSpace = 'pre-wrap';
                 el.style.overflowWrap = 'anywhere';
                 el.style.color = color;
-                el.style.fontSize = Math.max(10 * scale, style.width * (rotation % 180 ? height : width) * 2) + 'px';
+                paintTextMark(el, style, raw, width, height);
             }
             else if (style?.tool === 'underline' || style?.tool === 'strike') {
                 el.style.borderBottom = `${Math.max(1, style.width * width * .35)}px solid ${color}`;
@@ -1304,6 +1374,8 @@
                 scale = Math.min(4, Math.max(.25, Number(state.scale) || 1));
             }
             else {
+                setPanelClosed(innerWidth <= 1024);
+                fitMode = 'width';
                 const first = await pdfDoc.getPage(startPage);
                 const width = first.getViewport({ scale: 1 }).width;
                 scale = Math.max(.25, Math.min(1.35, (container.clientWidth - 24) / width));
@@ -1314,7 +1386,7 @@
                 switchPageMode(state.pageMode);
             else if (!state?.pageMode)
                 switchPageMode('continuous');
-            setPanelClosed(state?.panelClosed ?? true);
+            setPanelClosed(state?.panelClosed ?? innerWidth <= 1024);
             if (state?.search) {
                 document.getElementById('searchText').value = state.search;
                 runSearch(state.search).catch(console.warn);
@@ -1716,6 +1788,7 @@
         sizeControl.append(summary, resize);
         panel.querySelector('.reader-panel-head')?.insertBefore(sizeControl, document.getElementById('panelCloseBtn'));
         document.getElementById('panelCloseBtn')?.addEventListener('click', () => setPanelClosed(true));
+        matchMedia('(max-width:1024px)').addEventListener('change', e => setPanelClosed(e.matches));
         document.getElementById('panelToggle')?.addEventListener('click', () => openReaderPanel());
         // search
         let searchDelay;
@@ -1931,11 +2004,8 @@
                         rect.title = bi('برای جابه‌جایی بکشید؛ برای ویرایش دوبار کلیک کنید', 'Drag to move; double-click to edit');
                         rect.style.background = 'transparent';
                         rect.style.color = rgba;
-                        rect.style.fontSize = Math.max(10 * scale, style.width * parseFloat(rotation % 180 ? canvas.style.height : canvas.style.width) * 2) + 'px';
-                        rect.style.whiteSpace = 'pre-wrap';
-                        rect.style.overflowWrap = 'anywhere';
                         rect.dir = 'auto';
-                        rect.textContent = style.text;
+                        paintTextMark(rect, style, raw, parseFloat(canvas.style.width), parseFloat(canvas.style.height));
                     }
                     else
                         rect.style.background = rgba;
@@ -2291,8 +2361,11 @@
                 label.className = 'rc102-tab-label';
                 b.append(label);
             }
-            label.textContent = bi(fa, en) + (count === null ? '' : ' ' + fn(count));
-            b.setAttribute('aria-label', label.textContent);
+            label.textContent = bi(fa, en);
+            let counter = b.querySelector('.reader-tab-count');
+            if (!counter) { counter = document.createElement('span'); counter.className = 'reader-tab-count'; b.append(counter); }
+            counter.textContent = count === null ? '' : fn(count); counter.hidden = count === null;
+            b.setAttribute('aria-label', label.textContent + (count === null ? '' : ' ' + fn(count)));
         }
         if (bookmarks.length === 0) {
             bmList.innerHTML = '<p class="text-secondary small text-center py-3 mb-0">' + esc(tr('reader.no_bookmarks', 'نشانکی ثبت نشده است.')) + '</p>';

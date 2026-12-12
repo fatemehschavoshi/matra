@@ -13,18 +13,24 @@
 }
 @* Requirement: FR-17, FR-31 — Researcher dashboard with KPIs, charts, timeline *@
 
-<div class="dashboard-content">
+<div class="dashboard-content researcher-dashboard">
+    <div class="research-dashboard-masthead">
 
     <!-- ===== Welcome banner ===== -->
     <section class="welcome-banner fade-up">
         <div class="welcome-content">
             <div>
                 <h2 class="welcome-title">
-                    <span data-i18n="dashboard.welcome_researcher">سلام</span><bdi id="welcomeUserName" dir="auto"></bdi>
+                    <span data-i18n="dashboard.welcome_researcher">سلام</span><span id="welcomeSeparator">، </span><bdi id="welcomeUserName" dir="auto"></bdi>
                 </h2>
                 <p class="welcome-subtitle" data-i18n="dashboard.subtitle">
                     نمای کلی از فعالیت‌ها و وضعیت مطالعه مقالات شما.
                 </p>
+                <div class="welcome-reading-metric">
+                    <span data-i18n="rc3.reading_trend">زمان فعال مطالعه</span>
+                    <strong id="welcomeReadingMinutes">—</strong>
+                    <small data-i18n="dashboard.last_30_days">۳۰ روز</small>
+                </div>
                 <div class="welcome-actions">
                     <a href="/researcher/studies" id="continueStudyLink" class="btn btn-light welcome-cta btn-lg">
                         <i class="bi bi-book-half"></i>
@@ -47,6 +53,7 @@
                 </div>
                 <div class="stat-icon"><i class="bi bi-journal-text"></i></div>
             </div>
+            <div class="dashboard-spark"><canvas id="sparkArticles"></canvas></div>
         </div>
 
         <div class="stat-card stat-card-secondary fade-up-2">
@@ -59,7 +66,7 @@
             </div>
         </div>
 
-        <div class="stat-card stat-card-accent fade-up-3">
+        <div class="stat-card stat-card-warning fade-up-3">
             <div class="stat-top">
                 <div>
                     <p class="stat-label" data-i18n="dashboard.queued_studies">در صف مطالعه</p>
@@ -77,12 +84,13 @@
                 </div>
                 <div class="stat-icon"><i class="bi bi-check-circle"></i></div>
             </div>
+            <div class="dashboard-spark"><canvas id="sparkCompleted"></canvas></div>
         </div>
     </section>
-
+    </div>
 
     <!-- ===== Charts row ===== -->
-    <section class="chart-row">
+    <section class="chart-row research-primary-charts">
         <div class="chart-card fade-up">
             <div class="chart-card-header">
                 <div>

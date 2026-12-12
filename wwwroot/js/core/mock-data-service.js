@@ -893,6 +893,8 @@ class MockDataService {
 
     // --- Admin: Users (FR-04, FR-05, BR-40, BR-41) ---
     toggleUserStatus(userId) {
+        // FR-04/05, BR-41/43: only an active mock administrator.
+        if (!this._me()?.roles.includes("Administrator")) return false;
         const user = this.data.users.find(u => u.id === userId);
         if (!user) return false;
         if (user.roles.includes('Administrator') && user.isActive) {
@@ -906,6 +908,8 @@ class MockDataService {
     }
 
     toggleSupervisorRole(userId) {
+        // FR-04/05, BR-41/43: only an active mock administrator.
+        if (!this._me()?.roles.includes("Administrator")) return false;
         const user = this.data.users.find(u => u.id === userId);
         if (!user || !user.roles.includes('Student') || user.roles.includes('Administrator')) return false;
         if (user.roles.includes('Supervisor')) {
@@ -925,7 +929,17 @@ class MockDataService {
     }
 
     // --- Admin: Categories (FR-11, BR-05) ---
+    // FR-11 / BR-05 / BR-43: only an active Administrator may mutate categories.
+    _categoryName(name, exceptId = null) {
+        if (!this._me()?.roles.includes('Administrator') || typeof name !== 'string') return null;
+        const value = name.trim();
+        const key = x => x.normalize('NFKC').toLowerCase();
+        if (!value || value.length > 100 || this.data.categories.some(c => c.id !== exceptId && key(c.name) === key(value))) return null;
+        return value;
+    }
     createCategory(name) {
+        name = this._categoryName(name);
+        if (!name) return null;
         const newId = (this.data.categories.reduce((m, c) => Math.max(m, parseInt(c.id) || 0), 0)) + 1;
         const cat = {
             id: newId,
@@ -940,6 +954,8 @@ class MockDataService {
     }
 
     updateCategory(catId, name) {
+        name = this._categoryName(name, Number(catId));
+        if (!name) return false;
         const cat = this.data.categories.find(c => c.id === parseInt(catId));
         if (!cat) return false;
         cat.name = name;
@@ -949,6 +965,7 @@ class MockDataService {
     }
 
     toggleCategoryStatus(catId) {
+        if (!this._me()?.roles.includes('Administrator')) return false;
         const cat = this.data.categories.find(c => c.id === parseInt(catId));
         if (!cat) return false;
         cat.isActive = !cat.isActive;

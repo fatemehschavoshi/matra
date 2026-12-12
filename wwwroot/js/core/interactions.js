@@ -31,11 +31,13 @@
     }
 
     /* ---------- 2. animated progress bars (800ms width) ---------- */
-    function activateProgressBars() {
-        document.querySelectorAll('.sas-progress').forEach(function (p) {
+    function activateProgressBars(root = document, replay = false) {
+        if (!root?.querySelectorAll) root = document;
+        root.querySelectorAll('.sas-progress').forEach(function (p) {
             var v = parseFloat(p.getAttribute('data-value') || '0');
             if (isNaN(v)) v = 0;
-            if (p.dataset.sasLastProgress === String(v)) return;
+            if (!replay && p.dataset.sasLastProgress === String(v)) return;
+            if (document.documentElement.dataset.animations !== 'full' || matchMedia('(prefers-reduced-motion: reduce)').matches) {p.style.setProperty('--sas-progress-value',String(Math.min(v,100)));return;}
             p.dataset.sasLastProgress = String(v);
             p.style.setProperty('--sas-progress-value', '0');
             requestAnimationFrame(function () {
@@ -46,6 +48,10 @@
         });
     }
     window.sasInteractActivate = activateProgressBars;
+    document.addEventListener('shown.bs.tab', e => {
+        const target = e.target.getAttribute('data-bs-target');
+        if (target?.startsWith('#')) { const pane = document.getElementById(target.slice(1)); if(pane) activateProgressBars(pane,true); }
+    });
 
     /* ---------- 3. page reading progress ---------- */
     function bindScrollProgress() {

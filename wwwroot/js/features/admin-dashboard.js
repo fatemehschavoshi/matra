@@ -27,6 +27,8 @@ function initAdminDashboard() {
     animateCount(document.getElementById('totalStudies'), stats.totalStudies);
     if(stats.totalStudies)animateCount(document.getElementById('completionRate'), parseFloat(stats.completionRate), '%');else set('completionRate','—');
 
+    const progress = document.getElementById('adminCompletionProgress');
+    if(progress){const rate=stats.totalStudies?Number(stats.completionRate):0;progress.style.width=rate+'%';progress.parentElement.setAttribute('aria-valuenow',String(rate));}
     const ctx = document.getElementById('studyStatusChart');
     if (!ctx) return;
     const existing = Chart.getChart ? Chart.getChart(ctx) : null;
@@ -56,7 +58,7 @@ function initAdminDashboard() {
             responsive: true,
             maintainAspectRatio: false,
             cutout: '68%',
-            animation: { duration: 1100, animateRotate: true, animateScale: true, easing: 'easeOutQuart' },
+            animation: X ? X.animation(700) : false,
             onHover: X ? X.hoverCursor() : function (evt, elems) {
                 evt.native.target.style.cursor = elems.length ? 'pointer' : 'default';
             },

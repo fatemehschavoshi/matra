@@ -24,7 +24,9 @@ function esc(s) {
 function renderCategories() {
     const data = window.db.data;
     const tbody = document.getElementById('categoriesTableBody');
+    if (!tbody) return;
     tbody.innerHTML = '';
+    const existing = new Set(data.articles.filter(a => !a.isDeleted).map(a=>a.id));
 
     // search filter (spec 6: جستجو در دسته‌ها)
     const searchEl = document.getElementById('categorySearch');
@@ -37,7 +39,7 @@ function renderCategories() {
     }
 
     cats.forEach(cat => {
-        const articleCount = (data.articleCategories || []).filter(ac => ac.categoryId === cat.id).length;
+        const articleCount = (data.articleCategories || []).filter(ac => ac.categoryId === cat.id && existing.has(ac.articleId)).length;
         const badge = cat.isActive
             ? '<span class="badge status-badge-success">' + esc(catTr('filter.active', 'فعال')) + '</span>'
             : '<span class="badge status-badge-neutral">' + esc(catTr('filter.inactive', 'غیرفعال')) + '</span>';
@@ -46,10 +48,10 @@ function renderCategories() {
                 <td>${esc(window.sasCategoryLabel(cat))}</td>
                 <td>${catNum(articleCount)}</td>
                 <td>${badge}</td>
-                <td>
+                <td><div class="category-actions d-flex flex-wrap gap-2">
                     <button class="btn btn-sm btn-outline-primary" onclick="openCategoryModal(${cat.id})">${esc(catTr('common.edit', 'ویرایش'))}</button>
                     <button class="btn btn-sm btn-outline-${cat.isActive ? 'warning' : 'success'}" onclick="toggleCategory(${cat.id})">${cat.isActive ? esc(catTr('admin.deactivate', 'غیرفعال‌سازی')) : esc(catTr('admin.activate', 'فعال‌سازی'))}</button>
-                </td>
+                </div></td>
             </tr>
         `;
     });
@@ -62,8 +64,11 @@ function openCategoryModal(categoryId) {
 
     if (categoryId) {
         const cat = window.db.data.categories.find(c => c.id === parseInt(categoryId));
-        if (cat) document.getElementById('categoryName').value = cat.name;
+        if (!cat) return;
+        document.getElementById('categoryName').value = cat.name;
     }
+    const modal = document.getElementById('categoryModal');
+    bootstrap.Modal.getOrCreateInstance(modal).show();
 }
 
 function saveCategory() {
@@ -75,14 +80,10 @@ function saveCategory() {
         return;
     }
 
-    if (id) {
-        window.db.updateCategory(id, name);
-    } else {
-        window.db.createCategory(name);
-    }
+    const result = () => id ? window.db.updateCategory(id, name) : window.db.createCategory(name);
+    if (!categoryMutation(result)) return;
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('categoryModal')).hide();
 
-    bootstrap.Modal.getInstance(document.getElementById('categoryModal')).hide();
-    if (window.sasToast) window.sasToast({ type: 'success', message: catTr('toast.saved', 'ذخیره شد') });
     renderCategories();
 }
 
@@ -93,16 +94,30 @@ function toggleCategory(categoryId) {
         confirmText: catTr('common.confirm', 'تأیید')
     }, function (ok) {
         if (!ok) return;
-        window.db.toggleCategoryStatus(categoryId);
-        if (window.sasToast) window.sasToast({ type: 'success', message: catTr('toast.saved', 'ذخیره شد') });
-        renderCategories();
+        if (categoryMutation(() => window.db.toggleCategoryStatus(categoryId))) renderCategories();
     });
 }
 
-if (window.i18n) window.i18n.onLangChange(renderCategories);
+function categoryMutation(operation) {
+    const message = (fa,en) => window.i18n?.getLang() === 'en' ? en : fa;
+    try {
+        if (!operation()) {
+            window.sasToast?.({type:'warning',message:message('نام نامعتبر یا تکراری است، یا دسترسی ندارید.','Invalid or duplicate name, or permission denied.')});
+            return false;
+        }
+        window.sasToast?.({type:'success',message:catTr('toast.saved','ذخیره شد')});
+        return true;
+    } catch (error) {
+        window.sasToast?.({type:'danger',message:message('ذخیره نشد. اطلاعات را دوباره بارگذاری کنید.','Not saved. Reload the data and try again.')});
+        renderCategories();
+        return false;
+    }
+}
+if (window.i18n) window.i18n.onLangChange(() => { if(window.db?.data) renderCategories(); });
 
 // search box wiring (debounced)
 document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('categoryName')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveCategory();}});
     let catDebounce = null;
     document.getElementById('categorySearch')?.addEventListener('input', () => {
         clearTimeout(catDebounce);

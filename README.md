@@ -1,4 +1,4 @@
-# MATRA — Phase 2 v1.1.0 Release Candidate
+# MATRA — Phase 2 v1.2.0 Release Candidate
 
 سامانه مطالعه، خلاصه‌نویسی و ارزیابی مقالات علمی — درس طراحی وب
 
@@ -8,14 +8,14 @@
 ## اجرا
 
 1. .NET SDK 10 را نصب کنید و سرور نسخه قبلی را متوقف کنید.
-2. فایل `RUN-MATRA-v1.1.0.cmd` را از پوشه استخراج‌شده اجرا کنید؛ یا `dotnet build -c Debug -warnaserror` و `dotnet run --launch-profile http`.
-3. `http://localhost:5000` را باز کنید. نشان v1.1.0 در Reader و Ctrl+F5 برای تشخیص نسخه جدید. داده‌های مرورگر را پاک نکنید.
+2. فایل `RUN-MATRA-v1.2.0.cmd` را از پوشه استخراج‌شده اجرا کنید؛ یا `dotnet build -c Debug -warnaserror` و `dotnet run --launch-profile http`.
+3. `http://localhost:5000` را باز کنید. نشان v1.2.0 در Reader و Ctrl+F5 برای تشخیص نسخه جدید. داده‌های مرورگر را پاک نکنید.
 
 ## محدوده و منابع
 
 فاز دوم: رابط Razor Pages، HTML/CSS/JavaScript/Bootstrap/PDF.js و داده آزمایشی JSON. حفاظت واقعی داده و فایل کاربر، Identity و SQL Server متعلق به مراحل بعدی هستند. تولید PDF نشانه‌گذاری‌شده افزونه اختیاری خارج از محدوده فاز اول است و برای تحویل رسمی نیازمند تأیید استاد است؛ اصل PDF تغییر نمی‌کند.
 
-- [گزارش اصلاحات و آزمون نسخه 1.1.0](docs/V110-QA-FA.md)
+- [گزارش اصلاحات و آزمون نسخه 1.2.0](docs/V120-QA-FA.md)
 - [نگاشت صفحات به FR/UC](docs/REQUIREMENTS-MAPPING.md)
 - [ماتریس پذیرش ۱۲۴ شناسه](docs/ACCEPTANCE-MATRIX.csv)
 - [قرارداد JSON ثابت](docs/RC3-CONTRACT-FA.md)
@@ -132,7 +132,6 @@ Matra/
 │   ├── Supervisor/                # پنل استاد (بررسی‌ها)
 │   ├── Admin/                     # پنل مدیریت (داشبورد، کاربران، دسته‌ها، گزارش‌ها)
 │   ├── Reader/                    # محیط مطالعه PDF
-│   ├── Settings/                  # شخصی‌سازی
 │   └── Shared/                    # Layout و Partials
 ├── Infrastructure/                # فیلتر کنترل دسترسی مسیرها
 ├── wwwroot/
@@ -165,12 +164,12 @@ Matra/
 
 ## وضعیت پیاده‌سازی
 
-- ✅ پوشش کامل نیازمندی‌های کارکردی
-- ✅ اعتبارسنجی سمت کاربر و سرور
+- نگاشت ۳۹ نیازمندی کارکردی موجود است؛ پذیرش کامل هر مسیر Razor هنوز تأیید نشده است.
+- اعتبارسنجی سمت کاربر و شبیه‌سازی مجوزها؛ Backend نهایی خارج از فاز دوم است.
 - ✅ PDF Reader واقعی با PDF.js (جست‌وجوی متن، هایلایت، نشانک، نظر متصل به متن)
 - ✅ چهار گزارش مدیریتی با نمودارهای تعاملی (زوم/پن/تولتیپ غنی)
-- ✅ Responsive کامل (منوی موبایل offcanvas در همه عرض‌ها)
-- ✅ پشتیبانی کامل فارسی/انگلیسی با RTL/LTR
+- طراحی Responsive؛ آزمون‌های کامپوننت در عرض‌های مشخص انجام شده‌اند.
+- پشتیبانی فارسی/انگلیسی با RTL/LTR؛ بررسی کامل تمام ترکیب‌ها باقی است.
 - ✅ ۸ پوسته + ۶ رنگ تأکیدی + اندازه فونت + موقعیت سایدبار
 - ✅ نوار پیشرفت رنگی تعاملی روی کارت‌ها و پیگیری روند مطالعه
 
@@ -198,9 +197,9 @@ Matra/
 - پژوهشگر: `/researcher/dashboard`، `/researcher/articles` و `/researcher/articles/{create · edit/{id} · details/{id} · archive · sharing/{id} · discussion/{id}}`، `/researcher/studies` (+ `details/{id}` و history)، `/researcher/sharing`، `/researcher/reviewgrants`
 - استاد: `/supervisor/reviews`، `/supervisor/reviews/{grantId}`
 - مدیر: `/admin/dashboard`، `/admin/users`، `/admin/categories`، `/admin/reports` (+ users/articles/studies/collaboration)
-- محیط PDF: `/reader`
+- محیط PDF: `/reader/{articleId}`
 - خطاها: `/errors/403`، `/errors/404`، `/errors/500`، `/errors/inactive-account`
-- تنظیمات: `/settings`
+- تنظیمات: Drawer مشترک در Layoutها؛ صفحه مستقل ندارد.
 
 مسیرهای قدیمی (`/Public/*`، `/Errors/Forbidden|NotFound|ServerError`) با ریدایرکت دائمی به مسیرهای جدید کار می‌کنند. `sitemap.xml` فقط صفحات عمومی را ایندکس می‌کند.
 

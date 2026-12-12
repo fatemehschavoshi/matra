@@ -1,0 +1,322 @@
+{
+  "scope": "Static source audit only, no HTTP or Razor rendering",
+  "razor_files": 66,
+  "routable_pages": 41,
+  "pages": [
+    {
+      "file": "Pages/Account/Login.cshtml",
+      "static_assets": 0,
+      "traceability_comment": true,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Account/Logout.cshtml",
+      "static_assets": 0,
+      "traceability_comment": true,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Account/Profile.cshtml",
+      "static_assets": 0,
+      "traceability_comment": true,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Account/Register.cshtml",
+      "static_assets": 0,
+      "traceability_comment": true,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Admin/Categories/Index.cshtml",
+      "static_assets": 1,
+      "traceability_comment": true,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Admin/Dashboard/Index.cshtml",
+      "static_assets": 8,
+      "traceability_comment": true,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Admin/Reports/Articles.cshtml",
+      "static_assets": 8,
+      "traceability_comment": true,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Admin/Reports/Collaboration.cshtml",
+      "static_assets": 8,
+      "traceability_comment": true,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Admin/Reports/Index.cshtml",
+      "static_assets": 0,
+      "traceability_comment": true,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Admin/Reports/Studies.cshtml",
+      "static_assets": 8,
+      "traceability_comment": true,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Admin/Reports/Users.cshtml",
+      "static_assets": 8,
+      "traceability_comment": true,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Admin/Users/Index.cshtml",
+      "static_assets": 1,
+      "traceability_comment": true,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Errors/Forbidden.cshtml",
+      "static_assets": 0,
+      "traceability_comment": false,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Errors/InactiveAccount.cshtml",
+      "static_assets": 0,
+      "traceability_comment": false,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Errors/NotFound.cshtml",
+      "static_assets": 0,
+      "traceability_comment": false,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Errors/ServerError.cshtml",
+      "static_assets": 0,
+      "traceability_comment": false,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Index.cshtml",
+      "static_assets": 1,
+      "traceability_comment": false,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Public/About.cshtml",
+      "static_assets": 0,
+      "traceability_comment": false,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Public/Blog/Details.cshtml",
+      "static_assets": 1,
+      "traceability_comment": false,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Public/Blog/Index.cshtml",
+      "static_assets": 1,
+      "traceability_comment": false,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Public/Contact.cshtml",
+      "static_assets": 0,
+      "traceability_comment": false,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Public/Faq.cshtml",
+      "static_assets": 1,
+      "traceability_comment": false,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Public/Help.cshtml",
+      "static_assets": 1,
+      "traceability_comment": false,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Public/Privacy.cshtml",
+      "static_assets": 0,
+      "traceability_comment": false,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Public/Terms.cshtml",
+      "static_assets": 0,
+      "traceability_comment": false,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Reader/Index.cshtml",
+      "static_assets": 3,
+      "traceability_comment": true,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Researcher/Articles/Archive.cshtml",
+      "static_assets": 0,
+      "traceability_comment": true,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Researcher/Articles/Create.cshtml",
+      "static_assets": 1,
+      "traceability_comment": true,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Researcher/Articles/Details.cshtml",
+      "static_assets": 0,
+      "traceability_comment": true,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Researcher/Articles/Discussion.cshtml",
+      "static_assets": 0,
+      "traceability_comment": true,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Researcher/Articles/Edit.cshtml",
+      "static_assets": 1,
+      "traceability_comment": false,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Researcher/Articles/Index.cshtml",
+      "static_assets": 2,
+      "traceability_comment": true,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Researcher/Articles/Sharing.cshtml",
+      "static_assets": 0,
+      "traceability_comment": true,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Researcher/Dashboard/Index.cshtml",
+      "static_assets": 9,
+      "traceability_comment": true,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Researcher/ReviewGrants/Index.cshtml",
+      "static_assets": 0,
+      "traceability_comment": true,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Researcher/Sharing/Index.cshtml",
+      "static_assets": 1,
+      "traceability_comment": true,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Researcher/Studies/Details.cshtml",
+      "static_assets": 2,
+      "traceability_comment": true,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Researcher/Studies/History.cshtml",
+      "static_assets": 0,
+      "traceability_comment": true,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Researcher/Studies/Index.cshtml",
+      "static_assets": 0,
+      "traceability_comment": true,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Supervisor/Reviews/Details.cshtml",
+      "static_assets": 0,
+      "traceability_comment": true,
+      "runtime": "Not verified in this static audit"
+    },
+    {
+      "file": "Pages/Supervisor/Reviews/Index.cshtml",
+      "static_assets": 4,
+      "traceability_comment": true,
+      "runtime": "Not verified in this static audit"
+    }
+  ],
+  "missing_literal_assets": [],
+  "javascript_files_checked": 34,
+  "inline_scripts_checked": 20,
+  "inline_scripts_skipped_for_razor": [
+    [
+      "Pages/Reader/Index.cshtml",
+      0
+    ],
+    [
+      "Pages/Researcher/Articles/Details.cshtml",
+      0
+    ],
+    [
+      "Pages/Researcher/Articles/Discussion.cshtml",
+      0
+    ],
+    [
+      "Pages/Researcher/Articles/Edit.cshtml",
+      0
+    ],
+    [
+      "Pages/Researcher/Articles/Sharing.cshtml",
+      0
+    ],
+    [
+      "Pages/Researcher/Sharing/Index.cshtml",
+      1
+    ],
+    [
+      "Pages/Researcher/Studies/Details.cshtml",
+      0
+    ],
+    [
+      "Pages/Shared/_BaseLayout.cshtml",
+      2
+    ],
+    [
+      "Pages/Supervisor/Reviews/Details.cshtml",
+      0
+    ]
+  ],
+  "javascript_syntax_errors": [],
+  "unchanged_data_json": [
+    "wwwroot/data/annotation-export.schema.json",
+    "wwwroot/data/content/public-content.json",
+    "wwwroot/data/contract.manifest.json",
+    "wwwroot/data/dataset.json",
+    "wwwroot/data/dataset.schema.json",
+    "wwwroot/data/reading-ledger.json",
+    "wwwroot/data/reading-ledger.schema.json",
+    "wwwroot/data/sample-files/3001.json",
+    "wwwroot/data/sample-files/3002.json",
+    "wwwroot/data/sample-files/3003.json",
+    "wwwroot/data/sample-files/3004.json",
+    "wwwroot/data/sample-files/3005.json",
+    "wwwroot/data/sample-files/3006.json",
+    "wwwroot/data/sample-files/3007.json",
+    "wwwroot/data/sample-files/3008.json",
+    "wwwroot/data/sample-files/3009.json",
+    "wwwroot/data/sample-files/3010.json",
+    "wwwroot/data/sample-files/3011.json",
+    "wwwroot/data/sample-files/3012.json",
+    "wwwroot/data/sample-files/901.json",
+    "wwwroot/data/sample-files/902.json",
+    "wwwroot/data/sample-files/903.json",
+    "wwwroot/data/sample-files/904.json",
+    "wwwroot/data/seed-file-ids.json"
+  ],
+  "changed_data_json": []
+}

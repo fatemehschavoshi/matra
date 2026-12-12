@@ -30,15 +30,15 @@
     <!-- per-status stat cards -->
     <div class="row g-3 mb-4" id="studyStatCards">
         <div class="col-md-4">
-            <a href="#" class="text-decoration-none stat-filter" data-status="Queued">
-                <div class="stat-card stat-card-primary p-3 h-100 d-flex align-items-center gap-3">
+            <a href="#" class="text-decoration-none stat-filter" role="button" aria-pressed="false" data-status="Queued">
+                <div class="stat-card stat-card-warning p-3 h-100 d-flex align-items-center gap-3">
                     <i class="bi bi-hourglass-split fs-3"></i>
                     <div><div class="fs-4 fw-bold" id="statQueued">0</div><small class="text-secondary d-block" data-i18n="study.status.Queued">در صف مطالعه</small></div>
                 </div>
             </a>
         </div>
         <div class="col-md-4">
-            <a href="#" class="text-decoration-none stat-filter" data-status="Reading">
+            <a href="#" class="text-decoration-none stat-filter" role="button" aria-pressed="false" data-status="Reading">
                 <div class="stat-card stat-card-secondary p-3 h-100 d-flex align-items-center gap-3">
                     <i class="bi bi-book-half fs-3"></i>
                     <div><div class="fs-4 fw-bold" id="statReading">0</div><small class="text-secondary d-block" data-i18n="study.status.Reading">در حال مطالعه</small></div>
@@ -46,7 +46,7 @@
             </a>
         </div>
         <div class="col-md-4">
-            <a href="#" class="text-decoration-none stat-filter" data-status="Completed">
+            <a href="#" class="text-decoration-none stat-filter" role="button" aria-pressed="false" data-status="Completed">
                 <div class="stat-card stat-card-success p-3 h-100 d-flex align-items-center gap-3">
                     <i class="bi bi-check-circle-fill fs-3"></i>
                     <div><div class="fs-4 fw-bold" id="statCompleted">0</div><small class="text-secondary d-block" data-i18n="study.status.Completed">تمام‌شده</small></div>
@@ -149,6 +149,7 @@
 
             function renderStudies() {
                 renderStats();
+                document.querySelectorAll('.stat-filter').forEach(a=>a.setAttribute('aria-pressed',String(a.dataset.status===state.status)));
                 var studies = validStudies();
                 if (state.status !== 'all') studies = studies.filter(s => s.status === state.status);
                 if (state.search) {

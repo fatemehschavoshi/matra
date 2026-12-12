@@ -22,7 +22,7 @@
 
     <!-- KPI Cards -->
     <div class="kpi-grid mb-4">
-        <div class="kpi-card kpi-card fade-up-1">
+        <div class="kpi-card kpi-card-primary fade-up-1">
             <div class="kpi-top">
                 <div>
                     <p class="kpi-label text-secondary" data-i18n="admin_stat.active_users">کل کاربران فعال</p>
@@ -40,7 +40,7 @@
                 <div class="kpi-icon"><i class="bi bi-journal-text"></i></div>
             </div>
         </div>
-        <div class="kpi-card kpi-accent fade-up-3">
+        <div class="kpi-card kpi-secondary-study fade-up-3">
             <div class="kpi-top">
                 <div>
                     <p class="kpi-label text-secondary" data-i18n="admin_stat.total_studies">مطالعات معتبر</p>
@@ -49,7 +49,7 @@
                 <div class="kpi-icon"><i class="bi bi-book-half"></i></div>
             </div>
         </div>
-        <div class="kpi-card kpi-warning fade-up-4">
+        <div class="kpi-card kpi-success fade-up-4">
             <div class="kpi-top">
                 <div>
                     <p class="kpi-label text-secondary" data-i18n="admin_stat.completion_rate">درصد تکمیل مطالعه</p>
@@ -57,6 +57,7 @@
                 </div>
                 <div class="kpi-icon"><i class="bi bi-graph-up"></i></div>
             </div>
+            <div class="progress admin-completion-progress" role="progressbar" aria-label="Completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-bar" id="adminCompletionProgress" style="width:0"></div></div>
         </div>
     </div>
 
@@ -86,7 +87,7 @@
     </div>
 
     <!-- Charts: FR-39 aggregate data only. -->
-    <div class="chart-row"><div class="chart-card fade-up">
+    <div class="chart-row admin-primary-charts"><div class="chart-card fade-up">
         <div class="chart-card-header">
             <h3 class="chart-card-title"><i class="bi bi-pie-chart text-brand-primary"></i> <span data-i18n="dashboard.study_status_chart">توزیع وضعیت مطالعات</span></h3>
             <span class="badge badge-soft-primary badge-pill" data-i18n="admin_stat.whole_system">کل سامانه</span>

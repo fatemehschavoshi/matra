@@ -19,7 +19,7 @@
             <h1 class="page-title" data-i18n="page.categories">مدیریت دسته‌بندی‌های علمی</h1>
             <p class="page-subtitle" data-i18n="admin.categories_subtitle">دسته‌بندی موضوعی مقالات علمی.</p>
         </div>
-        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#categoryModal" onclick="openCategoryModal()">
+        <button class="btn btn-primary" onclick="openCategoryModal()">
             <i class="bi bi-plus-lg me-1"></i><span data-i18n="admin.new_category">دسته‌بندی جدید</span>
         </button>
     </div>
@@ -32,8 +32,8 @@
         </div>
     </div>
 
-    <div class="app-card p-4">
-        <table class="table table-hover">
+    <div class="app-card p-3">
+        <div class="table-responsive"><table class="table table-hover">
             <thead>
                 <tr>
                     <th data-i18n="common.category">نام دسته</th>
@@ -45,12 +45,12 @@
             <tbody id="categoriesTableBody">
                 <tr><td colspan="4" class="text-center py-4 text-secondary" data-i18n="common.loading">در حال بارگذاری...</td></tr>
             </tbody>
-        </table>
+        </table></div>
     </div>
 </div>
 
 <!-- Category Modal -->
-<div class="modal fade" id="categoryModal" tabindex="-1">
+<div class="modal fade" id="categoryModal" tabindex="-1" aria-labelledby="categoryModalTitle">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -73,5 +73,5 @@
 </div>
 
 @section Scripts {
-    <script src="~/js/features/admin-categories.js"></script>
+    <script src="~/js/features/admin-categories.js" asp-append-version="true"></script>
 }
