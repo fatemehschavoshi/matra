@@ -13,10 +13,9 @@
 @* Requirement: P-20 Study Workspace — 6 tabs in ONE page (spec 10):
    summary (FR-20/BR-45), attachments (FR-21/BR-16/17), notes (FR-22),
    revisions (FR-20/31), supervisor feedback (FR-31/BR-34..37) and review
-   grants (FR-28/BR-32..38). Modes: owner (active), supervisor (read-only,
-   via grant), historical (read-only, deleted article / revoked share). *@
+   grants (FR-28/BR-32..38). Modes: owner (active) and historical (read-only); supervisor reviews use their own page. *@
 
-<div class="container-fluid">
+<div class="container-fluid study-workspace">
     <!-- Header -->
     <div class="app-card p-4 mb-4 hover-lift" id="workspaceHeader">
         <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
@@ -25,9 +24,6 @@
                     <h3 class="fw-bold mb-0 text-truncate" id="articleTitle" data-i18n="workspace.title_default">عنوان مقاله</h3>
                     <span class="badge status-badge-warning" id="historicalBadge" style="display:none;">
                         <i class="bi bi-clock-history me-1"></i><span data-i18n="workspace.historical_badge">حالت تاریخی (فقط‌خواندنی)</span>
-                    </span>
-                    <span class="badge status-badge-info" id="supervisorBadge" style="display:none;">
-                        <i class="bi bi-eye me-1"></i><span data-i18n="workspace.supervisor_badge">نمای استاد (فقط‌خواندنی)</span>
                     </span>
                 </div>
                 <p class="text-secondary mb-1" id="articleAuthors" data-i18n="workspace.authors_default">نویسندگان</p>
@@ -51,7 +47,7 @@
     </div>
 
     <!-- Tabs (6 — spec 10) -->
-    <ul class="nav nav-tabs mb-4" id="studyTabs" role="tablist">
+    <ul class="nav nav-pills workspace-tabs mb-4" id="studyTabs" role="tablist">
         <li class="nav-item" role="presentation">
             <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-summary" type="button" role="tab" data-tab="summary" data-i18n="workspace.tab_summary">خلاصه</button>
         </li>
@@ -80,11 +76,11 @@
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                     <h5 class="fw-bold mb-0"><span data-i18n="workspace.summary_text">متن خلاصه</span>
                         (<span data-i18n="workspace.version_word">نسخه</span> <span id="currentVersion">—</span>)</h5>
-                    <span class="text-muted small" id="lastSaved" data-i18n="workspace.not_saved">ذخیره نشده</span>
+                    <span class="workspace-save-meta" id="lastSaved" role="status" data-i18n="workspace.not_saved">ذخیره نشده</span>
                 </div>
 
                 <!-- BR-45 conflict notice -->
-                <div class="alert alert-danger d-flex align-items-start gap-2" id="conflictNotice" style="display:none;" role="alert">
+                <div class="alert alert-danger align-items-start gap-2" id="conflictNotice" hidden role="alert">
                     <i class="bi bi-exclamation-triangle-fill mt-1"></i>
                     <div class="flex-grow-1">
                         <strong data-i18n="workspace.conflict_title">تعارض نسخه!</strong>
@@ -95,18 +91,18 @@
                     </div>
                 </div>
 
-                <textarea id="summaryContent" class="form-control mb-2" rows="10"
-                          data-i18n-attrs="placeholder=workspace.summary_ph" placeholder="خلاصه مقاله را اینجا بنویسید..."></textarea>
+                <textarea id="summaryContent" class="form-control mb-3" rows="8" dir="auto"
+                          data-i18n-attrs="placeholder=workspace.summary_ph;aria-label=workspace.summary_text" aria-label="متن خلاصه" placeholder="خلاصه مقاله را اینجا بنویسید..."></textarea>
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <small class="text-secondary"><span id="summaryCharCount">0</span> <span data-i18n="workspace.chars">کاراکتر</span></small>
                     <div class="d-flex gap-2">
-                        <button id="cancelSummaryBtn" class="btn btn-outline-secondary" data-i18n="common.cancel">انصراف</button>
-                        <button id="saveSummaryBtn" class="btn btn-primary">
+                        <button type="button" id="cancelSummaryBtn" class="btn btn-outline-secondary" data-i18n="common.cancel">انصراف</button>
+                        <button type="button" id="saveSummaryBtn" class="btn btn-primary">
                             <i class="bi bi-check2 me-1"></i><span data-i18n="btn.save_summary">ذخیره تغییرات</span>
                         </button>
                     </div>
                 </div>
-                <div class="alert alert-warning small mt-3 mb-0" id="unsavedWarning" style="display:none;">
+                <div class="alert alert-warning small mt-3 mb-0" id="unsavedWarning" hidden>
                     <i class="bi bi-exclamation-circle me-1"></i><span data-i18n="workspace.unsaved_note">تغییرات ذخیره‌نشده دارید؛ پیش از خروج صفحه آن را ذخیره کنید.</span>
                 </div>
             </div>
@@ -125,7 +121,7 @@
                     <i class="bi bi-cloud-arrow-up display-6 text-brand-primary d-block mb-2"></i>
                     <p class="mb-1" data-i18n="workspace.drop_hint">فایل را اینجا رها کنید یا انتخاب کنید</p>
                     <p class="small text-secondary mb-3" data-i18n="workspace.drop_rules">PDF، DOCX یا PNG · حداکثر ۱۰ مگابایت · سقف ۳ پیوست فعال برای هر خلاصه</p>
-                    <input type="file" id="attachmentInput" class="d-none" accept=".pdf,.docx,.png,application/pdf,image/png" />
+                    <input type="file" id="attachmentInput" class="d-none" accept=".pdf,.docx,.png,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/png" />
                     <button type="button" class="btn btn-outline-primary btn-sm" id="browseAttachmentBtn" data-i18n="workspace.browse_file">انتخاب فایل</button>
                 </div>
                 <div class="small mt-2" id="attachmentFeedback"></div>
@@ -145,8 +141,8 @@
         <div class="tab-pane fade" id="tab-notes" role="tabpanel">
             <div class="app-card p-4 mb-4" id="noteComposerCard">
                 <h6 class="fw-bold mb-3" data-i18n="workspace.add_note">افزودن یادداشت جدید</h6>
-                <div class="input-group">
-                    <textarea id="newNoteContent" class="form-control" rows="2"
+                <div class="d-flex flex-column gap-2 align-items-start">
+                    <textarea id="newNoteContent" class="form-control" rows="3" dir="auto"
                               data-i18n-attrs="placeholder=workspace.note_ph" placeholder="نکته یا سؤال خود را بنویسید..."></textarea>
                     <button id="addNoteBtn" class="btn btn-outline-primary" data-i18n="btn.add_note">افزودن</button>
                 </div>
@@ -174,7 +170,7 @@
         <div class="tab-pane fade" id="tab-grants" role="tabpanel">
             <div class="row g-4">
                 <div class="col-lg-5">
-                    <div class="app-card p-4">
+                    <div class="app-card p-4" id="grantComposerCard">
                         <h5 class="fw-bold mb-3"><i class="bi bi-key me-1"></i><span data-i18n="workspace.grant_form_title">صدور مجوز بررسی</span></h5>
                         <div class="mb-3">
                             <label class="form-label" for="grantSupervisorSelect" data-i18n="workspace.grant_supervisor">انتخاب استاد</label>
@@ -191,11 +187,12 @@
                         <button type="button" class="btn btn-primary" id="issueGrantBtn">
                             <i class="bi bi-key me-1"></i><span data-i18n="workspace.issue_grant">صدور مجوز</span>
                         </button>
+                        <a class="btn btn-sm btn-outline-secondary mt-2" href="/researcher/reviewgrants" data-i18n="workspace.manage_pdf_grants">مدیریت مجوزها و اشتراک مستقل PDF</a>
                         <div class="small text-danger mt-2" id="grantFormError" style="display:none;" data-i18n="workspace.grant_need_perm">حداقل یکی از دو مجوز باید انتخاب شود.</div>
                     </div>
 
                     <!-- Scope preview matrix (spec 10.8) -->
-                    <div class="app-card p-4 mt-4">
+                    <div class="app-card p-4 mt-4" id="grantScopeCard">
                         <h6 class="fw-bold mb-3" data-i18n="workspace.scope_preview_title">پیش‌نمایش محدوده مجوز استاد</h6>
                         <div class="table-responsive">
                             <table class="table table-sm mb-0">
@@ -222,6 +219,16 @@
 .dropzone.dragover { background: var(--pastel-primary); }
         .revision-text { white-space: pre-wrap; word-break: break-word; }
         .min-w-0 { min-width: 0; }
+        .study-workspace #conflictNotice:not([hidden]) { display: flex; }
+        .study-workspace [hidden] { display: none !important; }
+        .workspace-tabs { gap: .45rem; padding: .55rem; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; }
+        .workspace-tabs .nav-link { color: var(--text-secondary); border: 1px solid transparent; font-weight: 600; min-height: 42px; }
+        .workspace-tabs .nav-link.active { background: var(--pastel-primary); color: var(--brand-primary); border-color: var(--brand-primary); }
+        .workspace-tabs .nav-link:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
+        .workspace-save-meta { color: var(--text-secondary); font-size: .85rem; }
+        .study-workspace #summaryContent { min-height: 12rem; resize: vertical; line-height: 1.8; }
+        .study-workspace .note-text, .study-workspace .revision-text, .study-workspace .feedback-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+        .study-workspace .workspace-revision:focus { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
     </style>
 }
 

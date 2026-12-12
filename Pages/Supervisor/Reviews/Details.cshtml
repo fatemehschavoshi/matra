@@ -235,7 +235,11 @@
                         opt.textContent = t('workspace.version', 'نسخه') + ' ' + fn(r.versionNo) + ' — ' + fd(r.savedAt);
                         revSelect.appendChild(opt);
                     });
-                    revSelect.addEventListener('change', function () { showRevision(parseInt(revSelect.value, 10)); });
+                    revSelect.addEventListener('change', function () {
+                        showRevision(parseInt(revSelect.value, 10));
+                        var feedbackSelect = document.getElementById('feedbackRevisionSelect');
+                        if (Array.from(feedbackSelect.options).some(o => o.value === revSelect.value)) feedbackSelect.value = revSelect.value;
+                    });
                     function showRevision(revId) {
                         var rev = grant.revisions.find(function (r) { return r.id === revId; });
                         document.getElementById('summaryContent').textContent = rev ? rev.content : '';
@@ -287,6 +291,10 @@
                     opt.textContent = t('workspace.version', 'نسخه') + ' ' + fn(r.versionNo) + ' — ' + fd(r.savedAt);
                     fbRev.appendChild(opt);
                 });
+                fbRev.addEventListener('change', function () {
+                    revSelect.value = fbRev.value;
+                    showRevision(parseInt(fbRev.value, 10));
+                });
             } else if (grant.canViewSummary && historical) {
                 var warn = document.createElement('div');
                 warn.className = 'alert alert-secondary small mt-4';
@@ -303,7 +311,12 @@
                     if (window.sasToast) window.sasToast({ type: 'warning', message: t('review.feedback_empty', 'متن بازخورد نمی‌تواند خالی باشد.') });
                     return;
                 }
-                var result = window.db.submitFeedback(grantId, revId, text, score);
+                if (!document.getElementById('feedbackScore').checkValidity()) {
+                    window.sasToast?.({type:'warning',message:t('review.score_hint','امتیاز باید بین ۱ تا ۵ باشد.')}); return;
+                }
+                var result;
+                try { result = window.db.submitFeedback(grantId, revId, text, score); }
+                catch(e) { window.sasToast?.({type:'danger',message:t('error.generic','خطا')}); return; }
                 if (result) {
                     document.getElementById('feedbackText').value = '';
                     document.getElementById('feedbackScore').value = '';
@@ -407,6 +420,7 @@
                 wrap.appendChild(cancel);
                 cardEl.replaceChildren(wrap);
                 save.addEventListener('click', function () {
+                    if (!scoreWrap.checkValidity()) { window.sasToast?.({type:'warning',message:t('review.score_hint','امتیاز باید بین ۱ تا ۵ باشد.')}); return; }
                     if (window.db.updateFeedback(fb.id, ta.value, scoreWrap.value)) {
                         grant = window.db.getGrantById(grantId);
                         renderMyFeedbacks();

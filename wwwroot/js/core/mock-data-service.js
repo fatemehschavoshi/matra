@@ -410,7 +410,7 @@ class MockDataService {
     // write is REJECTED and a conflict is reported instead of overwriting.
     saveSummary(studyId, content, baseRowVersion) {
         // BR-45: reload the latest snapshot before optimistic concurrency checks.
-        try { const latest = localStorage.getItem(this.storageKey); if (latest) { this.data = JSON.parse(latest); this._lastStored=latest; } } catch(e) {}
+        try { this.refreshSummarySnapshot(); } catch(e) { return {error: 'storage'}; }
         const access = this._editableStudy(studyId);
         if (access.error) return { error: access.error === 'historical' ? 'historical' : 'forbidden' };
         const trimmed = (content || '').trim();
@@ -419,6 +419,10 @@ class MockDataService {
         let summary = this.data.summaries.find(s => s.userStudyId === parseInt(studyId));
         const now = new Date().toISOString();
 
+        // null is the explicit token for a study with no saved summary yet.
+        // Another tab may have created version 1 while this editor was open.
+        if (summary && baseRowVersion !== summary.rowVersion) return {error: 'conflict', summary};
+        if (!summary && baseRowVersion != null) return {error: 'conflict'};
         if (!summary) {
             const newSummaryId = (this.data.summaries.reduce((m, s) => Math.max(m, parseInt(s.id) || 0), 300)) + 1;
             const newRevisionId = (this.data.summaryRevisions.reduce((m, r) => Math.max(m, parseInt(r.id) || 0), 310)) + 1;
@@ -440,16 +444,11 @@ class MockDataService {
                 savedAt: now
             });
         } else {
-            // BR-45 — version conflict check (stale base rowVersion)
-            if (baseRowVersion !== undefined && baseRowVersion !== null &&
-                summary.rowVersion !== baseRowVersion) {
-                return { error: 'conflict', summary: summary };
-            }
             const latestRevision = this.data.summaryRevisions
                 .filter(r => r.summaryId === summary.id)
                 .sort((a, b) => b.versionNo - a.versionNo)[0];
 
-            if (!latestRevision || latestRevision.content.trim() !== content.trim()) {
+            if (!latestRevision || latestRevision.content !== content) {
                 const newRevisionId = (this.data.summaryRevisions.reduce((m, r) => Math.max(m, parseInt(r.id) || 0), 310)) + 1;
                 summary.currentVersion += 1;
                 summary.updatedAt = now;
@@ -464,11 +463,33 @@ class MockDataService {
                 return { success: true, ok: true, summary: summary, noop: true };
             }
             // bump rowVersion (base64 of an 8-byte counter, mock style)
-            summary.rowVersion = this._nextRowVersion(summary.rowVersion);
+            summary.rowVersion = this._nextSummaryRowVersion(summary.rowVersion);
         }
         this.logAction("SummarySaved",summary.id,"Summary");
-        this.save();
-        return { summary: summary };
+        try { this.save(); } catch(e) { return {error: e.message === 'storage_conflict' ? 'conflict' : 'storage'}; }
+        return { ok: true, summary: summary };
+    }
+
+    // BR-45: read the shared browser snapshot, including changes from other tabs.
+    refreshSummarySnapshot() {
+        const latest = localStorage.getItem(this.storageKey);
+        if (!latest || latest === this._lastStored) return;
+        const data = JSON.parse(latest);
+        this._validateEnvelope(data);
+        this.data = data;
+        this._lastStored = latest;
+    }
+
+    // BR-15/45: increment the full 8-byte counter; never recycle a suffix.
+    _nextSummaryRowVersion(rv) {
+        const bytes = Uint8Array.from(atob(rv), c => c.charCodeAt(0));
+        if (bytes.length !== 8) throw new Error('Invalid summary version');
+        for (let i = bytes.length - 1; i >= 0; i--) {
+            bytes[i] = (bytes[i] + 1) & 255;
+            if (bytes[i]) break;
+            if (i === 0) throw new Error('Summary version exhausted');
+        }
+        return btoa(String.fromCharCode(...bytes));
     }
 
     _nextRowVersion(rv) {

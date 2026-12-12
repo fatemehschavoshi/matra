@@ -6,8 +6,7 @@
  *
  * Modes:
  *  - owner (active)      full editing
- *  - supervisor          read-only via an ACTIVE StudyReviewGrant with
- *                        canViewSummary (fixes bug 1-2 in phase 1)
+ *  - supervisor reviews use the separate grant-scoped review screen.
  *  - historical          read-only: deleted article or revoked share
  *                        (spec 10: same page, no duplicate screens)
  *
@@ -51,8 +50,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         toast('danger',tr('error.forbidden','Access denied.'));
         window.location.replace('/researcher/studies');return;
     }
-    const articleDeleted = !article || article.isDeleted;
-    const supervisorMode = false;
     const historicalMode = window.db.studyAccessState(study) === 'historical';
     const readOnly = !window.db._canViewArticle(article);
 
@@ -66,7 +63,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (pdfLink && article && article.pdfFileId && !readOnly) pdfLink.href = window.sasRoute('reader', article.id);
     else if (pdfLink) pdfLink.style.display = 'none';
     const detailsLink = document.getElementById('articleDetailsLink');
-    if (detailsLink && article) detailsLink.href = window.sasRoute('articleDetails', article.id);
+    if (detailsLink && article && !readOnly) detailsLink.href = window.sasRoute('articleDetails', article.id);
+    else if (detailsLink) detailsLink.hidden = true;
 
     // status control
     const statusSelect = document.getElementById('studyStatusSelect');
@@ -78,7 +76,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     } else {
         statusSelect.value = study.status;
         statusSelect.addEventListener('change', (e) => {
-            const result = window.db.updateStudyStatus(studyId, e.target.value);
+            let result; try { result = window.db.updateStudyStatus(studyId, e.target.value); } catch(e) { result = {ok:false}; }
             if (result && result.ok) {
                 // BUG-25 (BR-11): re-selecting the same status is a no-op —
                 // report it honestly instead of claiming an update
@@ -89,25 +87,27 @@ document.addEventListener('DOMContentLoaded', async () => {
                 paintStatus();
             } else {
                 toast('warning', tr('workspace.status_invalid', 'تغییر وضعیت مجاز نیست.'));
-                e.target.value = study.status;
+                e.target.value = window.db.data.userStudies.find(s => s.id === studyId)?.status || study.status;
             }
         });
     }
     function paintStatus() {
+        const current = window.db.data.userStudies.find(s => s.id === studyId) || study;
+        document.getElementById('studyStarted').innerHTML = '<i class="bi bi-play-circle me-1"></i>' + esc(tr('workspace.started_at','شروع')) + ': ' + (current.startedAt ? esc(fdt(current.startedAt)) : '—');
+        document.getElementById('studyCompleted').innerHTML = '<i class="bi bi-check-circle me-1"></i>' + esc(tr('workspace.completed_at2','تکمیل')) + ': ' + (current.completedAt ? esc(fdt(current.completedAt)) : '—');
         const b = document.getElementById('studyStatusBadge');
         if (b) { b.textContent = tr('study.status.' + study.status, study.status); b.className = 'badge status-badge-' + study.status; }
     }
     paintStatus();
 
     if (historicalMode) document.getElementById('historicalBadge').style.display = '';
-    if (supervisorMode) document.getElementById('supervisorBadge').style.display = '';
     if (readOnly) {
         // read-only banner on top of content
         const info = document.createElement('div');
         info.className = 'alert alert-info d-flex align-items-center gap-2';
         info.innerHTML = '<i class="bi bi-info-circle"></i><span>' + esc(historicalMode
             ? tr('workspace.historical_note', 'این مطالعه در حالت تاریخی است؛ مشاهده اطلاعات شخصی مجاز است اما ویرایش، تغییر وضعیت و دریافت PDF اصلی ممکن نیست.')
-            : tr('workspace.supervisor_readonly', 'شما در حال مشاهده خلاصه به‌عنوان استاد هستید (فقط خواندنی).')) + '</span>';
+            : tr('workspace.historical_locked', 'این مطالعه فقط خواندنی است.')) + '</span>';
         document.getElementById('studyTabsContent').prepend(info);
     }
 
@@ -134,110 +134,118 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     // ================= Summary (FR-20, BR-45) =================
-    let summaryObj = window.db.data.summaries.find(s => s.userStudyId === studyId) || null;
-    let loadedRowVersion = summaryObj ? summaryObj.rowVersion : null;
-    let dirty = false;
-    const draftKey='matra_summary_draft_'+userId+'_'+studyId;
-    function storeDraft(){try{sessionStorage.setItem(draftKey,JSON.stringify({value:summaryArea.value,version:loadedRowVersion}));}catch(e){}}
-    function clearDraft(){try{sessionStorage.removeItem(draftKey);}catch(e){}}
-
+    let summaryObj = null;
+    let loadedRowVersion = null;
+    let savedText = '';
+    let savedAt = null;
+    let dirty = false, conflict = false;
+    const draftKey = 'matra_summary_draft_' + userId + '_' + studyId;
     const summaryArea = document.getElementById('summaryContent');
     const charCount = document.getElementById('summaryCharCount');
     const saveBtn = document.getElementById('saveSummaryBtn');
     const cancelBtn = document.getElementById('cancelSummaryBtn');
     const lastSavedEl = document.getElementById('lastSaved');
-    lastSavedEl.removeAttribute('data-i18n');
     const unsavedWarning = document.getElementById('unsavedWarning');
+    const conflictNotice = document.getElementById('conflictNotice');
+    lastSavedEl.removeAttribute('data-i18n');
 
+    function storeDraft() {
+        try { sessionStorage.setItem(draftKey, JSON.stringify({value: summaryArea.value, version: loadedRowVersion})); } catch(e) {}
+    }
+    function clearDraft() { try { sessionStorage.removeItem(draftKey); } catch(e) {} }
     function refreshSummaryHeader() {
-        summaryObj = window.db.data.summaries.find(s => s.userStudyId === studyId) || null;
         document.getElementById('currentVersion').textContent = summaryObj ? fn(summaryObj.currentVersion) : '—';
         document.getElementById('studyVersion').innerHTML = '<i class="bi bi-git me-1"></i>' + esc(tr('workspace.version_word', 'نسخه')) + ': ' + (summaryObj ? fn(summaryObj.currentVersion) : '—');
-        const latest = summaryObj ? window.db.data.summaryRevisions
-            .filter(r => r.summaryId === summaryObj.id)
-            .sort((a, b) => b.versionNo - a.versionNo)[0] : null;
-        lastSavedEl.textContent = latest ? tr('workspace.last_saved', 'آخرین ذخیره:') + ' ' + fdt(latest.savedAt) : tr('workspace.not_saved', 'ذخیره نشده');
+        lastSavedEl.textContent = savedAt ? tr('workspace.last_saved', 'آخرین ذخیره:') + ' ' + fdt(savedAt) : tr('workspace.not_saved', 'ذخیره نشده');
     }
-
     function loadSummaryText() {
-        const latest = summaryObj ? window.db.data.summaryRevisions
-            .filter(r => r.summaryId === summaryObj.id)
-            .sort((a, b) => b.versionNo - a.versionNo)[0] : null;
-        summaryArea.value = latest ? latest.content : '';
+        summaryObj = window.db.data.summaries.find(s => s.userStudyId === studyId) || null;
+        const latest = summaryObj ? window.db.getSummaryRevisions(studyId)[0] : null;
+        savedText = latest ? latest.content : '';
+        savedAt = latest ? latest.savedAt : null;
         loadedRowVersion = summaryObj ? summaryObj.rowVersion : null;
-        dirty = false;
-        updateDirtyState();
-        updateCharCount();
+        summaryArea.value = savedText;
+        conflict = false;
+        refreshSummaryHeader();
+        updateEditorState();
     }
-
-    function updateCharCount() {
+    function updateEditorState() {
+        dirty = summaryArea.value !== savedText;
         charCount.textContent = fn(summaryArea.value.length);
+        conflictNotice.hidden = !conflict;
+        unsavedWarning.hidden = !dirty || conflict || readOnly;
+        cancelBtn.disabled = !dirty && !conflict;
+        saveBtn.disabled = readOnly || conflict || !dirty || !summaryArea.value.trim();
     }
-    function updateDirtyState() {
-        unsavedWarning.style.display = dirty ? '' : 'none';
-        if (cancelBtn) cancelBtn.disabled = !dirty;
+    function reloadLatest() {
+        try { window.db.refreshSummarySnapshot(); }
+        catch (e) { toast('danger', tr('error.generic', 'خطا')); return; }
+        // Access may have been revoked in another tab. Reload the complete workspace.
+        if (window.db._editableStudy(studyId).error) { clearDraft(); dirty = false; window.location.reload(); return; }
+        clearDraft(); loadSummaryText(); renderVersions(); renderAttachments(); renderFeedbacks();
+        toast('info', tr('workspace.conflict_reloaded', 'نسخه جدید بارگذاری شد.'));
     }
-
+    function confirmReload() {
+        if (!dirty) { reloadLatest(); return; }
+        window.sasConfirm({
+            title: tr('workspace.conflict_reload', 'بارگذاری نسخه جدید'),
+            message: tr('workspace.reload_discard', 'متن ذخیره‌نشده شما جایگزین خواهد شد. اگر به آن نیاز دارید ابتدا متن را کپی کنید. ادامه می‌دهید؟'),
+            confirmText: tr('workspace.conflict_reload', 'بارگذاری نسخه جدید')
+        }, ok => { if (ok) reloadLatest(); });
+    }
     if (readOnly) {
         summaryArea.readOnly = true;
-        saveBtn.closest('.d-flex')?.querySelector('#saveSummaryBtn')?.remove();
-        saveBtn.remove();
-        cancelBtn.remove();
+        saveBtn.hidden = true; cancelBtn.hidden = true;
     } else {
-        summaryArea.addEventListener('input', () => { dirty = true; storeDraft(); updateDirtyState(); updateCharCount(); });
+        summaryArea.addEventListener('input', () => {
+            updateEditorState();
+            if (dirty) storeDraft(); else if (!conflict) clearDraft();
+        });
         cancelBtn.addEventListener('click', () => {
-            if (dirty) {
-                window.sasConfirm({
-                    title: tr('common.cancel', 'انصراف'),
-                    message: tr('workspace.discard_changes', 'تغییرات ذخیره‌نشده بازگردانی می‌شوند. ادامه می‌دهید؟'),
-                    confirmText: tr('common.confirm', 'تأیید')
-                }, (ok) => { if (ok) { clearDraft(); loadSummaryText(); renderVersions(); toast('info', tr('workspace.changes_discarded', 'تغییرات بازگردانی شد.')); } });
-            } else { loadSummaryText(); }
+            if (conflict) { confirmReload(); return; }
+            if (!dirty) return;
+            window.sasConfirm({
+                title: tr('common.cancel', 'انصراف'),
+                message: tr('workspace.discard_changes', 'تغییرات ذخیره‌نشده بازگردانی می‌شوند. ادامه می‌دهید؟'),
+                confirmText: tr('common.confirm', 'تأیید')
+            }, ok => { if (ok) { summaryArea.value = savedText; clearDraft(); updateEditorState(); toast('info', tr('workspace.changes_discarded', 'تغییرات بازگردانی شد.')); } });
         });
-
         saveBtn.addEventListener('click', () => {
-            const content = summaryArea.value.trim();
-            if (!content) { toast('warning', tr('workspace.summary_empty', 'متن خلاصه نمی‌تواند خالی باشد.')); return; }
-            const result = window.db.saveSummary(studyId, summaryArea.value, loadedRowVersion);
+            if (conflict || !dirty || !summaryArea.value.trim()) return;
+            let result;
+            try { result = window.db.saveSummary(studyId, summaryArea.value, loadedRowVersion); }
+            catch(e) { result = {error: 'storage'}; }
             if (result.error === 'conflict') {
-                // BR-45 — do NOT overwrite; ask the user to reload
-                document.getElementById('conflictNotice').style.display = '';
-                toast('danger', tr('workspace.conflict_title', 'نسخه جدیدتری از این خلاصه ذخیره شده است؛ تغییرات را بررسی کنید.'));
+                conflict = true; storeDraft(); updateEditorState();
                 return;
             }
-            if (result.error === 'historical') {
-                toast('warning', tr('workspace.historical_locked', 'این مطالعه به حالت تاریخی رفته است؛ امکان ذخیره خلاصه وجود ندارد.'));
+            if (result.error) {
+                toast('warning', result.error === 'historical' ? tr('workspace.historical_locked', 'این مطالعه تاریخی است.') : result.error === 'forbidden' ? tr('error.forbidden','دسترسی مجاز نیست.') : tr('error.generic', 'خطا'));
                 return;
             }
-            if (result.error) { toast('danger', tr('error.generic', 'خطا')); return; }
-            document.getElementById('conflictNotice').style.display = 'none';
-            dirty = false;
-            clearDraft();
-            refreshSummaryHeader();
-            loadedRowVersion = result.summary.rowVersion;
-            loadSummaryText(); // resets dirty flag + refreshes header
-            renderVersions();
-            renderAttachments(); // capacity note may depend on summary existence
-            toast('success', tr('toast.summary_saved', 'خلاصه با موفقیت ذخیره و نسخه‌بندی شد.'));
+            clearDraft(); loadSummaryText(); renderVersions(); renderAttachments(); renderFeedbacks();
+            toast(result.noop ? 'info' : 'success', result.noop ? tr('workspace.summary_unchanged','متن خلاصه تغییری نکرده است.') : tr('toast.summary_saved', 'خلاصه با موفقیت ذخیره و نسخه‌بندی شد.'));
         });
-
-        // Unsaved-changes warning when leaving the page (spec 10.3)
-        window.addEventListener('beforeunload', (e) => {
+        window.addEventListener('beforeunload', e => {
             if (dirty) { e.preventDefault(); e.returnValue = ''; }
         });
+        // BR-45: a clean editor may stay open; warn only when a stale save is
+        // attempted or a recovered draft is based on an older version.
+        document.getElementById('conflictReloadBtn').addEventListener('click', confirmReload);
     }
-
-    document.getElementById('conflictReloadBtn')?.addEventListener('click', () => {
-        document.getElementById('conflictNotice').style.display = 'none';
-        refreshSummaryHeader();
-        loadSummaryText();
-        renderVersions();
-        toast('info', tr('workspace.conflict_reloaded', 'نسخه جدید بارگذاری شد.'));
-    });
-
-    refreshSummaryHeader();
     loadSummaryText();
-    if(!readOnly){try{const draft=JSON.parse(sessionStorage.getItem(draftKey)||'null');if(draft&&draft.version===loadedRowVersion&&typeof draft.value==='string'&&draft.value!==summaryArea.value){summaryArea.value=draft.value;dirty=true;updateDirtyState();updateCharCount();}}catch(e){}}
+    if (!readOnly) {
+        try {
+            const draft = JSON.parse(sessionStorage.getItem(draftKey) || 'null');
+            if (draft && typeof draft.value === 'string' && draft.value !== savedText) {
+                summaryArea.value = draft.value;
+                conflict = draft.version !== loadedRowVersion;
+                // Keep the original token for a recovered stale draft.
+                if (conflict) loadedRowVersion = draft.version;
+                updateEditorState();
+            }
+        } catch(e) {}
+    }
 
     // ================= Attachments (FR-21, BR-16/17) =================
     // BUG-15: download sources are (1) IndexedDB via the file provider
@@ -248,7 +256,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         const list = document.getElementById('attachmentsList');
         const cap = document.getElementById('attachmentCapacity');
         const items = window.db.getSummaryAttachments(studyId);
-        cap.textContent = fn(items.length) + '/3';
+        cap.textContent = fn(items.length) + '/' + fn(3);
+        const browse = document.getElementById('browseAttachmentBtn');
+        browse.disabled = readOnly || !summaryObj || items.length >= 3;
+        document.getElementById('attachmentInput').disabled = browse.disabled;
 
         // capacity visual (3 slots — spec 10.4)
         list.innerHTML = '';
@@ -270,7 +281,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             row.innerHTML =
                 '<i class="bi ' + icon + ' fs-4 text-brand-primary"></i>' +
                 '<div class="flex-grow-1 min-w-0">' +
-                    '<div class="fw-bold text-truncate">' + esc(at.fileName) + '</div>' +
+                    '<div class="fw-bold text-break">' + esc(at.fileName) + '</div>' +
                     '<small class="text-secondary">' + esc(fmtBytes(at.fileSize)) + ' · ' + esc(fd(at.createdAt)) + '</small>' +
                 '</div>' +
                 '<div class="d-flex gap-2">';
@@ -309,7 +320,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const input = document.getElementById('attachmentInput');
         const feedback = document.getElementById('attachmentFeedback');
 
-        dropZone.addEventListener('click', (e) => { if (e.target.tagName !== 'BUTTON') input.click(); });
+        dropZone.addEventListener('click', (e) => { if (!input.disabled && !e.target.closest('button,input')) input.click(); });
         document.getElementById('browseAttachmentBtn').addEventListener('click', () => input.click());
         ['dragenter', 'dragover'].forEach(ev => dropZone.addEventListener(ev, (e) => { e.preventDefault(); dropZone.classList.add('dragover'); }));
         ['dragleave', 'drop'].forEach(ev => dropZone.addEventListener(ev, (e) => { e.preventDefault(); dropZone.classList.remove('dragover'); }));
@@ -323,7 +334,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         let attachmentBusy = false;
         async function handleAttachmentFile(file) {
-            if (attachmentBusy) return;
+            if (attachmentBusy || input.disabled) return;
             attachmentBusy = true;
             feedback.className = 'small mt-2 text-secondary';
             feedback.textContent = tr('workspace.validating_file', 'بررسی فایل...');
@@ -371,7 +382,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 col.className = 'col-md-6';
                 col.innerHTML =
                     '<div class="feature-card feature-accent p-3 h-100" style="border-inline-start: 3px solid var(--brand-accent);">' +
-                        '<p class="mb-2 note-text">' + esc(note.content) + '</p>' +
+                        '<p class="mb-2 note-text" dir="auto">' + esc(note.content) + '</p>' +
                         '<small class="text-muted">' + esc(fd(note.createdAt)) +
                             (note.updatedAt ? ' · <i class="bi bi-pencil"></i> ' + esc(tr('discussion.edited', 'ویرایش‌شده')) : '') + '</small>' +
                         '<div class="mt-2 d-flex gap-2 note-ops"></div>' +
@@ -409,6 +420,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             const ta = document.createElement('textarea');
             ta.className = 'form-control mb-2';
             ta.rows = 3;
+            ta.dir = 'auto';
             ta.value = note.content;
             const save = document.createElement('button');
             save.className = 'btn btn-sm btn-primary me-2';
@@ -442,15 +454,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     } else {
         // read-only notes view (owner sees own notes in historical mode too)
         document.getElementById('noteComposerCard').style.display = 'none';
+        function renderHistoricalNotes() {
         const list = document.getElementById('notesList');
         const notes = window.db.getNotes(studyId);
         list.innerHTML = notes.length === 0
             ? '<div class="col-12 text-center text-muted py-4">' + esc(tr('empty.notes', 'یادداشتی ثبت نشده است.')) + '</div>'
             : notes.map(n =>
                 '<div class="col-md-6"><div class="feature-card feature-accent p-3 h-100" style="border-inline-start: 3px solid var(--brand-accent);">' +
-                '<p class="mb-2">' + esc(n.content) + '</p>' +
+                '<p class="mb-2 note-text" dir="auto">' + esc(n.content) + '</p>' +
                 '<small class="text-muted">' + esc(fd(n.createdAt)) + '</small></div></div>').join('');
-        document.getElementById('tabItem-notes').style.display = supervisorMode ? 'none' : ''; // supervisor NEVER sees notes
+        }
+        renderHistoricalNotes();
+        window.__rerenderNotes = renderHistoricalNotes;
     }
 
     // ================= Revisions (FR-20/31) =================
@@ -474,7 +489,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             const isCurrent = rev.versionNo === summaryObj.currentVersion;
             const revFeedbacks = allFeedbacks.filter(fb => fb.summaryRevisionId === rev.id);
             const item = document.createElement('div');
-            item.className = 'border rounded p-3 mb-3';
+            item.className = 'border rounded p-3 mb-3 workspace-revision';
+            item.id = 'revision-' + rev.id;
+            item.tabIndex = -1;
             item.innerHTML =
                 '<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">' +
                     '<span class="fw-bold">' + esc(tr('workspace.version', 'نسخه')) + ' ' + fn(rev.versionNo) +
@@ -482,7 +499,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                                    : ' <span class="badge status-badge-neutral ms-1">' + esc(tr('misc.readonly', 'فقط خواندنی')) + '</span>') + '</span>' +
                     '<small class="text-secondary">' + esc(fdt(rev.savedAt)) + '</small>' +
                 '</div>' +
-                '<div class="revision-text text-secondary small mb-2">' + esc(rev.content) + '</div>' +
+                '<div class="revision-text mb-2" dir="auto">' + esc(rev.content) + '</div>' +
                 (revFeedbacks.length
                     ? '<div class="small"><i class="bi bi-chat-left-text me-1"></i>' + esc(tr('workspace.related_feedbacks', 'بازخوردهای مرتبط')) + ': ' + fn(revFeedbacks.length) + '</div>'
                     : '');
@@ -507,7 +524,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             const revision = window.db.data.summaryRevisions.find(r => r.id === fb.summaryRevisionId);
             const versionLabel = revision ? tr('workspace.version', 'نسخه') + ' ' + fn(revision.versionNo) : tr('workspace.unknown_version', 'نسخه نامشخص');
             const retracted = fb.isRetracted ? '<span class="badge status-badge-neutral me-2">' + esc(tr('workspace.retracted', 'پس‌گرفته‌شده')) + '</span>' : '';
-            const score = (fb.score !== null && fb.score !== undefined) ? '<span class="badge status-badge-warning">' + esc(tr('workspace.score', 'امتیاز')) + ': ' + fn(fb.score) + '/5</span>' : '';
+            const score = (fb.score !== null && fb.score !== undefined) ? '<span class="badge status-badge-warning">' + esc(tr('workspace.score', 'امتیاز')) + ': ' + fn(fb.score) + '/' + fn(5) + '</span>' : '';
             const card = document.createElement('div');
             card.className = 'app-card p-4 mb-3 hover-lift';
             card.innerHTML =
@@ -515,9 +532,23 @@ document.addEventListener('DOMContentLoaded', async () => {
                     '<h6 class="fw-bold text-brand-primary mb-0">' + (window.sasAvatarMarkup?.(supervisor?.id)||'') + esc(tr('workspace.feedback_from', 'بازخورد از')) + ' ' + esc(supervisor ? supervisor.displayName : tr('role.Supervisor', 'استاد')) + '</h6>' +
                     '<div><span class="badge status-badge-info me-2">' + esc(versionLabel) + '</span>' + retracted + score + '</div>' +
                 '</div>' +
-                '<p class="mb-2' + (fb.isRetracted ? ' text-secondary text-decoration-line-through' : '') + '">' + esc(fb.text || '') + '</p>' +
+                '<p dir="auto" class="feedback-text mb-2' + (fb.isRetracted ? ' text-secondary text-decoration-line-through' : '') + '">' + esc(fb.text || '') + '</p>' +
                 '<small class="text-muted">' + esc(tr('workspace.created_at', 'تاریخ ثبت')) + ': ' + esc(fd(fb.createdAt)) +
                     (fb.updatedAt ? ' · <i class="bi bi-pencil"></i> ' + esc(tr('discussion.edited', 'ویرایش‌شده')) : '') + '</small>';
+            if (revision) {
+                const link = document.createElement('button');
+                link.type = 'button'; link.className = 'btn btn-sm btn-outline-primary mt-2 d-block';
+                link.textContent = tr('workspace.view_revision', 'مشاهده متن نسخه مربوط');
+                link.addEventListener('click', () => {
+                    const tab = document.querySelector('#studyTabs [data-tab="revisions"]');
+                    const target = document.getElementById('revision-' + revision.id);
+                    if (!target) return;
+                    const focusRevision = () => { target.focus({preventScroll:true}); target.scrollIntoView({block:'nearest'}); };
+                    if (tab.classList.contains('active')) focusRevision();
+                    else { tab.addEventListener('shown.bs.tab', focusRevision, {once:true}); activateTab('revisions'); }
+                });
+                card.appendChild(link);
+            }
             list.appendChild(card);
         });
     }
@@ -530,10 +561,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         const statusChk = document.getElementById('grantCanViewStatus');
         const summaryChk = document.getElementById('grantCanViewSummary');
         const scopeBody = document.getElementById('scopeMatrixBody');
+        if (readOnly) { document.getElementById('grantComposerCard').hidden = true; document.getElementById('grantScopeCard').hidden = true; }
 
         function fillSupervisors() {
             supervisorSel.innerHTML = '';
-            const supervisors = window.db.getSupervisors();
+            const supervisors = window.db.getSupervisors().filter(u => u.id !== userId);
             if (supervisors.length === 0) {
                 const opt = document.createElement('option');
                 opt.textContent = tr('workspace.no_supervisors', 'استاد فعالی موجود نیست');
@@ -575,7 +607,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             const errEl = document.getElementById('grantFormError');
             const supId = supervisorSel.value;
             const canSum = summaryChk.checked, canSt = statusChk.checked;
-            if (!supId || (!canSum && !canSt)) { errEl.style.display = ''; return; }
+            if (readOnly || !supId || (!canSum && !canSt)) { errEl.style.display = ''; return; }
             errEl.style.display = 'none';
             const result = window.db.createReviewGrant(studyId, supId, canSum, canSt);
             if (result) {
@@ -610,6 +642,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         '<div class="d-flex gap-1 flex-wrap">' +
                             (g.canViewSummary ? '<span class="badge status-badge-success">' + esc(tr('review.perm_summary', 'مشاهده خلاصه')) + '</span>' : '') +
                             (g.canViewStatus ? '<span class="badge status-badge-info">' + esc(tr('review.perm_status', 'مشاهده وضعیت')) + '</span>' : '') +
+                            '<span class="badge status-badge-' + (window.db.getGrantPdfAccess(g.id) ? 'success' : 'neutral') + '">' + esc(window.db.getGrantPdfAccess(g.id) ? tr('workspace.pdf_access','دسترسی مستقل PDF') : tr('workspace.no_pdf_access','بدون دسترسی PDF')) + '</span>' +
                         '</div>' +
                     '</div>';
                 if (!g.revokedAt) {
@@ -639,6 +672,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
         fillSupervisors();
         renderStudyGrants();
+        window.i18n?.onLangChange(() => { const selected = supervisorSel.value; fillSupervisors(); if (Array.from(supervisorSel.options).some(o => o.value === selected)) supervisorSel.value = selected; renderScopeMatrix(); renderStudyGrants(); });
     } else {
         document.getElementById('tabItem-grants').style.display = 'none';
         const gpane = document.getElementById('tab-grants');
@@ -653,8 +687,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             renderVersions();
             renderFeedbacks();
             renderAttachments();
-            if (window.__rerenderNotes && !readOnly) window.__rerenderNotes();
+            if (window.__rerenderNotes) window.__rerenderNotes();
             refreshSummaryHeader();
+            updateEditorState();
         });
     }
 });
