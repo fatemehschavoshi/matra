@@ -11,7 +11,7 @@ def check(name,fn):
  except Exception as e:traceback.print_exc();results.append({'test':name,'passed':False,'detail':str(e)[:2000]});print('FAIL',name,str(e)[:400],flush=True)
 def body(path):
  s=(r/path).read_text(encoding='utf-8');s=re.sub(r'@\*.*?\*@','',s,flags=re.S);return s[s.index('<div'):s.index('@section')]
-def scripts(paths):return ''.join(f'<script src="/{p}"></script>' for p in paths)
+def scripts(paths):return ''.join(f'<script type="module">import "matra/reader";</script>' if p.endswith(".mjs") else f'<script src="/{p}"></script>' for p in paths)
 core=['js/core/translations.js','js/core/language-state.js','js/core/i18n.js','js/core/settings.js','lib/bootstrap/js/bootstrap.bundle.min.js','js/core/routes.js','js/core/file-provider.js','js/core/mock-data-service.js','js/core/activity-ledger.js','js/core/category-labels.js']
 chart=['lib/chartjs/chart.umd.min.js','lib/chartjs/chartjs-helpers-shim.js','js/core/chart-theme.js','lib/chartjs/hammer.min.js','lib/chartjs/chartjs-plugin-zoom.min.js','js/core/chart-extras.js','js/features/admin-report-core.js']
 def fixture(content,uid,extra,inline='',lang='en'):
@@ -24,9 +24,9 @@ home=(r/'Pages/Index.cshtml').read_text(encoding='utf-8');section=home[home.inde
 fixtures={
  '/fixture-auth':fixture((r/'Pages/Account/Login.cshtml').read_text().split('<!-- Form panel -->',1)[1].split('@if (Model.ErrorMessage',1)[0]+'<div class="demo-login">'+(r/'Pages/Account/Login.cshtml').read_text().split('<form method="post" asp-page-handler="Demo"',1)[1].split('</form>',1)[0].split('>',1)[1]+'</div></div>',owner,[]),
  '/fixture-home':fixture(section,owner,['js/features/home.js']),
- '/fixture-reader-fa':fixture(body('Pages/Reader/Index.cshtml'),owner,['js/features/reader/search-index.js','js/features/reader/text-layout.js','js/features/pdf-reader.js','js/features/reader-session.js'],f'<script>window.articleId={art["id"]}</script><script>{module}</script>',lang='fa'),
- '/fixture-reader-compat':fixture(body('Pages/Reader/Index.cshtml'),owner,['js/features/reader/search-index.js','js/features/reader/text-layout.js','js/features/pdf-reader.js','js/features/reader-session.js'],f'<script>window.articleId={art["id"]}</script><script>delete Promise.try;delete Promise.withResolvers;delete Uint8Array.prototype.toHex;delete Uint8Array.fromBase64;delete Math.sumPrecise;delete globalThis.Iterator;delete Set.prototype.intersection;delete Map.prototype.getOrInsertComputed;{module}</script>'),
- '/fixture-reader':fixture(body('Pages/Reader/Index.cshtml'),owner,['js/features/reader/search-index.js','js/features/reader/text-layout.js','js/features/pdf-reader.js','js/features/reader-session.js'],f'<script>window.articleId={art["id"]}</script><script>{module}</script>'),
+ '/fixture-reader-fa':fixture(body('Pages/Reader/Index.cshtml'),owner,['js/features/reader/preferences.js','js/features/reader/reader.mjs','js/features/reader/session.js'],f'<script>window.articleId={art["id"]}</script><script>{module}</script>',lang='fa'),
+ '/fixture-reader-compat':fixture(body('Pages/Reader/Index.cshtml'),owner,['js/features/reader/preferences.js','js/features/reader/reader.mjs','js/features/reader/session.js'],f'<script>window.articleId={art["id"]}</script><script>delete Promise.try;delete Promise.withResolvers;delete Uint8Array.prototype.toHex;delete Uint8Array.fromBase64;delete Math.sumPrecise;delete globalThis.Iterator;delete Set.prototype.intersection;delete Map.prototype.getOrInsertComputed;{module}</script>'),
+ '/fixture-reader':fixture(body('Pages/Reader/Index.cshtml'),owner,['js/features/reader/preferences.js','js/features/reader/reader.mjs','js/features/reader/session.js'],f'<script>window.articleId={art["id"]}</script><script>{module}</script>'),
  **{f'/analytics-{role}':fixture(f'<div id="matraActivityAnalytics" data-role="{role}"></div>',uid,chart+['js/features/activity-dashboard.js']) for role,uid in [('researcher','u-01'),('supervisor','u-04'),('admin',next(u['id'] for u in data['users'] if 'Administrator' in u['roles']))]},
  '/fixture-dashboard':fixture(body('Pages/Researcher/Dashboard/Index.cshtml'),owner,chart+['js/features/researcher-dashboard.js','js/features/activity-dashboard.js']),
  '/fixture-dashboard-time':fixture(body('Pages/Researcher/Dashboard/Index.cshtml'),owner,chart+['js/features/researcher-dashboard.js','js/features/activity-dashboard.js'],"<script>sasActivity.add('u-01',101,120,new Date(),'real-demo');sasActivity.add('u-02',101,600,new Date(),'other-user');</script>"),
@@ -49,7 +49,7 @@ with sync_playwright() as p:
  executable=shutil.which('chromium') or shutil.which('chromium-browser')
  b=p.chromium.launch(**({'executable_path':executable} if executable else {}),args=['--no-sandbox','--disable-dev-shm-usage'])
  def get(path):
-  c=b.new_context(accept_downloads=True); page=c.new_page(); errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+  c=b.new_context(accept_downloads=True); page=c.new_page(); errors=[];page.on('pageerror',lambda e:(errors.append(str(e)),print('PAGE ERROR',str(e),flush=True)))
   # Offline fixture: no browser network navigation; in-memory stubs for browser storage and HTTP data.
   html=fixtures[path]
   boot="<script>"+"""function mem(){const m=new Map();return {getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k),clear:()=>m.clear()}};Object.defineProperty(window,'localStorage',{value:mem()});Object.defineProperty(window,'sessionStorage',{value:mem()});"""+"const SEED="+json.dumps(data,ensure_ascii=False)+";const PDFS="+json.dumps({p.name:base64.b64encode(p.read_bytes()).decode() for p in (www/'samples').glob('*.pdf')})+";const SAMPLE_JSON="+json.dumps({p.stem:json.loads(p.read_text()) for p in (www/'data/sample-files').glob('*.json')})+";window.fetch=async u=>{u=String(u);if(u.includes('/data/sample-files/')){const a=SAMPLE_JSON[u.split('/').pop().split('.')[0]];return new Response(JSON.stringify(a),{status:a?200:404,headers:{'Content-Type':'application/json'}});}if(u.includes('/samples/')){return new Response(null,{status:204});}return new Response(JSON.stringify(u.includes('registered-users')?SEED.users:u.includes('seed-file-ids')?SEED.storedFiles.map(f=>f.id):SEED),{status:200,headers:{'Content-Type':'application/json'}});};</script>"
@@ -60,12 +60,19 @@ with sync_playwright() as p:
   html=re.sub(r'<script src="/([^"]+)"></script>',inline,html)
   html=re.sub(r'<link rel="stylesheet" href="/([^"]+)">',lambda m:'<style>'+ (www/m[1]).read_text(encoding='utf-8')+'</style>',html)
   html=re.sub(r'src="(/images/[^"@]+)"',lambda m:'src="data:image/svg+xml;base64,'+base64.b64encode((www/m[1][1:]).read_bytes()).decode()+'"' if m[1].endswith('.svg') and (www/m[1][1:]).is_file() else m[0],html)
-  page.set_content(html,wait_until='domcontentloaded');return c,page,errors
+  if 'import "matra/reader";' in html:
+   # Native browser module graph (including circular live bindings), with only
+   # import specifiers mapped to Blob URLs because localhost is unavailable here.
+   sources={f'matra/{f.stem}':re.sub(r"'\./([\w-]+)\.mjs\?v=1\.4\.2'",r"'matra/\1'",f.read_text()) for f in (www/'js/features/reader').glob('*.mjs')}
+   loader="<script>(()=>{const sources="+json.dumps(sources).replace('</script>','<\\/script>')+";const imports={};for(const [key,source] of Object.entries(sources)) imports[key]=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));const map=document.createElement('script');map.type='importmap';map.textContent=JSON.stringify({imports});document.head.append(map);})();</script>"
+   html=html.replace('</head>',loader+'</head>',1)
+  page.set_content(html,wait_until='domcontentloaded');
+  return c,page,errors
 
  def rc4():
   c,page,errs=get('/fixture-reader')
   try:
-   page.wait_for_function('document.querySelector("#readerTimerReset")?.disabled===false',timeout=15000);assert page.locator('[data-reader-release="1.4.1"]').count()==1;assert page.locator('#readerTimerReset').is_visible();assert page.locator('.reader-body').evaluate('e=>!e.classList.contains("panel-closed")');assert page.locator('#readerControls .rc5-reader-tools').count()==1
+   page.wait_for_function('document.querySelector("#readerTimerReset")?.disabled===false',timeout=15000);assert page.locator('[data-reader-release="1.4.2"]').count()==1;assert page.locator('#readerTimerReset').is_visible();assert page.locator('.reader-body').evaluate('e=>!e.classList.contains("panel-closed")');assert page.locator('#readerControls .rc5-reader-tools').count()==1
    page.locator('.rc4-more > summary').click();page.get_by_label('Page layout').select_option('single');page.locator('.rc4-more > summary').click()
    page.locator('#pdfCanvas').scroll_into_view_if_needed()
    page.wait_for_timeout(300)

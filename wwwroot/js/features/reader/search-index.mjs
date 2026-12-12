@@ -1,7 +1,5 @@
 /* FR-35: normalize Persian and Latin text with reversible offsets. */
-(function(global){
-"use strict";
-    function searchIndex(parts) {
+function searchIndex(parts) {
         let text = '', map = [];
         const append = (ch, part, start, end) => {
             if (/\s/.test(ch)) {
@@ -32,5 +30,4 @@
     }
     function normalizeText(s) { return searchIndex([s]).text; }
 
- global.matraSearchIndex=Object.freeze({searchIndex,normalizeText});
-})(window);
+export { searchIndex, normalizeText };

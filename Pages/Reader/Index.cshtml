@@ -11,12 +11,12 @@
    bookmarks, highlights, anchored comments). Annotations are stored with
    page-normalized coordinates so they never move when zoom changes. *@
 
-<div class="container-fluid p-0 reader-root" data-reader-release="1.4.1">
+<div class="container-fluid p-0 reader-root" data-reader-release="1.4.2">
     <!-- Toolbar -->
     <div class="reader-toolbar">
         <div class="reader-identity min-w-0">
             <a href="#" id="backLink" class="btn btn-sm reader-back" data-i18n-attrs="title=common.back;aria-label=common.back" title="بازگشت" aria-label="بازگشت"><i class="bi bi-arrow-return-left" aria-hidden="true"></i></a><div class="reader-article-info min-w-0"><h5 class="fw-bold mb-0 text-truncate" id="articleTitle" data-i18n="reader.title_default">عنوان مقاله</h5>
-            <small class="text-secondary" id="articleInfo"></small></div><small class="reader-release" title="MATRA Reader 1.4.1">v1.4.1</small>
+            <small class="text-secondary" id="articleInfo"></small></div><small class="reader-release" title="MATRA Reader 1.4.2">v1.4.2</small>
         </div>
         <div id="readerTimerSlot">
             <div class="reader-session-time" data-timer-state="loading">
@@ -146,41 +146,8 @@
         window.articleId = @Model.ArticleId;
     </script>
     @* FR-33: the reader imports the local PDF.js module only after the permission check. *@
-    <script>
-        // Reading tone + focus mode (issue 16) — persisted per user, applied on <html>.
-        (function () {
-            var root = document.documentElement;
-            function apply() {
-                var tone = localStorage.getItem('sas_reading_theme') || 'paper';
-                root.setAttribute('data-reading', tone);
-                var rb = document.querySelector('input[name="readingTheme"][value="' + tone + '"]');
-                if (rb) rb.checked = true;
-                var focus = localStorage.getItem('sas_reader_focus') === 'on';
-                root.setAttribute('data-focus', focus ? 'on' : 'off');
-            }
-            document.addEventListener('DOMContentLoaded', function () {
-                apply();
-                document.querySelectorAll('input[name="readingTheme"]').forEach(function (r) {
-                    r.addEventListener('change', function () {
-                        if (r.checked) { localStorage.setItem('sas_reading_theme', r.value); apply(); }
-                    });
-                });
-                var fb = document.getElementById('focusModeBtn');
-                var xb = document.getElementById('exitFocusBtn');
-                function setFocus(on) {
-                    localStorage.setItem('sas_reader_focus', on ? 'on' : 'off');
-                    apply();
-                }
-                if (fb) fb.addEventListener('click', function () { setFocus(true); });
-                if (xb) xb.addEventListener('click', function () { setFocus(false); });
-                document.addEventListener('keydown', function (e) {
-                    if (e.key === 'Escape') setFocus(false);
-                });
-            });
-        })();
-    </script>
-    <script src="~/js/features/reader/search-index.js" asp-append-version="true" defer></script>
-    <script src="~/js/features/reader/text-layout.js" asp-append-version="true" defer></script>
-    <script src="~/js/features/pdf-reader.js" asp-append-version="true" defer></script>
-    <script src="~/js/features/reader-session.js" asp-append-version="true" defer></script>
+
+    <script src="~/js/features/reader/preferences.js" asp-append-version="true" defer></script>
+    <script type="module" src="~/js/features/reader/reader.mjs" asp-append-version="true"></script>
+    <script src="~/js/features/reader/session.js" asp-append-version="true" defer></script>
 }

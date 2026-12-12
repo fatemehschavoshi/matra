@@ -19,7 +19,7 @@
     {
       "test": "Compact full-height layout, eight themes and zoom anchor",
       "passed": true,
-      "detail": "{'toolbarHeight': 92, 'workspaceHeight': 808, 'contrast': [['classic', 12.71], ['lavender', 14.27], ['ivory', 13.03], ['midnight', 6.28], ['graphite', 13.91], ['ocean', 13.12], ['violet', 14.59], ['amoled', 17.68]], 'zoomBefore': {'page': 4, 'y': 0.3576338262861904}, 'zoomAfter': {'page': 4, 'y': 0.35793546359761963}}"
+      "detail": "{'toolbarHeight': 92, 'workspaceHeight': 808, 'contrast': [['classic', 12.71], ['lavender', 14.27], ['ivory', 13.03], ['midnight', 8.42], ['graphite', 13.91], ['ocean', 13.12], ['violet', 14.59], ['amoled', 17.68]], 'zoomBefore': {'page': 4, 'y': 0.3576338262861904}, 'zoomAfter': {'page': 4, 'y': 0.35793546359761963}}"
     },
     {
       "test": "Persian RTL mobile and reset visibility",

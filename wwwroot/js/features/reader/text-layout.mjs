@@ -1,7 +1,5 @@
 /* FR-36 / BR-31: normalized text geometry, shared by rendering and export. */
-(function(global){
-"use strict";
-    function measureTextMark(text, style, rect, width, height) {
+function measureTextMark(text, style, rect, width, height) {
         const font = style.width * width * 2;
         const g = document.createElement('canvas').getContext('2d');
         g.font = font + 'px Arial, sans-serif';
@@ -34,5 +32,4 @@
         return r;
     }
 
-    global.matraTextLayout = Object.freeze({measureTextMark,textGeometry});
-})(window);
+export { measureTextMark, textGeometry };

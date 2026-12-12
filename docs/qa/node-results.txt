@@ -1,4 +1,4 @@
---- scripts/test-fix-regressions.js
+==== scripts/test-fix-regressions.js
 
 — BUG-16: dataset feedback scores are 1..5 —
   ✓ no out-of-range scores remain in the dataset
@@ -48,7 +48,7 @@
   ✓ route: reader
 
 ===== 27 passed, 0 failed =====
---- scripts/test-fix7-flows.js
+==== scripts/test-fix7-flows.js
 PASS DOI prefixes normalize consistently
 PASS blank article title rejected
 PASS active category is required
@@ -60,7 +60,7 @@ PASS guest cannot create
 PASS unknown boot identity clears previous user
 PASS stale tab cannot overwrite newer data
 ===== 10 passed, 0 failed =====
---- scripts/test-fix8-flows.js
+==== scripts/test-fix8-flows.js
 PASS reading ledger aggregates same user/article/day
 PASS reading ledger separates days and users
 PASS invalid reading duration rejected
@@ -70,13 +70,13 @@ PASS historical registration comparisons have real seed counts
 PASS reading session details separate sessions without double-counting daily seconds
 PASS reset clears reading data
 ===== 8 passed, 0 failed =====
---- scripts/test-fixed10-file-access.js
+==== scripts/test-fixed10-file-access.js
 PASS authorized seed bytes
 PASS admin denied before fetch
 PASS mismatched file denied
 PASS revocation during fetch denied
 4 passed, 0 failed
---- scripts/test-fixed12-transport.js
+==== scripts/test-fixed12-transport.js
 PASS Direct PDF 204 is irrelevant to actual reader transport
 PASS All 16 transport payloads match original bytes exactly
 PASS Reject 204
@@ -90,7 +90,7 @@ PASS Wrong signature at correct length rejected
 PASS Permission revocation while transport in flight
 PASS Admin denied before I/O
 12 passed, 0 failed
---- scripts/test-fixed9-permissions.js
+==== scripts/test-fixed9-permissions.js
 PASS FR-28 BR-32 editing active grant preserves ID and feedback relationships
 PASS BR-33 FR-29 status-only grant excludes summaries, notes, private annotations, files
 PASS BR-33 FR-29 summary-only grant excludes study status and progress fields
@@ -104,7 +104,7 @@ PASS BR-24 FR-19 revocation cuts PDF and edits but preserves personal notes
 PASS BR-25 BR-30 reshare creates new period and reuses study without old conversation
 PASS BR-42 BR-43 admin and unrelated user cannot open private resource or mutate comments
 ===== 12 passed, 0 failed =====
---- scripts/test-phase2-flows.js
+==== scripts/test-phase2-flows.js
 
 — P-18 Archive (FR-15) —
   ✓ u-03 sees archived article 104
@@ -169,7 +169,7 @@ PASS BR-42 BR-43 admin and unrelated user cannot open private resource or mutate
   ✓ inactive account has a plain Student role
 
 ===== 52 passed, 0 failed =====
---- scripts/test-phase3-flows.js
+==== scripts/test-phase3-flows.js
 
 — BR-45 version conflict (optimistic concurrency) —
   ✓ save with correct base rowVersion creates v3
@@ -242,17 +242,18 @@ PASS BR-42 BR-43 admin and unrelated user cannot open private resource or mutate
   ✓ still exactly the 16-entity contract (no new collections)
 
 ===== 54 passed, 0 failed =====
---- scripts/test-rc3-ledger.js
+==== scripts/test-rc3-ledger.js
 PASS RC2 migration preserves old daily duration without duplicating session totals
 PASS end of session and last page stored
 PASS personal export and repeat restore are idempotent
 PASS foreign account and invalid data cannot restore
 PASS user-scoped backup can recover after local reset
 ===== 5 passed, 0 failed =====
---- scripts/test-v102-ledger.js
+==== scripts/test-v102-ledger.js
 PASS: discard only current session across dates, preserves other users/articles/legacy and older sessions
---- scripts/test-v140-contract.js
+==== scripts/test-v140-contract.js
 PASS Persian month boundary differs correctly from Gregorian
 PASS zero baseline remains undefined
 PASS FR-23/28 BR-33 share independently grants and revokes PDF without changing review grant
 3 passed
+PASS: native ES module graph, all 22 imports, Persian search normalization and rotation geometry
