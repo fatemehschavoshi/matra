@@ -43,7 +43,9 @@ function initDashboard() {
     if (welcomeEl && user) {
         const name = user.displayName || user.fullName || user.email || '';
         const comma = (window.i18n && window.i18n.getLang() === 'en') ? ', ' : '، ';
-        welcomeEl.textContent = name ? comma + name + '!' : '!';
+        welcomeEl.textContent = name;
+        welcomeEl.before(document.createTextNode(comma));
+        welcomeEl.after(document.createTextNode('!'));
         welcomeEl.removeAttribute('data-i18n');
     }
 

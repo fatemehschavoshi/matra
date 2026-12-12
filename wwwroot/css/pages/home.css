@@ -30,7 +30,7 @@
     padding: var(--space-2) var(--space-4);
     border-radius: var(--radius-pill);
     background: rgba(var(--brand-primary-rgb), 0.10);
-    color: var(--brand-primary);
+    color: var(--ui-primary, var(--brand-primary));
     font-weight: var(--fw-semibold);
     font-size: var(--fs-sm);
     margin-bottom: var(--space-5);
@@ -52,7 +52,7 @@
 }
 .home-hero .hero-title .accent,
 .home-hero .hero-title .highlight {
-    color: var(--brand-primary);
+    color: var(--ui-primary, var(--brand-primary));
     position: relative;
     display: inline-block;
 }
@@ -232,7 +232,7 @@
     padding: var(--space-2) var(--space-4);
     border-radius: var(--radius-pill);
     background: var(--pastel-primary);
-    color: var(--brand-primary);
+    color: var(--ui-primary, var(--brand-primary));
     font-size: var(--fs-sm);
     font-weight: var(--fw-semibold);
     margin-bottom: var(--space-3);
@@ -276,7 +276,7 @@
 .home-stats .stat-cell .stat-value {
     font-size: var(--fs-stat);
     font-weight: var(--fw-extrabold);
-    color: var(--brand-primary);
+    color: var(--ui-primary, var(--brand-primary));
     line-height: 1;
     letter-spacing: -0.02em;
 }

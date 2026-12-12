@@ -1,4 +1,6 @@
 @page "/reader/{articleId:int}"
+@* Phase 2 traceability | P-28 | FR-33 تا FR-38* | UC-24 تا UC-27 | Roles: پژوهشگر دارای دسترسی | UI + Mock Data, not production authorization. *@
+
 @model Matra.Pages.Reader.IndexModel
 @{
     ViewData["Title"] = "page.reader::مطالعه PDF";
@@ -9,12 +11,12 @@
    bookmarks, highlights, anchored comments). Annotations are stored with
    page-normalized coordinates so they never move when zoom changes. *@
 
-<div class="container-fluid p-0 reader-root" data-reader-release="1.0.3">
+<div class="container-fluid p-0 reader-root" data-reader-release="1.1.0">
     <!-- Toolbar -->
     <div class="reader-toolbar">
         <div class="reader-identity min-w-0">
             <a href="#" id="backLink" class="btn btn-sm reader-back" data-i18n-attrs="title=common.back;aria-label=common.back" title="بازگشت" aria-label="بازگشت"><i class="bi bi-arrow-return-left" aria-hidden="true"></i></a><div class="reader-article-info min-w-0"><h5 class="fw-bold mb-0 text-truncate" id="articleTitle" data-i18n="reader.title_default">عنوان مقاله</h5>
-            <small class="text-secondary" id="articleInfo"></small></div><small class="reader-release" title="MATRA Reader 1.0.3">v1.0.3</small>
+            <small class="text-secondary" id="articleInfo"></small></div><small class="reader-release" title="MATRA Reader 1.1.0">v1.1.0</small>
         </div>
         <div id="readerTimerSlot">
             <div class="reader-session-time" data-timer-state="loading">
@@ -68,7 +70,7 @@
 
     <div class="reader-body panel-closed">
         <!-- PDF canvas -->
-        <div id="pdfContainer" class="reader-canvas-wrap" aria-busy="true">
+        <div id="pdfContainer" tabindex="0" role="region" aria-label="PDF document" class="reader-canvas-wrap" aria-busy="true">
             <div id="readerLoading" class="reader-loading" role="status"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span><span data-i18n="common.loading">در حال بارگذاری...</span></div>
             <div id="pdfStage" class="pdf-stage"><canvas id="pdfCanvas" aria-label="PDF" width="1" height="1"></canvas>
             <div class="reader-selection-tip" id="selectionTip" style="display:none;">
@@ -136,7 +138,7 @@
 </div>
 
 @section Styles {
-    <link rel="stylesheet" href="~/css/pages/reader-workspace-v103.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/reader-workspace.css" asp-append-version="true" />
 }
 
 @section Scripts {
@@ -177,6 +179,6 @@
             });
         })();
     </script>
-    <script src="~/js/features/pdf-reader-v103.js" asp-append-version="true" defer></script>
-    <script src="~/js/features/reader-session-v103.js" asp-append-version="true" defer></script>
+    <script src="~/js/features/pdf-reader.js" asp-append-version="true" defer></script>
+    <script src="~/js/features/reader-session.js" asp-append-version="true" defer></script>
 }

@@ -7,24 +7,24 @@ results=[]
 def check(name,fn):
  if os.environ.get("MATRA_TEST_FILTER") and os.environ["MATRA_TEST_FILTER"] not in name:return
  try: result=fn();results.append({'test':name,'passed':True,'detail':str(result)[:1000]});print('PASS',name,result,flush=True)
- except Exception as e:results.append({'test':name,'passed':False,'detail':str(e)[:2000]});print('FAIL',name,str(e)[:400],flush=True)
+ except Exception as e:traceback.print_exc();results.append({'test':name,'passed':False,'detail':str(e)[:2000]});print('FAIL',name,str(e)[:400],flush=True)
 def body(path):
  s=(r/path).read_text(encoding='utf-8');s=re.sub(r'@\*.*?\*@','',s,flags=re.S);return s[s.index('<div'):s.index('@section')]
 def scripts(paths):return ''.join(f'<script src="/{p}"></script>' for p in paths)
 core=['js/core/translations.js','js/core/language-state.js','js/core/i18n.js','js/core/settings.js','lib/bootstrap/js/bootstrap.bundle.min.js','js/core/routes.js','js/core/file-provider.js','js/core/mock-data-service.js','js/core/activity-ledger.js','js/core/category-labels.js']
 chart=['lib/chartjs/chart.umd.min.js','lib/chartjs/chartjs-helpers-shim.js','js/core/chart-theme.js','lib/chartjs/hammer.min.js','lib/chartjs/chartjs-plugin-zoom.min.js','js/core/chart-extras.js','js/features/admin-report-core.js']
 def fixture(content,uid,extra,inline='',lang='en'):
- return f'<!doctype html><html lang="{lang}" dir="{"rtl" if lang=="fa" else "ltr"}" data-animations="off"><head><meta charset="utf-8"><link rel="stylesheet" href="/lib/bootstrap/css/bootstrap.min.css"><link rel="stylesheet" href="/css/design-tokens.css"><link rel="stylesheet" href="/css/site-v102.bundle.css"><link rel="stylesheet" href="/css/pages/reader-workspace-v102.css"><script>window.SAS_BOOT={{uid:{json.dumps(uid)},role:"Student"}};</script></head><body>{scripts(core)}{content}{inline}{scripts(extra)}</body></html>'
+ return f'<!doctype html><html lang="{lang}" dir="{"rtl" if lang=="fa" else "ltr"}" data-animations="off"><head><meta charset="utf-8"><link rel="stylesheet" href="/lib/bootstrap/css/bootstrap.min.css"><link rel="stylesheet" href="/css/design-tokens.css"><link rel="stylesheet" href="/css/site.bundle.css"><link rel="stylesheet" href="/css/pages/reader-workspace.css"><script>window.SAS_BOOT={{uid:{json.dumps(uid)},role:"Student"}};</script></head><body>{scripts(core)}{content}{inline}{scripts(extra)}</body></html>'
 art=next(a for a in data['articles'] if a['id']==101); owner=art['ownerUserId']; print('article',art['id'],owner,art['pdfFileId'])
 pdfLib=www/'lib/pdfjs'
 pdfSource={k:(pdfLib/v).read_text() for k,v in {'compat':'compat.mjs','main':'pdf.min.mjs','worker':'pdf.worker.min.mjs','wrap':'reader.mjs'}.items()}
 module="""window.matraPdfModule=(async()=>{const s=SOURCE;const url=s=>URL.createObjectURL(new Blob([s],{type:'text/javascript'}));const main=url(s.compat+'\\n'+s.main),worker=url(s.compat+'\\n'+s.worker);await import(worker);const wrap=s.wrap.replace("import './compat.mjs?v=6.5.438-f11';",'').replaceAll("'./pdf.min.mjs?v=6.5.438-f11'",JSON.stringify(main)).replace("new URL('./worker.mjs?v=6.5.438-f11',import.meta.url).href",JSON.stringify(worker)).replace("'./worker.mjs?v=6.5.438-f11'",JSON.stringify(worker));window.pdfjsLib=await import(url(wrap));document.dispatchEvent(new Event('pdfjs-ready'));return window.pdfjsLib;})();""".replace('SOURCE',json.dumps(pdfSource)).replace('</script>','<\\/script>')
 home=(r/'Pages/Index.cshtml').read_text(encoding='utf-8');section=home[home.index('<section class="home-features" id="how">'):home.index('<!-- ===== 06. Target Users')];card=re.search(r'<div class="col-md-6 col-lg">.*?</article>\s*</div>',section,re.S).group(0);section=re.sub(r'@for \(int i = 1; i <= 5; i\+\+\)\s*\{.*?\n\s*\}',lambda _:''.join(card.replace('@(i)',str(i)).replace('@i',str(i)) for i in range(1,6)),section,flags=re.S)
 fixtures={
- '/fixture-home':fixture(section,owner,['js/features/home-v102.js']),
- '/fixture-reader-fa':fixture(body('Pages/Reader/Index.cshtml'),owner,['js/features/pdf-reader-v102.js','js/features/reader-session-v102.js'],f'<script>window.articleId={art["id"]}</script><script>{module}</script>',lang='fa'),
- '/fixture-reader-compat':fixture(body('Pages/Reader/Index.cshtml'),owner,['js/features/pdf-reader-v102.js','js/features/reader-session-v102.js'],f'<script>window.articleId={art["id"]}</script><script>delete Promise.try;delete Promise.withResolvers;delete Uint8Array.prototype.toHex;delete Uint8Array.fromBase64;delete Math.sumPrecise;delete globalThis.Iterator;delete Set.prototype.intersection;delete Map.prototype.getOrInsertComputed;{module}</script>'),
- '/fixture-reader':fixture(body('Pages/Reader/Index.cshtml'),owner,['js/features/pdf-reader-v102.js','js/features/reader-session-v102.js'],f'<script>window.articleId={art["id"]}</script><script>{module}</script>'),
+ '/fixture-home':fixture(section,owner,['js/features/home.js']),
+ '/fixture-reader-fa':fixture(body('Pages/Reader/Index.cshtml'),owner,['js/features/pdf-reader.js','js/features/reader-session.js'],f'<script>window.articleId={art["id"]}</script><script>{module}</script>',lang='fa'),
+ '/fixture-reader-compat':fixture(body('Pages/Reader/Index.cshtml'),owner,['js/features/pdf-reader.js','js/features/reader-session.js'],f'<script>window.articleId={art["id"]}</script><script>delete Promise.try;delete Promise.withResolvers;delete Uint8Array.prototype.toHex;delete Uint8Array.fromBase64;delete Math.sumPrecise;delete globalThis.Iterator;delete Set.prototype.intersection;delete Map.prototype.getOrInsertComputed;{module}</script>'),
+ '/fixture-reader':fixture(body('Pages/Reader/Index.cshtml'),owner,['js/features/pdf-reader.js','js/features/reader-session.js'],f'<script>window.articleId={art["id"]}</script><script>{module}</script>'),
  **{f'/analytics-{role}':fixture(f'<div id="matraActivityAnalytics" data-role="{role}"></div>',uid,chart+['js/features/activity-dashboard.js']) for role,uid in [('researcher','u-01'),('supervisor','u-04'),('admin',next(u['id'] for u in data['users'] if 'Administrator' in u['roles']))]},
  '/fixture-dashboard':fixture(body('Pages/Researcher/Dashboard/Index.cshtml'),owner,chart+['js/features/researcher-dashboard.js','js/features/activity-dashboard.js']),
  '/fixture-dashboard-time':fixture(body('Pages/Researcher/Dashboard/Index.cshtml'),owner,chart+['js/features/researcher-dashboard.js','js/features/activity-dashboard.js'],"<script>sasActivity.add('u-01',101,120,new Date(),'real-demo');sasActivity.add('u-02',101,600,new Date(),'other-user');</script>"),
@@ -62,7 +62,7 @@ with sync_playwright() as p:
  def rc4():
   c,page,errs=get('/fixture-reader')
   try:
-   page.wait_for_function('document.querySelector("#readerTimerReset")?.disabled===false',timeout=15000);assert page.locator('[data-reader-release="1.0.2"]').count()==1;assert page.locator('#readerTimerReset').is_visible();assert page.locator('.reader-body').evaluate('e=>e.classList.contains("panel-closed")');assert page.locator('#readerControls .rc5-reader-tools').count()==1
+   page.wait_for_function('document.querySelector("#readerTimerReset")?.disabled===false',timeout=15000);assert page.locator('[data-reader-release="1.1.0"]').count()==1;assert page.locator('#readerTimerReset').is_visible();assert page.locator('.reader-body').evaluate('e=>e.classList.contains("panel-closed")');assert page.locator('#readerControls .rc5-reader-tools').count()==1
    page.locator('.rc4-more > summary').click();page.get_by_label('Page layout').select_option('single');page.locator('.rc4-more > summary').click()
    page.locator('#pdfCanvas').scroll_into_view_if_needed()
    page.wait_for_timeout(300)
@@ -104,9 +104,9 @@ with sync_playwright() as p:
    page.locator('[data-tool=select]').click();page.locator('.rc4-more > summary').click();page.get_by_label('Page layout').select_option('continuous');page.locator('.rc4-more > summary').click();page.wait_for_timeout(600);page.evaluate('''()=>{const c=document.getElementById('pdfContainer');const slot=document.querySelector('.rc3-page-slot[data-page="3"]');c.scrollTop=slot.offsetTop-c.offsetTop+5;}''');page.wait_for_timeout(850)
    # Confirm visible continuous pages have a real selectable text layer, including previews.
    assert page.locator('.rc3-page-slot .pdf-text-layer span').count()>0
-   page.screenshot(path=str(pathlib.Path(__file__).resolve().parents[1]/'docs/final-tests/reader-v102-desktop.png'));page.set_viewport_size({'width':390,'height':844});page.wait_for_timeout(400);assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2');page.screenshot(path=str(pathlib.Path(__file__).resolve().parents[1]/'docs/final-tests/reader-v102-mobile.png'));return 'native marks, pointer drawing, real annotated PDF, original text retained'
+   page.screenshot(path=str(pathlib.Path(__file__).resolve().parents[1]/'docs/final-tests/reader-v103-desktop.png'));page.set_viewport_size({'width':390,'height':844});page.wait_for_timeout(400);assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2');page.screenshot(path=str(pathlib.Path(__file__).resolve().parents[1]/'docs/final-tests/reader-v103-mobile.png'));return 'native marks, pointer drawing, real annotated PDF, original text retained'
   finally:c.close()
- check('v1.0.2 annotations, export, bookmarks, comment anchors and timer reset',rc4)
+ check('Release annotations, export, bookmarks, comment anchors and timer reset',rc4)
  def layout_and_themes():
   c,page,errs=get('/fixture-reader')
   try:
@@ -117,7 +117,7 @@ with sync_playwright() as p:
    for theme in ['classic','lavender','ivory','midnight','graphite','ocean','violet','amoled']:
     picker.select_option(theme);page.wait_for_timeout(350);assert page.locator('html').get_attribute('data-theme')==theme
     vals=page.evaluate(r'''()=>{const bar=document.querySelector('.reader-toolbar'),button=document.querySelector('#readerTimerReset');const rgb=s=>s.match(/[\d.]+/g).slice(0,3).map(Number);const lum=s=>rgb(s).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);const a=lum(getComputedStyle(bar).backgroundColor),b=lum(getComputedStyle(button).color);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)}''');print('THEME',theme,vals,page.evaluate('''()=>[getComputedStyle(document.querySelector('.reader-toolbar')).backgroundColor,getComputedStyle(document.querySelector('#readerTimerReset')).color]'''),flush=True);assert vals>=4.5,(theme,vals);checked.append([theme,round(vals,2)])
-   picker.select_option('midnight');page.locator('.rc4-more>summary').click();page.screenshot(path=str(r/'docs/final-tests/reader-v102-dark.png'))
+   picker.select_option('midnight');page.locator('.rc4-more>summary').click();page.screenshot(path=str(r/'docs/final-tests/reader-v103-dark.png'))
    page.locator('#rc101Pages').click();assert page.locator('#rc3Thumbnails button').count()==4;page.locator('#rc101Pages').click();assert page.locator('#rc3Thumbnails').count()==0
    page.locator('#fitWidth').click();page.wait_for_timeout(600);page.evaluate('document.querySelector("#pdfContainer").scrollTop+=240');page.wait_for_timeout(600)
    def pos():return page.evaluate('''()=>{let a=document.querySelector('#pdfStage').getBoundingClientRect(),c=document.querySelector('#pdfContainer').getBoundingClientRect();return {page:+document.querySelector('#currentPage').value,y:(c.top+c.height/2-a.top)/a.height}}''')
@@ -131,17 +131,17 @@ with sync_playwright() as p:
   try:
    page.set_viewport_size({'width':390,'height':844});page.wait_for_function('document.querySelector("#readerTimerReset")?.disabled===false',timeout=15000);page.evaluate('settings.setTheme("ocean")');page.locator('#fitWidth').click();page.wait_for_timeout(500)
    assert page.locator('html').get_attribute('dir')=='rtl';assert page.locator('#readerTimerReset').is_visible();assert page.locator('#readerPanel').is_hidden();assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2');box=page.locator('#pdfContainer').bounding_box();assert box['y']+box['height']>=843
-   page.screenshot(path=str(r/'docs/final-tests/reader-v102-mobile-fa.png'));assert not errs,errs;return {'workspaceHeight':round(box['height'],1),'resetLabel':page.locator('#readerTimerReset').get_attribute('aria-label')}
+   page.locator('.reader-mobile-controls button').nth(0).click();assert page.locator('#readerEditGroup').is_visible();page.locator('.reader-mobile-controls button').nth(3).click();assert page.locator('#readerFileGroup').is_visible() and page.locator('#readerEditGroup').is_hidden();page.locator('.reader-mobile-controls button').nth(3).click();page.screenshot(path=str(r/'docs/v110-tests/reader-mobile-fa.png'));assert not errs,errs;return {'workspaceHeight':round(box['height'],1),'resetLabel':page.locator('#readerTimerReset').get_attribute('aria-label')}
   finally:c.close()
  check('Persian RTL mobile and reset visibility',mobile_fa)
  def home_hover():
   c,page,errs=get('/fixture-home')
   try:
    page.set_viewport_size({'width':1440,'height':850});page.evaluate('document.documentElement.dataset.animations="full"');page.wait_for_timeout(500);cards=page.locator('#how [data-how-step]');assert cards.count()==5;assert page.locator('#rc3HowDetail').count()==0;assert cards.first.evaluate('el=>el.tagName')=='ARTICLE'
-   page.mouse.move(0,0);base=cards.first.bounding_box();cards.first.hover();page.wait_for_timeout(280);hover=cards.first.bounding_box();assert hover['y']<base['y']-3 and hover['width']>base['width'],(base,hover);page.screenshot(path=str(r/'docs/final-tests/home-v102-hover.png'));page.mouse.move(0,0);page.wait_for_timeout(280);assert abs(cards.first.bounding_box()['y']-base['y'])<1;page.emulate_media(reduced_motion='reduce');cards.first.hover();page.wait_for_timeout(100);assert cards.first.evaluate('e=>getComputedStyle(e).transform')=='none';return {'hoverLiftPx':round(base['y']-hover['y'],2),'hoverWidthIncreasePx':round(hover['width']-base['width'],2)}
+   page.mouse.move(0,0);base=cards.first.bounding_box();cards.first.hover();page.wait_for_timeout(280);hover=cards.first.bounding_box();assert hover['y']<base['y']-3 and hover['width']>base['width'],(base,hover);page.screenshot(path=str(r/'docs/final-tests/home-v103-hover.png'));page.mouse.move(0,0);page.wait_for_timeout(280);assert abs(cards.first.bounding_box()['y']-base['y'])<1;page.emulate_media(reduced_motion='reduce');cards.first.hover();page.wait_for_timeout(100);assert cards.first.evaluate('e=>getComputedStyle(e).transform')=='none';return {'hoverLiftPx':round(base['y']-hover['y'],2),'hoverWidthIncreasePx':round(hover['width']-base['width'],2)}
   finally:c.close()
  check('Five homepage cards: hover only and reduced motion',home_hover)
- def dashboard_v102():
+ def dashboard_v103():
   c,page,errs=get('/fixture-dashboard-time')
   try:
    page.wait_for_function('document.querySelectorAll("[data-report-tab]").length===7',timeout=12000);assert page.locator('#advancedAnalytics').get_attribute('open') is not None
@@ -151,9 +151,9 @@ with sync_playwright() as p:
    assert page.locator('[data-report-tab=reading]').get_attribute('aria-pressed')=='true'
    page.locator('[data-report-tab=calendar]').click();assert page.locator('.matra-calendar-title').is_visible()
    page.set_viewport_size({'width':390,'height':844});page.wait_for_timeout(400);assert page.locator('[data-report-tab=calendar]').is_visible();assert not errs,errs
-   page.screenshot(path=str(r/'docs/v102-tests/dashboard-mobile.png'));return 'default open, lazy chart, 7 distinct tabs, discard recomputes analysis, mobile calendar'
+   page.screenshot(path=str(r/'docs/v110-tests/dashboard-mobile.png'));return 'default open, lazy chart, 7 distinct tabs, discard recomputes analysis, mobile calendar'
   finally:c.close()
- check('Dashboard v1.0.2 analytics',dashboard_v102)
+ check('Release dashboard analytics',dashboard_v103)
  def discard_timer():
   c,page,errs=get('/fixture-reader')
   try:
@@ -174,11 +174,76 @@ with sync_playwright() as p:
    page.evaluate('''()=>{const s=[...document.querySelectorAll('#pdfTextLayer span')].find(x=>x.textContent.trim().length>15);const r=document.createRange();r.selectNodeContents(s);getSelection().removeAllRanges();getSelection().addRange(r)}''');page.locator('#commentSelBtn').click();scope=page.locator('dialog.sas-permission-dialog');
    if scope.count():scope.locator('select').select_option('');scope.locator('.btn-primary').click()
    editor=page.locator('.rc102-editor');editor.wait_for(state='visible');assert editor.bounding_box()['width']<=340;editor.locator('textarea').fill('Real anchored note');editor.locator('[type=submit]').click();assert page.evaluate('db.data.articleComments.some(c=>c.content==="Real anchored note")');assert page.locator('.rc6-comment-pin').count()>0
-   pin=page.locator('.rc6-comment-pin').last;pin.click();page.locator('.rc102-editor').wait_for(state='visible');assert page.locator('.rc102-editor textarea').input_value()=='Real anchored note';page.screenshot(path=str(r/'docs/v102-tests/comment-popover.png'));page.keyboard.press('Escape');assert not errs,errs
+   pin=page.locator('.rc6-comment-pin').last;pin.click();page.locator('.rc102-editor').wait_for(state='visible');assert page.locator('.rc102-editor textarea').input_value()=='Real anchored note';page.screenshot(path=str(r/'docs/v110-tests/comment-popover.png'));page.keyboard.press('Escape');assert not errs,errs
    return 'actual click position, drag, select all, synthetic clipboard event, compact real comment and pin'
   finally:c.close()
  check('Reader text position and actual comment interaction',real_comment_and_text)
+ def exact_find_and_select():
+  c,page,errs=get('/fixture-reader')
+  try:
+   page.wait_for_function('document.querySelector("#readerTimerReset")?.disabled===false',timeout=15000)
+   page.locator('.rc4-more>summary').click();page.get_by_label('Page layout').select_option('single');page.locator('.rc4-more>summary').click()
+   page.locator('#rc101Search').click();page.locator('#searchText').fill('invented');page.wait_for_selector('.rc103-search-match.is-current',timeout=15000)
+   found=page.locator('.rc103-search-hit');match_count=found.count();assert match_count>4
+   assert found.first.locator('mark').inner_text()=='invented';active=page.locator('.rc103-search-match.is-current').first.bounding_box();line=page.locator('#pdfTextLayer span').filter(has_text='This is an invented document').first.bounding_box();assert active['width']<line['width']*.45,(active,line)
+   start=page.locator('#searchCount').inner_text();page.locator('#searchNext').click();page.wait_for_function('(s)=>document.querySelector("#searchCount").textContent!==s',arg=start);page.wait_for_selector('.rc103-search-match.is-current');assert page.locator('.rc103-search-hit.is-current').count()==1
+   page.screenshot(path=str(r/'docs/v110-tests/exact-search.png'));page.locator('#searchText').fill('');page.wait_for_timeout(400);assert page.locator('#searchLayer').count()==0
+   page.locator('#panelCloseBtn').click();page.locator('#fitPage').click();page.wait_for_timeout(600);page.locator('[data-tool=text]').click();box=page.locator('#pdfCanvas').bounding_box();x=box['x']+box['width']*.31;y=box['y']+box['height']*.34;page.mouse.click(x,y);page.locator('.rc102-editor textarea').fill('Move in Select');page.locator('.rc102-editor [type=submit]').click();mark=page.locator('.rc102-page-text').filter(has_text='Move in Select').first;mark.wait_for(state='visible');page.locator('[data-tool=select]').click();before=mark.bounding_box();page.mouse.move(before['x']+3,before['y']+3);page.mouse.down();page.mouse.move(before['x']+48,before['y']+20,steps=8);page.mouse.up();after=mark.bounding_box();assert after['x']>before['x']+30,(before,after)
+   page.locator('#rc6PanelBtn').click();page.locator('[data-bs-target="#panel-highlights"]').click();row=page.locator('.rc103-mark-card').filter(has_text='Move in Select');row.get_by_role('button',name='Edit appearance').click();d=page.locator('.rc103-style-dialog');assert d.is_visible();d.locator('input[type=color]').fill('#ff0000');d.get_by_role('button',name='Save').click();assert page.evaluate('db.data.pdfAnnotations.some(a=>a.anchorJson?.style?.text==="Move in Select"&&a.anchorJson.style.color==="#ff0000")');assert not errs,errs
+   page.wait_for_timeout(350);row.wait_for(state='visible');page.screenshot(path=str(r/'docs/v110-tests/marks.png'));return {'matches':match_count,'wordWidth':active['width'],'lineWidth':line['width'],'dragPx':after['x']-before['x']}
+  finally:c.close()
+ check('Exact search, selected text mark drag and per-mark style',exact_find_and_select)
+ def new_controls():
+  c,page,errs=get('/fixture-reader')
+  try:
+   page.wait_for_function('document.querySelector("#readerTimerReset")?.disabled===false',timeout=15000)
+   page.locator('#readerTimerHelp').click();assert page.locator('#readerTimerHelpPanel').is_visible();page.locator('#readerTimerHelpPanel select').select_option('10');assert page.evaluate('JSON.parse(localStorage.getItem("matra_reader_timer_preferences:u-01")).idle')==10;page.locator('#readerTimerHelp').click();assert not page.locator('#readerTimerHelpPanel').is_visible()
+   page.locator('#rc6PanelBtn').click();side=page.locator('.reader-body').get_attribute('data-panel-side');page.locator('#readerPanelSide').click();assert page.locator('.reader-body').get_attribute('data-panel-side')!=side;page.locator('#panelCloseBtn').click()
+   page.locator('.rc4-more>summary').click();page.get_by_label('Page layout').select_option('single');page.locator('.rc4-more>summary').click();page.locator('#fitPage').click();page.wait_for_timeout(700)
+   page.locator('[data-tool=text]').click();box=page.locator('#pdfCanvas').bounding_box();page.mouse.click(box['x']+box['width']*.3,box['y']+box['height']*.4);page.locator('.rc102-editor textarea').fill('Release text');page.locator('.rc102-editor [type=submit]').click();page.locator('[data-tool=select]').click();mark=page.locator('.rc102-page-text').filter(has_text='Release text').first;mark.click(position={'x':3,'y':3});bar=page.locator('#readerTextActions');assert bar.is_visible();width=page.evaluate('db.data.pdfAnnotations.find(a=>a.anchorJson?.style?.text==="Release text").anchorJson.style.width');bar.get_by_role('button',name='Increase text size').click();assert page.evaluate('db.data.pdfAnnotations.find(a=>a.anchorJson?.style?.text==="Release text").anchorJson.style.width')>width
+   page.keyboard.press('Control+z');assert abs(page.evaluate('db.data.pdfAnnotations.find(a=>a.anchorJson?.style?.text==="Release text").anchorJson.style.width')-width)<.00001
+   bar.get_by_role('button',name='Delete text').click();assert mark.count()==0
+   page.locator('#pdfContainer').focus();page.keyboard.press('Control+a');page.wait_for_function('window.__matraAllPdfText?.includes("Synthetic")');assert 'Search PDF' not in page.evaluate('window.__matraAllPdfText');page.keyboard.press('Escape')
+   page.screenshot(path=str(r/'docs/v110-tests/release-reader.png'));assert not errs,errs
+   return 'panel side, timer help and scoped prefs, persistent selection, resize, undo, delete, PDF-only text'
+  finally:c.close()
+ check('Release reader controls',new_controls)
+
+ def admin_responsive():
+  uid=next(u['id'] for u in data['users'] if 'Administrator' in u['roles']);bodyhtml=body('Pages/Admin/Dashboard/Index.cshtml');shell='<div class="app-shell"><aside class="app-sidebar" aria-label="Test sidebar"></aside><div class="app-main"><main class="app-content">'+bodyhtml+'</main></div></div>';fixtures['/fixture-admin-full']=fixture(shell,uid,chart+['js/features/admin-dashboard.js','js/features/activity-dashboard.js'],lang='fa');c,page,errs=get('/fixture-admin-full')
+  try:
+   page.wait_for_function('document.querySelector("#adminStudentCount").textContent!=="—"');widths=[]
+   for width in [320,390,768,1024,1366,1920,2560]:
+    page.set_viewport_size({'width':width,'height':900});page.wait_for_timeout(100);assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2'),width
+    boxes=page.locator('.admin-overview-kpis .kpi-compact').evaluate_all('es=>es.map(e=>{let b=e.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height}})');assert len(boxes)==3
+    if width>=1366:assert max(b['y'] for b in boxes)-min(b['y'] for b in boxes)<2 and max(b['w'] for b in boxes)-min(b['w'] for b in boxes)<2,boxes
+    widths.append(width)
+   page.set_viewport_size({'width':1650,'height':900});page.evaluate('settings.setTheme("midnight")');page.wait_for_timeout(1200);page.screenshot(path=str(r/'docs/v110-tests/admin-dashboard-dark.png'));assert not errs,errs;return widths
+  finally:c.close()
+ check('Admin dashboard grid at seven viewport widths',admin_responsive)
+ def dashboard_theme_cards():
+  c,page,errs=get('/fixture-dashboard')
+  try:
+   page.wait_for_selector('.welcome-banner');page.set_viewport_size({'width':1440,'height':900});observed=[]
+   for theme in ['classic','lavender','ivory','midnight','graphite','ocean','violet','amoled']:
+    page.evaluate('(t)=>settings.setTheme(t)',theme);page.wait_for_timeout(180)
+    colors=page.locator('.kpi-grid > .stat-card').evaluate_all('es=>es.map(e=>getComputedStyle(e).backgroundColor)');assert len(set(colors))>=3,(theme,colors);observed.append([theme,colors]);
+   page.evaluate('settings.setTheme("midnight")');page.screenshot(path=str(r/'docs/v110-tests/researcher-dashboard-dark.png'));page.evaluate('settings.setTheme("classic")');page.screenshot(path=str(r/'docs/v110-tests/researcher-dashboard-light.png'));assert not errs,errs
+   return observed
+  finally:c.close()
+ check('Dashboard semantic surfaces across eight themes',dashboard_theme_cards)
+ def toolbar_widths():
+  c,page,errs=get('/fixture-reader')
+  try:
+   page.wait_for_function('document.querySelector("#readerTimerReset")?.disabled===false',timeout=15000);observed=[]
+   for width in [320,390,430,768,1024,1200,1280,1366,1920,2560]:
+    page.set_viewport_size({'width':width,'height':900});page.wait_for_timeout(200);box=page.locator('.reader-toolbar').bounding_box();assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2'),width;observed.append([width,round(box['height'],1)]);
+   page.set_viewport_size({'width':1280,'height':800});page.wait_for_timeout(350);page.screenshot(path=str(r/'docs/v110-tests/toolbar-desktop.png'));assert not errs,errs
+   return observed
+  finally:c.close()
+ check('Reader toolbar responsive widths',toolbar_widths)
+
  b.close()
 print(results)
-(r/('docs/v102-tests/focused-results.json' if os.environ.get('MATRA_TEST_FILTER') else 'docs/final-tests/v102-browser-results.json')).write_text(json.dumps({'scope':'Chromium offline fixture with actual markup and inlined local assets; mock storage and data transport; not full Razor/HTTP','tests':results},ensure_ascii=False,indent=2),encoding='utf-8')
+(r/('docs/v110-tests/focused-results.json' if os.environ.get('MATRA_TEST_FILTER') else 'docs/final-tests/v110-browser-results.json')).write_text(json.dumps({'scope':'Chromium offline fixture with actual markup and inlined local assets; mock storage and data transport; not full Razor/HTTP','tests':results},ensure_ascii=False,indent=2),encoding='utf-8')
 assert all(r['passed'] for r in results)

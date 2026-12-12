@@ -1,76 +1,32 @@
-# MATRA — Phase 2 v1.0.3
+# MATRA — Phase 2 v1.1.0 Release Candidate
 
-نسخه اصلاحی رابط مطالعه و داشبورد. ابتدا سرور قبلی را متوقف کنید و `RUN-MATRA-v1.0.3.cmd` را در پوشه جدید اجرا کنید. کنار عنوان مقاله باید v1.0.3 دیده شود. داده‌های مرورگر را پاک نکنید. گزارش دقیق محدوده و آزمون‌ها: [V103-QA-FA.md](docs/V103-QA-FA.md).
+سامانه مطالعه، خلاصه‌نویسی و ارزیابی مقالات علمی — درس طراحی وب
 
-# سامانه مطالعه، خلاصه‌نویسی و ارزیابی مقالات علمی — مترا
+**دانشجو:** فاطمه سادات چاوشی — 402103216  
+**استاد:** سرکار خانم دکتر فیروزه — ۱۴۰۵–۱۴۰۶
 
-**دانشجو:** فاطمه سادات چاوشی
-**شماره دانشجویی:** 402103216
-**استاد:** سرکار خانم دکتر فیروزه
-**درس:** طراحی وب
-**سال تحصیلی:** ۱۴۰۵–۱۴۰۶
+## اجرا
 
-## Phase 2 v1.0.1 Final — Reader & Home polish
+1. .NET SDK 10 را نصب کنید و سرور نسخه قبلی را متوقف کنید.
+2. فایل `RUN-MATRA-v1.1.0.cmd` را از پوشه استخراج‌شده اجرا کنید؛ یا `dotnet build -c Debug -warnaserror` و `dotnet run --launch-profile http`.
+3. `http://localhost:5000` را باز کنید. نشان v1.1.0 در Reader و Ctrl+F5 برای تشخیص نسخه جدید. داده‌های مرورگر را پاک نکنید.
 
-نسخه اصلاحی بر پایه فایل Final ارسالی کاربر. در Reader نشان `v1.0.1` کنار عنوان مقاله ظاهر می‌شود. از فایل `RUN-MATRA-v1.0.1.cmd` در پوشه استخراج‌شده اجرا کنید؛ ابتدا سرور نسخه قبلی را متوقف کنید. داده‌های مرورگر را پاک نکنید. رابط Reader و Home از URLهای نسخه‌دار مستقل استفاده می‌کند. [گزارش آزمون جدید](docs/V101-READER-HOME-FA.md) | [آزمون مرورگر](docs/final-tests/v101-browser-results.json).
+## محدوده و منابع
 
-## Phase 2 v1.0 Final — UI & QA
+فاز دوم: رابط Razor Pages، HTML/CSS/JavaScript/Bootstrap/PDF.js و داده آزمایشی JSON. حفاظت واقعی داده و فایل کاربر، Identity و SQL Server متعلق به مراحل بعدی هستند. تولید PDF نشانه‌گذاری‌شده افزونه اختیاری خارج از محدوده فاز اول است و برای تحویل رسمی نیازمند تأیید استاد است؛ اصل PDF تغییر نمی‌کند.
 
-[گزارش نهایی فارسی](docs/FINAL-PHASE2-FA.md) | [نتیجه آزمون‌ها](docs/final-tests/summary.json) | [ماتریس تطابق](docs/ACCEPTANCE-MATRIX.csv). قرارداد JSON 1.0.0 بدون تغییر Schema تثبیت شده است. اصلاح نهایی Reader، تایمر، نشانک، نظر متصل به متن، داشبورد و نظم صفحات. برای اجرا از .NET SDK 10 استفاده شود؛ Build واقعی .NET در محیط آزمون انجام نشده است.
+- [گزارش اصلاحات و آزمون نسخه 1.1.0](docs/V110-QA-FA.md)
+- [نگاشت صفحات به FR/UC](docs/REQUIREMENTS-MAPPING.md)
+- [ماتریس پذیرش ۱۲۴ شناسه](docs/ACCEPTANCE-MATRIX.csv)
+- [قرارداد JSON ثابت](docs/RC3-CONTRACT-FA.md)
 
-## Phase 2 v1.0 RC4 — PDF Reader UX
+فایل‌های اجرایی Reader، تایمر، Home و CSS اکنون نام ثابت دارند و با `asp-append-version` نسخه کش تغییر می‌کند. برای بازسازی CSS از `python scripts/build-css.py` استفاده کنید. نسخه‌های تاریخی از Git قابل بازیابی هستند. لینک مخزن Git عمومی هنوز ایجاد نشده و دانشجو باید قبل از تحویل لینک واقعی خود را به مستند اضافه کند.
 
-[گزارش اصلاحات Reader و تست‌ها](docs/RC4-PDF-READER-FA.md). ابزارهای تفکیک‌شده، منوی متن و کپی، پیمایش پیوسته، و خروجی مستقل PDF همراه نشانه‌های شخصی. قرارداد داده‌ها بدون تغییر باقی مانده است. خروجی PDF تکمیلی با درخواست کاربر خارج از محدوده اولیه فاز اول اضافه شده است.
+## آزمون
 
-## Phase 2 v1.0 RC3 — Candidate
-
-[گزارش اصلاحات و آزمون](docs/RC3-QA-FA.md) | [قرارداد داده‌های فاز دوم](docs/RC3-CONTRACT-FA.md) | [تطابق صفحات](docs/REQUIREMENTS-MAPPING.md) | [ماتریس پذیرش](docs/ACCEPTANCE-MATRIX.csv).
-
-PDF Reader حرفه‌ای‌تر، ثبت و گزارش واقعی زمان مطالعه، تقویم کامل، گزارش‌های تفکیک‌شده و پنج مرحله تعاملی صفحه اصلی. JSON Schema تکمیل‌شده و manifest همراه بسته است. فایل PDF اصلی و داده‌های موجود RC2 حفظ می‌شوند. از `dotnet run --launch-profile http` پس از Build با SDK 10 استفاده کنید. محدودیت‌های تست و موارد خارج از محدوده در گزارش RC3 مشخص‌اند.
-
-## Phase 2 v1.0 RC2 — Fixed-12
-
-[گزارش اصلاحات RC2](docs/FIX12-QA-FA.md) | [ماتریس پذیرش](docs/ACCEPTANCE-MATRIX.csv). مسیر دریافت فایل نمونه از درخواست مستقیم PDF مستقل شده است. فایل‌های نمونه از `/data/sample-files/{id}.json` با بررسی شناسه، اندازه و SHA-256 خوانده می‌شوند؛ فایل‌های کاربر همچنان در IndexedDB هستند. قرارداد اصلی JSON و PDF.js تغییر نکرده است. آزمون 204 شبیه‌سازی‌شده با Reader موفق است؛ Build و اجرای واقعی Razor در این محیط مسدود/در دسترس نیست. گزارش‌های قدیمی صرفاً تاریخی‌اند.
-
-```powershell
-dotnet build -c Debug -warnaserror
-dotnet build -c Release -warnaserror
-dotnet run --launch-profile http
-```
-
-پس از اجرا، `http://localhost:5000/pdf-diagnostics.html` را باز کنید. در RC2 باید نتیجه نمونه `SUCCESS`، `transport: sample-json` و `bytes: 5392` باشد، حتی اگر مسیر قدیمی PDF هنوز 204 باشد. پاک کردن داده‌های مرورگر لازم نیست. برای نصب منابع رسمی اختیاری PDF.js از `scripts/install-pdfjs-assets.ps1` استفاده کنید. برای تولید مجدد بسته فایل‌های نمونه `python scripts/build-sample-transport.py` را اجرا کنید.
-
-## Phase 2 v1.0 RC1 — Fixed-11
-
-[گزارش پذیرش و محدودیت‌ها](docs/FIX11-QA-FA.md) | [ماتریس ۱۲۴ شناسه](docs/ACCEPTANCE-MATRIX.csv). اصلاح PDF.js و تشخیص مرحله خطا، Glow فقط در صفحه اصلی، داشبوردهای خلوت‌تر، تقویم تاریخ‌دار شمسی/میلادی و کنترل ترجمه. ۱۶۷ تست Node و ۲۰ بررسی فایل/کامپوننت موفق؛ Build و اجرای واقعی Razor/Worker هنوز تأیید نشده است. این نسخه کاندیدای تحویل است. برای اجرا `dotnet run --launch-profile http` و برای بررسی PDF به `http://localhost:5000/pdf-diagnostics.html` بروید. مراحل پذیرش و راه نصب منابع اختیاری PDF.js در گزارش بالا آمده‌اند.
-
-## Fixed-10 — نسخه اصلاح‌شده برای آزمون
-
-[گزارش جدید QA](docs/FIX10-QA-FA.md) | [ماتریس پذیرش](docs/ACCEPTANCE-MATRIX.csv). ۱۶۷ آزمون Node، ۹ آزمون کامپوننت آفلاین Chromium و دو بررسی مستقل فایل/Schema موفق بوده‌اند. پذیرش واقعی Razor/Worker و Build هنوز Not Verified است. مستندات نسخه‌های قبلی تاریخی‌اند و نتیجه پذیرش Fixed-10 نیستند. برای اجرا و آزمون واقعی به گزارش جدید مراجعه کنید.
-
-## Fixed-9 Candidate — اصلاحات اولویت‌دار و پذیرش مشروط
-
-**این نسخه هنوز پذیرش نهایی نشده است.** گزارش جدید: [QA](docs/FIX9-QA-FA.md) و [ماتریس ۱۲۴ شناسه](docs/ACCEPTANCE-MATRIX.csv). داده و schema اصلی ثابت هستند. ۱۶۳ آزمون Node و ۷ آزمون offline Chromium موفق، Build واقعی و HTTP/Razor/Worker تأیید نشده‌اند. آزمون‌های قدیمی در docs سابقه نسخه‌های قبل هستند و ادعای نتیجه نسخه فعلی محسوب نمی‌شوند.
-
-روش اجرا: .NET SDK 10، `dotnet build -c Debug -warnaserror` و `dotnet build -c Release -warnaserror`؛ سپس `dotnet run --launch-profile http` و باز کردن `http://localhost:5000`. برای smoke test واقعی `py -m pip install playwright`، `py -m playwright install chromium` و `py scripts/test-razor-e2e.py` در ترمینال دوم. چهار ورود دمو صریح در صفحه ورود قرار دارند. برای جزئیات و آزمون دستی QA را ببینید. تاریخچه محلی Git همراه سورس است؛ remote عمومی ایجاد نشده است.
-
-## نسخه ۸ — PDF و تحلیل فعالیت‌های روزانه (کاندیدای تست)
-
-[گزارش نسخه ۸](docs/PHASE2-FIX8-REPORT-FA.md). قرارداد ۱۶ مجموعه JSON نسخه 1.0.0 ثابت است. تاریخچه مصنوعی جدید برای مقایسه ماهانه و سالانه افزوده شده است. زمان فعال مطالعه در همین مرورگر و جدا از قرارداد اصلی ثبت می‌شود. PDF.js با مسیر سازگاری و fallback محلی اصلاح شده؛ در Chromium بدون سرور Razor آزموده شده است. Build واقعی و Worker مستقل هنوز تأیید نشده‌اند.
-
-**برای مشاهده داده‌های نمونه جدید:** در مرورگری که قبلاً نسخه قدیمی اجرا شده، تنظیمات ← بازنشانی داده‌های آزمایشی. فقط در صورتی که داده‌های علمی و فایل‌های محلی قبلی را نیاز ندارید این کار را تأیید کنید. حساب‌های ثبت‌شده سرور و تنظیمات ظاهر حذف نمی‌شوند.
-
-برای کنترل اجباری کامپایل و هشدارها در Windows، در ریشه پروژه اجرا کنید:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\verify-build.ps1
-```
-
-سپس فقط در صورت موفقیت Build:
-
-```powershell
-dotnet run
-```
+- `node scripts/test-phase2-flows.js` و سایر فایل‌های `scripts/test*.js`
+- `python scripts/test-release-reader.py` (نیازمند Playwright، Chromium، jsonschema و PyMuPDF؛ آزمون کامپوننت بدون اجرای Razor)
+- `python scripts/test-razor-e2e.py` پس از اجرای واقعی ASP.NET. جزئیات و محدودیت‌ها در گزارش QA جدید آمده است.
 
 ## معرفی پروژه
 

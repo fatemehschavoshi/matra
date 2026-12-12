@@ -1,4 +1,6 @@
 @page
+@* Phase 2 traceability | P-13 | FR-17, FR-31 | UC-11 تا UC-13 | Roles: پژوهشگر | UI + Mock Data, not production authorization. *@
+
 @model Matra.Pages.Researcher.Dashboard.IndexModel
 @{
     ViewData["Title"] = "page.researcher_dashboard::داشبورد پژوهشگر";
@@ -18,17 +20,20 @@
         <div class="welcome-content">
             <div>
                 <h2 class="welcome-title">
-                    <span data-i18n="dashboard.welcome_researcher">سلام</span><span id="welcomeUserName"></span>
+                    <span data-i18n="dashboard.welcome_researcher">سلام</span><bdi id="welcomeUserName" dir="auto"></bdi>
                 </h2>
                 <p class="welcome-subtitle" data-i18n="dashboard.subtitle">
                     نمای کلی از فعالیت‌ها و وضعیت مطالعه مقالات شما.
                 </p>
+                <div class="welcome-actions">
+                    <a href="/researcher/studies" id="continueStudyLink" class="btn btn-light welcome-cta btn-lg">
+                        <i class="bi bi-book-half"></i>
+                        <span data-i18n="btn.start_study">ادامه مطالعه</span>
+                    </a>
+                </div>
             </div>
             <img class="welcome-research-art" src="/images/research-welcome.svg" width="220" height="152" alt="" aria-hidden="true">
-            <a href="/researcher/studies" id="continueStudyLink" class="btn btn-light welcome-cta btn-lg">
-                <i class="bi bi-book-half"></i>
-                <span data-i18n="btn.start_study">ادامه مطالعه</span>
-            </a>
+
         </div>
     </section>
 
