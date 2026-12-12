@@ -35,7 +35,7 @@
             articles: '/researcher/articles', studies: '/researcher/studies',
             summary: '/researcher/studies', notes: '/researcher/studies',
             sharing: '/researcher/sharing', review: '/researcher/reviewgrants',
-            pdf: '/researcher/articles', settings: '/settings'
+            pdf: '/researcher/articles'
         };
 
         function render() {
@@ -75,12 +75,18 @@
                     '<ol class="mb-3">' + v.steps.map(function (s) { return '<li class="text-secondary">' + esc(s) + '</li>'; }).join('') + '</ol>' +
                     '<div class="d-flex justify-content-between align-items-center flex-wrap gap-2">' +
                         
-                        '<a href="' + (LINKS[g.id] || '/researcher/dashboard') + '" class="btn btn-sm btn-outline-primary">' +
-                            esc(t('help.enter_feature', 'ورود به این بخش')) + ' <i class="bi bi-arrow-left"></i></a>' +
+                        (g.id === 'settings'
+                            ? '<button type="button" data-help-settings class="btn btn-sm btn-outline-primary">' + esc(t('help.enter_feature', 'ورود به این بخش')) + ' <i class="bi bi-gear"></i></button>'
+                            : '<a href="' + (LINKS[g.id] || '/researcher/dashboard') + '" class="btn btn-sm btn-outline-primary">' +
+                              esc(t('help.enter_feature', 'ورود به این بخش')) + ' <i class="bi ' + (window.i18n?.getLang() === 'en' ? 'bi-arrow-right' : 'bi-arrow-left') + '"></i></a>') +
                     '</div>';
                 holder.appendChild(card);
             });
         }
+
+        root.addEventListener('click', function (event) {
+            if (event.target.closest('[data-help-settings]')) document.getElementById('sasSettingsGear')?.click();
+        });
 
         var input = document.getElementById('helpSearch');
         var debounce = null;

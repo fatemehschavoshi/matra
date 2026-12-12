@@ -39,19 +39,22 @@ function note(key, where) {
 
 const files = [
     ...walk(PAGES, ['.cshtml'], []),
-    ...walk(path.join(WWW, 'js'), ['.js'], []),
+    ...walk(path.join(WWW, 'js'), ['.js', '.mjs'], []),
 ];
 for (const f of files) {
     const src = fs.readFileSync(f, 'utf8');
     const rel = path.relative(ROOT, f);
     for (const m of src.matchAll(/data-i18n="([a-zA-Z0-9_.\-]+)"/g)) note(m[1], rel);
+    for (const m of src.matchAll(/data-i18n="@\([^\n]*?\)"/g)) {
+        for (const k of m[0].matchAll(/"([a-zA-Z0-9_.\-]+)"/g)) note(k[1], rel);
+    }
     for (const m of src.matchAll(/data-i18n-attrs="([^"]+)"/g)) {
         for (const pair of m[1].split(';')) {
             const kv = pair.split('=');
             if (kv.length === 2) note(kv[1].trim(), rel);
         }
     }
-    for (const m of src.matchAll(/\b(?:t|tr|libTr)\(\s*'([a-zA-Z0-9_.\-]+)'/g)) {
+    for (const m of src.matchAll(/\b(?:t|tr|libTr)\(\s*['"]([a-zA-Z0-9_.\-]+)['"]/g)) {
         // keys ending with '.' are dynamic-prefix concatenations (e.g. 'study.status.' + s);
         // their concrete values are asserted via the DYNAMIC list below.
         if (!m[1].endsWith('.')) note(m[1], rel);

@@ -175,3 +175,7 @@ pre {
 .ls-normal { letter-spacing: 0; }
 .ls-wide   { letter-spacing: 0.04em; }
 .ls-wider  { letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* Native ordered-list markers follow the active interface language. */
+html[lang|="en"] :where(ol.toc-list, #helpSections ol, #blogPostBody ol) { list-style-type: decimal; }
+html[lang|="fa"] :where(ol.toc-list, #helpSections ol, #blogPostBody ol) { list-style-type: persian; }

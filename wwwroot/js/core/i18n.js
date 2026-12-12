@@ -168,6 +168,11 @@
                 }
             }
         }
+        // Localize explicitly marked UI numbers, never user-entered content.
+        root.querySelectorAll('[data-i18n-number]').forEach(function (node) {
+            var value = node.getAttribute('data-i18n-number');
+            if (value !== null && /^\d+$/.test(value)) node.textContent = formatNumber(value);
+        });
         var attrNodes = root.querySelectorAll('[data-i18n-attrs]');
         for (var j = 0; j < attrNodes.length; j++) {
             var m = attrNodes[j];
