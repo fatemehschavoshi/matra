@@ -1,9 +1,0 @@
-PASS reading ledger aggregates same user/article/day
-PASS reading ledger separates days and users
-PASS invalid reading duration rejected
-PASS monthly comparison uses equivalent elapsed month
-PASS zero baseline is not infinite or invented growth
-PASS historical registration comparisons have real seed counts
-PASS reading session details separate sessions without double-counting daily seconds
-PASS reset clears reading data
-===== 8 passed, 0 failed =====

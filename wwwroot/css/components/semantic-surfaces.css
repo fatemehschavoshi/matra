@@ -85,7 +85,7 @@
 .admin-completion-progress .progress-bar{background:var(--ui-success)}
 #supervisorKpis{margin-block:0 var(--ds-space-5)}
 .matra-analysis-kpi strong{font-size:1.45rem;font-weight:800}
-.matra-analysis-kpi{background:color-mix(in srgb,var(--tile-tone) 12%,var(--bg-card))!important}
+
 .matra-report-tabs .btn{font-weight:600;gap:8px;min-height:42px}
 .matra-report-tabs .btn[aria-pressed=true]{background:color-mix(in srgb,var(--report-tone) 18%,var(--bg-card));box-shadow:none;border-color:var(--report-tone);color:var(--text-primary)}
 @media(max-width:1100px){.research-dashboard-masthead{grid-template-columns:minmax(0,1fr)}.researcher-dashboard .welcome-research-art{max-width:120px;justify-self:end}}

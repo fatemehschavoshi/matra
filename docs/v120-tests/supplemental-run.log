@@ -1,5 +1,0 @@
-article 101 u-01 901
-PASS v120 supplemental four admin report components ['users', 'articles', 'studies', 'collaboration']
-PASS v120 supplemental homepage color differentiation 8 feature cards / 8 themes, at least 6 different icon surfaces per theme
-PASS v120 supplemental supervisor review dashboard 48 authorized grants, summary filter and mobile
-[{'test': 'v120 supplemental four admin report components', 'passed': True, 'detail': "['users', 'articles', 'studies', 'collaboration']"}, {'test': 'v120 supplemental homepage color differentiation', 'passed': True, 'detail': '8 feature cards / 8 themes, at least 6 different icon surfaces per theme'}, {'test': 'v120 supplemental supervisor review dashboard', 'passed': True, 'detail': '48 authorized grants, summary filter and mobile'}]

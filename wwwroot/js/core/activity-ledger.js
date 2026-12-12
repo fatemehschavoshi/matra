@@ -39,7 +39,19 @@
    if(payload.sessions.length>200000||payload.legacyDaily.length>200000||!unique(payload.sessions,key)||!unique(payload.legacyDaily,key)||payload.sessions.some(r=>!basic(r)||Object.keys(r).length!==sk.length||Object.keys(r).some(k=>!sk.includes(k))||typeof r.sessionId!=='string'||!r.sessionId||r.sessionId.length>200||!utc(r.recordedAt)||!utc(r.updatedAt)||!nullableUtc(r.startedAt)||!nullableUtc(r.endedAt)||!Number.isFinite(r.pausedSeconds)||r.pausedSeconds<0||!(r.lastPage===null||Number.isInteger(r.lastPage)&&r.lastPage>0))||payload.legacyDaily.some(r=>!basic(r)||Object.keys(r).length!==dk.length||Object.keys(r).some(k=>!dk.includes(k))))return false;
    try{const l=ledger();for(const [dest,source] of [[l.sessions,payload.sessions],[l.legacyDaily,payload.legacyDaily]]){const m=new Map(dest.map((r,i)=>[key(r),i]));for(const r of source){const index=m.get(key(r));if(index===undefined){dest.push({...r});m.set(key(r),dest.length-1);}else if(r.seconds>dest[index].seconds&&(!r.updatedAt||r.updatedAt>=dest[index].updatedAt))dest[index]={...r};}}localStorage.setItem(contractKey,JSON.stringify(l));return true;}catch(e){console.error('Reading backup restore failed',e);return false;}
  }
- function compare(dates,now=new Date(),months=1){
+ function compare(dates,now=new Date(),months=1,calendar='gregory'){
+   if(calendar==='persian'){
+     const fmt=new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',{year:'numeric',month:'numeric',day:'numeric'});
+     const parts=d=>Object.fromEntries(fmt.formatToParts(d).filter(p=>['year','month','day'].includes(p.type)).map(p=>[p.type,Number(p.value)]));
+     const shift=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x;};
+     const startOf=d=>{const x=shift(d,1-parts(d).day);x.setHours(0,0,0,0);return x;};
+     const end=new Date(now),start=startOf(end);let prior=start;
+     for(let i=0;i<months;i++)prior=startOf(shift(prior,-1));
+     let next=shift(prior,28);while(parts(next).day!==1)next=shift(next,1);const elapsed=parts(end).day-1;
+     const previousEnd=shift(prior,Math.min(elapsed,Math.round((next-prior)/86400000)-1));previousEnd.setHours(end.getHours(),end.getMinutes(),end.getSeconds(),end.getMilliseconds());
+     const count=(a,b)=>dates.filter(x=>x&&new Date(x)>=a&&new Date(x)<=b).length;
+     const current=count(start,end),previous=count(prior,previousEnd);return {current,previous,growth:previous?100*(current-previous)/previous:null};
+   }
    const end=new Date(now), start=new Date(end.getFullYear(),end.getMonth(),1), pastStart=new Date(start.getFullYear(),start.getMonth()-months,1), pastEnd=new Date(pastStart);
    const days=new Date(pastStart.getFullYear(),pastStart.getMonth()+1,0).getDate();pastEnd.setDate(Math.min(end.getDate(),days));pastEnd.setHours(end.getHours(),end.getMinutes(),end.getSeconds(),end.getMilliseconds());
    const count=(a,b)=>dates.filter(x=>{if(!x)return false;const d=new Date(x);return d>=a&&d<=b;}).length;

@@ -79,6 +79,7 @@
                         مشاهده خلاصه دانشجو به‌صورت خودکار مجوز بازکردن PDF اصلی مقاله نمی‌سازد؛ دریافت فایل نیازمند دسترسی مستقل مقاله است.
                     </p>
                 </div>
+                <a id="independentPdfLink" class="btn btn-outline-primary mt-3" hidden>PDF</a>
             </div>
         </div>
 
@@ -190,6 +191,7 @@
             // --- Grant info + permission matrix ---
             const studentEl=document.getElementById('grantStudent');studentEl.innerHTML=window.sasAvatarMarkup?.(grant.studentId)||'';studentEl.append(document.createTextNode(grant.studentName||'—'));
             document.getElementById('grantArticle').textContent = (grant.article && grant.article.title) || '—';
+            const pdfLink=document.getElementById('independentPdfLink');if(pdfLink&&grant.article&&window.db.getGrantPdfAccess(grant.id)){pdfLink.hidden=false;pdfLink.href=window.sasRoute('reader',grant.article.id);pdfLink.textContent=window.i18n?.getLang()==='en'?'Open shared PDF':'باز کردن PDF اشتراک‌گذاری‌شده';}
             document.getElementById('grantIssued').textContent = grant.createdAt ? fd(grant.createdAt) : '—';
 
             var perms = document.getElementById('grantPerms');

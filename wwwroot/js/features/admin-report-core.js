@@ -197,6 +197,7 @@ const SasReport = (() => {
         }
         ctx.setAttribute('role','img');
         ctx.setAttribute('aria-label',config.data.labels.map((label,i)=>String(label)+': '+config.data.datasets.map(ds=>(ds.label?ds.label+' ': '')+fn(ds.data[i])).join(', ')).join('; '));
+        const holder=ctx.closest('.chart-card');if(holder&&!holder.querySelector('.matra-chart-help')){const h=document.createElement('details');h.className='matra-chart-help';const sum=document.createElement('summary');sum.textContent=window.i18n?.getLang()==='en'?'ⓘ Chart guide':'ⓘ راهنمای نمودار';const desc=document.createElement('p');desc.className='mb-0';const title=holder.querySelector('.chart-card-title')?.textContent.trim()||'';const note=holder.querySelector('.chart-card-header small')?.textContent.trim()||'';desc.textContent=[title,note,window.i18n?.getLang()==='en'?'Values use the selected report filters; see calculation notes below for counting rules.':'مقادیر از فیلترهای همین گزارش پیروی می‌کنند؛ قواعد شمارش در توضیح محاسبات پایین گزارش آمده است.'].filter(Boolean).join(' — ');h.append(sum,desc);holder.querySelector('.chart-card-header')?.append(h);}
         const ch = new window.Chart(ctx, config);
         if(X)X.attachExport(ctx,ch);
         // zoom/pan for cartesian charts + reset chip (needs zoom+hammer)

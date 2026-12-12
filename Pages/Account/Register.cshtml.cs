@@ -10,7 +10,7 @@ namespace Matra.Pages.Account;
 /// dataset.json and registered-users.json), password ≥ 8 chars + confirm.
 /// A successful registration creates a Student account (NEVER Supervisor or
 /// Administrator — public sign-up only creates Student) in
-/// wwwroot/data/registered-users.json, appends the next "u-NN" id, and the
+/// App_Data/registered-users.json, appends the next "u-NN" id, and the
 /// user is NOT auto-signed-in (spec §5.6: redirect to P-10 with a success
 /// message).
 /// </summary>
@@ -43,7 +43,7 @@ public class RegisterModel : PageModel
         return lang == "en" ? en : fa;
     }
 
-    // Issue 10 fix: registered users (with password hashes) live OUTSIDE
+    // Registered users (with password hashes) live OUTSIDE
     // wwwroot — everything under wwwroot is directly downloadable. App_Data
     // is never served by the static-files middleware.
     private string RegisteredPath => Path.Combine(
@@ -88,6 +88,11 @@ public class RegisterModel : PageModel
             ErrorMessage = L("همه فیلدها الزامی هستند.", "All fields are required.");
             return Page();
         }
+        if (!System.Text.RegularExpressions.Regex.IsMatch(DisplayName, "^[A-Za-z][A-Za-z .\'-]{0,99}$"))
+        {
+            ErrorMessage = L("نام انگلیسی را با حروف لاتین وارد کنید.", "Enter your name using English letters.");
+            return Page();
+        }
         if (DisplayName.Length > 100)
         {
             ErrorMessage = L("نام نمایشی حداکثر ۱۰۰ کاراکتر است.", "Display name is limited to 100 characters.");
@@ -116,7 +121,7 @@ public class RegisterModel : PageModel
 
         // ---- create the Student account (spec §5.7: roles = ["Student"]) ----
         var registered = await LoadRegisteredAsync();
-        // BUG-01 fix: the next "u-NN" id must consider ALL existing users —
+        // The next "u-NN" id must consider ALL existing users —
         // the seeded dataset (u-01..u-15) AND every registered user — not the
         // registered file alone (that produced duplicate ids like a second
         // "u-08" which then collided in share/grant pickers).

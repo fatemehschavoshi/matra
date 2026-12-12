@@ -343,3 +343,9 @@ textarea.form-control {
 [data-bs-theme="dark"] .file-drop.dragover {
     background: rgba(var(--brand-primary-rgb), 0.18);
 }
+
+/* Shared file drop target: FR-10, FR-21. */
+.dropzone { color:var(--text-primary); background:color-mix(in srgb,var(--bg-card) 90%,var(--brand-primary)); border:2px dashed var(--border-strong); cursor:pointer; transition:background var(--transition-fast); }
+.dropzone .text-secondary,.dropzone .text-muted {color:var(--text-secondary);}
+.dropzone.dragover,.dropzone:focus-within {background:color-mix(in srgb,var(--bg-card) 76%,var(--brand-primary));border-color:var(--brand-primary);}
+.dropzone input,.dropzone label {color:var(--text-primary);}

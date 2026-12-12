@@ -61,3 +61,6 @@ window.sasChooseSharePermission=function(current, callback){
  const footer=document.createElement('div');footer.className='d-flex justify-content-end gap-2';const cancel=document.createElement('button');cancel.type='button';cancel.className='btn btn-outline-secondary';cancel.textContent=t('common.cancel','Cancel');const save=document.createElement('button');save.type='button';save.className='btn btn-primary';save.textContent=t('common.save','Save');footer.append(cancel,save);d.append(footer);
  cancel.onclick=()=>d.close();save.onclick=()=>{const v=select.value;d.close();callback(v);};d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();
 };
+
+// FR-01: optional local display preference is committed only after successful registration.
+document.addEventListener('DOMContentLoaded',()=>{if(!document.getElementById('registrationSucceeded'))return;try{const pending=JSON.parse(sessionStorage.getItem('matra_pending_name')||'null');if(pending?.alias&&pending?.email)localStorage.setItem('matra_fa_name:'+pending.email,pending.alias);sessionStorage.removeItem('matra_pending_name');}catch{}});

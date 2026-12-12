@@ -43,10 +43,11 @@
 
             <form method="post" novalidate>
                 <div class="mb-3">
-                    <label class="form-label" for="regName" data-i18n="form.display_name">نام نمایشی</label>
+                    <label class="form-label" for="regName" id="regEnglishLabel">نام و نام خانوادگی انگلیسی</label>
                     <input type="text" id="regName" name="DisplayName" class="form-control" required
-                           data-i18n-attrs="placeholder=form.name_ph" placeholder="نام و نام خانوادگی" />
+                           dir="ltr" maxlength="100" placeholder="Fatemeh Chavoshi" />
                 </div>
+                <div class="mb-3"><label class="form-label" for="regPersianName" id="regPersianLabel">نام فارسی (اختیاری، همین مرورگر)</label><input id="regPersianName" class="form-control" dir="rtl" maxlength="100" placeholder="فاطمه چاوشی" /></div>
                 <div class="mb-3">
                     <label class="form-label" for="regEmail" data-i18n="common.email">آدرس ایمیل</label>
                     <input type="email" id="regEmail" name="Email" class="form-control" required dir="ltr"
@@ -82,32 +83,5 @@
 </div>
 
 @section Scripts {
-    <script>
-        // FR-01 — interactive validation mirroring the server rules (spec §5.5)
-        (function () {
-            var form = document.querySelector('.auth-form-side form');
-            if (!form) return;
-            var err = document.getElementById('regClientError');
-            var submitBtn = document.getElementById('regSubmitBtn');
-            var submitting = false; // prevent duplicate submissions (spec §5.4)
-
-            form.addEventListener('submit', function (e) {
-                err.style.display = 'none';
-                var t = window.i18n ? window.i18n.t.bind(window.i18n) : function (k, fb) { return fb || k; };
-                var name = document.getElementById('regName').value.trim();
-                var email = document.getElementById('regEmail').value.trim();
-                var pass = document.getElementById('regPassword').value;
-                var conf = document.getElementById('regConfirm').value;
-
-                function fail(msg) { e.preventDefault(); err.textContent = msg; err.style.display = ''; }
-
-                if (!name || !email || !pass) return fail(t('auth.err_required', 'همه فیلدها الزامی هستند.'));
-                if (pass.length < 8) return fail(t('auth.err_password', 'گذرواژه باید حداقل ۸ کاراکتر باشد.'));
-                if (pass !== conf) return fail(t('auth.err_confirm', 'تکرار گذرواژه با گذرواژه یکسان نیست.'));
-                if (submitting) return fail(t('auth.err_submitting', 'در حال ارسال؛ لطفاً صبر کنید.'));
-                submitting = true;
-                submitBtn.disabled = true;
-            });
-        })();
-    </script>
+    <script src="~/js/features/page-account-register.js" asp-append-version="true"></script>
 }

@@ -1,7 +1,0 @@
-article 101 u-01 901
-PASS JSON Schema original 16 collections
-PASS All sample PDFs open and render 16
-canvas {'x': 182.359375, 'y': 169.625, 'width': 595.265625, 'height': 841.875}
-EXPORTED [(3, 'Highlight', ''), (3, 'Ink', ''), (3, 'Stamp', 'یادداشت فارسی'), (3, 'Ink', ''), (3, 'Ink', ''), (3, 'Highlight', 'نظر آزمایشی')]
-PASS RC4 annotated PDF export native marks, pointer drawing, real annotated PDF, original text retained
-[{'test': 'JSON Schema original', 'passed': True, 'detail': '16 collections'}, {'test': 'All sample PDFs open and render', 'passed': True, 'detail': '16'}, {'test': 'RC4 annotated PDF export', 'passed': True, 'detail': 'native marks, pointer drawing, real annotated PDF, original text retained'}]

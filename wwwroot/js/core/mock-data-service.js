@@ -1261,6 +1261,15 @@ class MockDataService {
                 feedbacks:g.canViewSummary ? x.feedbacks : [], feedbackCount:g.canViewSummary ? x.feedbackCount : 0}; });
     }
 
+    /** FR-23 / FR-28 / BR-33: independent article access, never inferred from a review grant. */
+    getGrantPdfAccess(grantId) {
+        const grant=this.data.studyReviewGrants.find(g=>g.id===Number(grantId));
+        const study=this.data.userStudies.find(s=>s.id===grant?.userStudyId), article=this.data.articles.find(a=>a.id===study?.articleId);
+        const uid=this.getCurrentUserId(),me=this._me();
+        if(!grant||!study||!article||!me||!(uid===study.userId||uid===grant.supervisorUserId))return false;
+        const supervisor=this.data.users.find(u=>u.id===grant.supervisorUserId&&u.isActive&&u.roles.includes('Student')&&u.roles.includes('Supervisor'));
+        return !!(supervisor&&!article.isDeleted&&article.pdfFileId&&this.data.users.some(u=>u.id===article.ownerUserId&&u.isActive)&&(article.ownerUserId===supervisor.id||this.data.articleShares.some(s=>s.articleId===article.id&&s.recipientUserId===supervisor.id&&!s.revokedAt)));
+    }
     _enrichGrant(grant) {
         const study = this.data.userStudies.find(s => s.id === grant.userStudyId);
         const article = study ? this.data.articles.find(a => a.id === study.articleId) : null;

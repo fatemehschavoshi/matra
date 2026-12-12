@@ -149,3 +149,7 @@ html[dir=ltr] .reader-root .reader-panel { direction:ltr; }
   .reader-text-actions .btn{min-width:34px;padding:3px}
 }
 @media(max-width:359px){.reader-root .reader-navigation #fitPage{display:none}.reader-root .reader-navigation .btn{min-width:29px!important;width:29px!important}}
+
+ .reader-text-resize {position:fixed;width:12px;height:18px;border:2px solid #6554d9;background:#fff;border-radius:3px;transform:translate(-50%,-50%);cursor:ew-resize;touch-action:none;pointer-events:auto;z-index:1071;}
+@media(pointer:coarse){.reader-text-resize{width:24px;height:30px}}
+.reader-text-actions [aria-pressed=true]{outline:2px solid var(--ui-primary);}

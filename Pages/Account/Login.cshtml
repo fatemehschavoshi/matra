@@ -45,7 +45,7 @@
             }
             @if (TempData["Success"] is string successMsg)
             {
-                <div class="alert alert-success" role="alert">@successMsg</div>
+                <div class="alert alert-success" id="registrationSucceeded" role="alert">@successMsg</div>
             }
 
             <form method="post" novalidate>

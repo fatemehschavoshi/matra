@@ -1,0 +1,10 @@
+{
+  "scope": "Chromium offline fixture with actual markup and inlined local assets; mock storage and data transport; not full Razor/HTTP",
+  "tests": [
+    {
+      "test": "v140 text handle and persistent single-line mode",
+      "passed": true,
+      "detail": "{'widthBefore': 518.609375, 'widthAfter': 452.609375}"
+    }
+  ]
+}

@@ -41,7 +41,7 @@ function initDashboard() {
     // ===== Welcome user name (language-aware comma) =====
     const welcomeEl = document.getElementById('welcomeUserName');
     if (welcomeEl && user) {
-        const name = user.displayName || user.fullName || user.email || '';
+        let name = user.displayName || user.fullName || user.email || '';try{if(window.i18n?.getLang()==='fa')name=localStorage.getItem('matra_fa_name:'+user.email.toLowerCase())||name;}catch{}
         const comma = (window.i18n && window.i18n.getLang() === 'en') ? ', ' : '، ';
         welcomeEl.textContent = name;
         const separator = document.getElementById('welcomeSeparator');

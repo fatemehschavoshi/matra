@@ -1,2 +1,0 @@
-{'scope': 'Static source audit only, no HTTP or Razor rendering', 'razor_files': 66, 'routable_pages': 41, 'pages': 41, 'missing_literal_assets': 0, 'javascript_files_checked': 34, 'inline_scripts_checked': 20, 'inline_scripts_skipped_for_razor': 9, 'javascript_syntax_errors': 0, 'unchanged_data_json': 24, 'changed_data_json': 0}
-Missing: [] Errors: [] Changed: []

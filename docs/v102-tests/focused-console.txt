@@ -1,3 +1,0 @@
-article 101 u-01 901
-PASS Reader text position and actual comment interaction actual click position, drag, select all, synthetic clipboard event, compact real comment and pin
-[{'test': 'Reader text position and actual comment interaction', 'passed': True, 'detail': 'actual click position, drag, select all, synthetic clipboard event, compact real comment and pin'}]

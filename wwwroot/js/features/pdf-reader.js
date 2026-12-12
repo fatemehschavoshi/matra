@@ -700,38 +700,7 @@
     // FR-36 / BR-31 / BR-45: text is a private mark. Font ratio and box geometry
     // are independent fields in the frozen Phase 2 contract. Canvas and DOM use
     // the same measured lines, including Persian shaping and explicit newlines.
-    function measureTextMark(text, style, rect, width, height) {
-        const font = style.width * width * 2;
-        const g = document.createElement('canvas').getContext('2d');
-        g.font = font + 'px Arial, sans-serif';
-        const limit = Math.max(1, rect.width * width - 1);
-        const lines = [];
-        const segments = value => typeof Intl.Segmenter === 'function'
-            ? Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(value), p => p.segment)
-            : Array.from(value);
-        for (const paragraph of text.split('\n')) {
-            let line = '';
-            for (const token of paragraph.match(/\S+\s*|\s+/gu) || []) {
-                if (line && g.measureText(line + token).width > limit) { lines.push(line.trimEnd()); line = ''; }
-                if (g.measureText(token).width <= limit) { line += token; continue; }
-                for (const ch of segments(token)) {
-                    if (line && g.measureText(line + ch).width > limit) { lines.push(line); line = ''; }
-                    line += ch;
-                }
-            }
-            lines.push(line.trimEnd());
-        }
-        return { font, lines, height: (lines.length * font * 1.35 + 1) / height,
-            naturalWidth: (Math.max(...text.split('\n').map(line => g.measureText(line).width), 0) + 2) / width };
-    }
-    function textGeometry(style, rect, width, height) {
-        const r = { ...rect, width: Math.min(1 - rect.x, Math.max(.001, rect.width)) };
-        const layout = measureTextMark(style.text, style, r, width, height);
-        if (layout.height > 1) return null;
-        r.height = Math.max(.001, layout.height);
-        r.y = Math.min(r.y, 1 - r.height);
-        return r;
-    }
+    const {measureTextMark,textGeometry} = window.matraTextLayout;
     function paintTextMark(el, style, raw, width, height) {
         const w = rotation % 180 ? height : width, h = rotation % 180 ? width : height;
         const layout = measureTextMark(style.text, style, raw, w, h);
@@ -758,10 +727,23 @@
         redrawMarks();
         return true;
     }
+    function textModeKey(record) { return 'matra_text_single:' + window.db.getCurrentUserId() + ':' + record.id + ':' + record.createdAt; }
+    function isSingleLine(record) { try { return localStorage.getItem(textModeKey(record)) === '1'; } catch { return false; } }
+    function setSingleLine(record, value) { try { localStorage.setItem(textModeKey(record),value?'1':'0'); } catch {} }
+    function singleLineGeometry(style,rect,w,h,expand=false) {
+        const text=style.text.replace(/\s*\n\s*/g,' '), next={...style,text};
+        const max=1-rect.x, available=expand?max:Math.min(max,rect.width);
+        let natural=measureTextMark(text,next,{...rect,width:available},w,h).naturalWidth;
+        if(natural>available){next.width=Math.max(.001,next.width*(available/natural)*.985);natural=measureTextMark(text,next,{...rect,width:available},w,h).naturalWidth;}
+        if(natural>available) return null;
+        const geometry=textGeometry(next,{...rect,width:expand?Math.min(max,Math.max(rect.width,natural)):available},w,h);
+        return geometry?{style:next,rect:geometry}:null;
+    }
     function clearTextSelection() { selectedTextId = null; syncTextSelection(); }
     function syncTextSelection() {
         document.getElementById('readerTextActions')?.remove();
         container.querySelectorAll('.rc103-text-selected').forEach(n => n.classList.remove('rc103-text-selected'));
+        document.querySelectorAll('.reader-text-resize').forEach(n=>n.remove());
         if (!selectedTextId || !allowed() || !currentStudy)
             return;
         const record = window.db.getStudyAnnotations(currentStudy.id).find(a => a.id === selectedTextId && a.anchorJson?.style?.tool === 'text');
@@ -783,6 +765,7 @@
         const pageWidth = w / scale;
         const alter = (patch, newRect = rect) => {
             const next = { ...st, ...patch };
+            if(isSingleLine(record)){const result=singleLineGeometry(next,newRect,w,h,patch.width!==undefined);if(!result){toast('warning',bi('متن در یک خط جا نمی‌شود.','Text cannot fit on one line.'));return false;}return commitText(record,result.style,result.rect);}
             const geometry = textGeometry(next, newRect, w, h);
             if (!geometry) { toast('warning', bi('متن در صفحه جا نمی‌شود.', 'Text does not fit on the page.')); return false; }
             return commitText(record, next, geometry);
@@ -806,16 +789,31 @@
             const cancel = makeButton(bi('انصراف', 'Cancel'), 'x', () => d.close());
             d.append(heading,label,save,cancel); document.body.append(d); d.addEventListener('close',()=>d.remove()); d.showModal();
         });
-        const fitLine = makeButton(bi('جا دادن در یک خط', 'Fit on one line'), 'text-paragraph', () => {
-            const text = st.text.replace(/\s*\n\s*/g,' ');
-            const max = 1 - rect.x;
-            const natural = measureTextMark(text, {...st,text}, {...rect,width:max}, w,h).naturalWidth;
-            const width = Math.max(.001, Math.min(.05, st.width * Math.min(1, max / natural) * .995));
-            if (measureTextMark(text,{...st,width}, {...rect,width:max},w,h).naturalWidth > max) {
-                toast('warning', bi('برای این متن فضای بیشتری لازم است.', 'Move the text left or shorten it to fit one line.')); return;
-            }
-            alter({text,width}, {...rect,width:max});
+        const fitLine = makeButton(bi('حالت تک‌خطی / چندخطی', 'Fit on one line'), 'text-paragraph', () => {
+            if(isSingleLine(record)){setSingleLine(record,false);syncTextSelection();return;}
+            const result=singleLineGeometry(st,rect,w,h,true);
+            if(!result){toast('warning',bi('متن در یک خط جا نمی‌شود.','Text cannot fit on one line.'));return;}
+            setSingleLine(record,true);if(!commitText(record,result.style,result.rect))setSingleLine(record,false);
         });
+        fitLine.setAttribute('aria-pressed',String(isSingleLine(record)));
+        for(const edge of ['start','end']){
+            const handle=document.createElement('span');handle.className='reader-text-resize';handle.dataset.edge=edge;handle.setAttribute('aria-hidden','true');document.body.append(handle);
+            const markBox=node.getBoundingClientRect(),start=edge==='start',reverse=rotation===180||rotation===270;
+            handle.style.left=((rotation%180?markBox.left+markBox.width/2:((start!==reverse)?markBox.left:markBox.right)))+'px';
+            handle.style.top=((rotation%180?((start!==reverse)?markBox.top:markBox.bottom):markBox.top+markBox.height/2))+'px';
+            handle.style.cursor=rotation%180?'ns-resize':'ew-resize';
+            handle.addEventListener('pointerdown',e=>{
+                if(e.button!==0)return;e.preventDefault();e.stopPropagation();handle.setPointerCapture(e.pointerId);
+                const initial={x:e.clientX,y:e.clientY};let nextRect={...rect};
+                const move=ev=>{const dx=ev.clientX-initial.x,dy=ev.clientY-initial.y;const delta=(rotation===90?dy:rotation===180?-dx:rotation===270?-dy:dx)/w;
+                    if(edge==='end')nextRect={...rect,width:Math.max(.01,Math.min(1-rect.x,rect.width+delta))};
+                    else {const x=Math.max(0,Math.min(rect.x+rect.width-.01,rect.x+delta));nextRect={...rect,x,width:rect.x+rect.width-x};}
+                    node.style.width=nextRect.width*w+'px';};
+                const cleanup=()=>{handle.removeEventListener('pointermove',move);handle.removeEventListener('pointerup',finish);handle.removeEventListener('pointercancel',cancel);};
+                const cancel=()=>{cleanup();redrawMarks();};const finish=()=>{cleanup();if(!alter({},nextRect))redrawMarks();};
+                handle.addEventListener('pointermove',move);handle.addEventListener('pointerup',finish);handle.addEventListener('pointercancel',cancel);
+            });
+        }
         const color = document.createElement('input');
         color.type = 'color';
         color.value = st.color;
@@ -845,7 +843,8 @@
                 const rect = textGeometry(next, { x:p.x, y:p.y, width:w }, originalW, originalH);
                 if (!rect) { toast('warning', bi('متن بیش از فضای صفحه است.', 'Text exceeds the available page space.')); return false; }
                 if (record) {
-                    return commitText(record, { ...style, text: v }, rect);
+                    if(isSingleLine(record)){const result=singleLineGeometry(next,rect,originalW,originalH,true);return !!result&&commitText(record,result.style,result.rect);}
+                    return commitText(record, next, rect);
                 }
                 return !!addMark({ selectedText: v, rects: [rect], coordinateSystem: 'page-normalized-top-left-v1' }, { ...style, text: v }, page);
             } });
@@ -929,7 +928,7 @@
             e.preventDefault();
             editPageText(host, c, record.anchorJson.rects[0], record.page, e.clientX, e.clientY, record);
         } });
-        container.addEventListener('scroll', () => { document.getElementById('readerTextActions')?.remove(); }, { passive: true });
+        container.addEventListener('scroll', () => { document.getElementById('readerTextActions')?.remove();document.querySelectorAll('.reader-text-resize').forEach(n=>n.remove()); }, { passive: true });
         container.addEventListener('pointerup', e => finish(e));
         container.addEventListener('pointercancel', e => finish(e, true));
     }
@@ -1615,36 +1614,7 @@
     // list stores {page, index} per occurrence (not per item).
     let pageTextCache = {};
     // FR-35: shared reversible normalization for matching and exact text-layer ranges.
-    function searchIndex(parts) {
-        let text = '', map = [];
-        const append = (ch, part, start, end) => {
-            if (/\s/.test(ch)) {
-                if (!text || text.endsWith(' '))
-                    return;
-                ch = ' ';
-            }
-            text += ch;
-            for (let i = 0; i < ch.length; i++)
-                map.push({ part, start, end });
-        };
-        parts.forEach((value, part) => {
-            if (part)
-                append(' ', -1, 0, 0);
-            let start = 0;
-            for (const raw of String(value ?? '')) {
-                let ch = raw.replace(/[\u200c\u200f\u200e\u202a-\u202e\ufeff]/g, ' ').replace(/\u064a/g, '\u06cc').replace(/\u0643/g, '\u06a9').replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x660)).replace(/[\u06f0-\u06f9]/g, d => String(d.charCodeAt(0) - 0x6f0)).replace(/\u0640/g, '').toLowerCase();
-                if (ch)
-                    append(ch, part, start, start + raw.length);
-                start += raw.length;
-            }
-        });
-        if (text.endsWith(' ')) {
-            text = text.slice(0, -1);
-            map.pop();
-        }
-        return { text, map };
-    }
-    function normalizeText(s) { return searchIndex([s]).text; }
+    const {searchIndex,normalizeText}=window.matraSearchIndex;
     async function getPageText(pageNum) {
         if (pageTextCache[pageNum] !== undefined)
             return pageTextCache[pageNum];
@@ -2089,7 +2059,7 @@
             e.clipboardData.setData('text/plain', sel.toString());
             e.preventDefault();
         } });
-        document.addEventListener('pointerdown', e => { if (!e.target.closest('#readerTextActions,.rc102-editor')) {
+        document.addEventListener('pointerdown', e => { if (!e.target.closest('#readerTextActions,.rc102-editor,.reader-text-resize')) {
             selectWholeDocument = false;
             if (!e.target.closest('[data-text-mark-id]'))
                 clearTextSelection();
