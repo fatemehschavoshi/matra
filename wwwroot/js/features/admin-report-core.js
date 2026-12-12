@@ -197,12 +197,6 @@ const SasReport = (() => {
         }
         ctx.setAttribute('role','img');
         ctx.setAttribute('aria-label',config.data.labels.map((label,i)=>String(label)+': '+config.data.datasets.map(ds=>(ds.label?ds.label+' ': '')+fn(ds.data[i])).join(', ')).join('; '));
-        const holder = ctx.closest('.chart-card');
-        if (holder && X?.guide && !holder.querySelector('.matra-chart-help')) {
-            const title = holder.querySelector('.chart-card-title')?.textContent.trim() || '';
-            const note = holder.querySelector('.chart-card-header small')?.textContent.trim() || '';
-            holder.querySelector('.chart-card-header')?.append(X.guide([title, note].filter(Boolean).join(' — ')));
-        }
         const ch = new window.Chart(ctx, config);
         if(X)X.attachExport(ctx,ch);
         // zoom/pan for cartesian charts + reset chip (needs zoom+hammer)

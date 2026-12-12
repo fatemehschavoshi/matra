@@ -72,7 +72,7 @@ with sync_playwright() as p:
  def rc4():
   c,page,errs=get('/fixture-reader')
   try:
-   page.wait_for_function('document.querySelector("#readerTimerReset")?.disabled===false',timeout=15000);assert page.locator('[data-reader-release="1.4.2"]').count()==1;assert page.locator('#readerTimerReset').is_visible();assert page.locator('.reader-body').evaluate('e=>!e.classList.contains("panel-closed")');assert page.locator('#readerControls .rc5-reader-tools').count()==1
+   page.wait_for_function('document.querySelector("#readerTimerReset")?.disabled===false',timeout=15000);assert page.locator('[data-reader-release="1.4.3"]').count()==1;assert page.locator('#readerTimerReset').is_visible();assert page.locator('.reader-body').evaluate('e=>!e.classList.contains("panel-closed")');assert page.locator('#readerControls .rc5-reader-tools').count()==1
    page.locator('.rc4-more > summary').click();page.get_by_label('Page layout').select_option('single');page.locator('.rc4-more > summary').click()
    page.locator('#pdfCanvas').scroll_into_view_if_needed()
    page.wait_for_timeout(300)
@@ -393,6 +393,45 @@ with sync_playwright() as p:
    assert not errs,errs;return 'three role colors across eight themes; home Razor tag present'
   finally:c.close()
  check('v141 auth role colors',final_auth_colors)
+
+ def chart_guides_v143():
+  admin=next(u['id'] for u in data['users'] if 'Administrator' in u['roles']); checked=set(); count=0
+  def inspect(page, scope, lang):
+   nonlocal count
+   for button in scope.locator('.matra-chart-help:visible').all():
+    key=button.get_attribute('data-guide-key'); assert key
+    assert button.evaluate("e=>e.parentElement.classList.contains('matra-chart-heading') && e.previousElementSibling.matches('h3,h4,h5,p')")
+    title=button.evaluate('e=>e.previousElementSibling.textContent.trim()'); assert title
+    gap=button.evaluate("e=>{const a=e.getBoundingClientRect(),b=e.previousElementSibling.getBoundingClientRect();return Math.min(Math.abs(a.left-b.right),Math.abs(b.left-a.right))}");assert gap<=10,(key,gap)
+    button.scroll_into_view_if_needed(); page.mouse.move(0,0); button.hover();tip=page.locator('.matra-chart-guide-tip');assert tip.is_visible(),key
+    assert tip.locator('strong').inner_text()==title
+    description=tip.locator('span').inner_text();assert len(description)>95,(key,description)
+    assert (bool(re.search(r'[\u0600-\u06ff]',description)) if lang=='fa' else bool(re.search('[A-Za-z]{4}',description))),(key,lang,description)
+    box=tip.bounding_box();assert box['x']>=0 and box['x']+box['width']<=page.viewport_size['width']+1 and box['y']>=0 and box['y']+box['height']<=page.viewport_size['height']+1,(key,box)
+    page.mouse.move(0,0);assert tip.count()==0,key
+    checked.add((key,lang));count+=1
+  for lang in ['fa','en']:
+   for name in ['users','articles','studies','collaboration']:
+    path='/guide-'+name+'-'+lang; fixtures[path]=fixture(body(f'Pages/Admin/Reports/{name.title()}.cshtml'),admin,chart+[f'js/features/admin-report-{name}.js'],lang=lang);c,page,errs=get(path)
+    try:
+     page.wait_for_function('document.querySelectorAll(".chart-card .matra-chart-help").length===document.querySelectorAll(".chart-card canvas").length');page.set_viewport_size({'width':1600,'height':900});inspect(page,page.locator('body'),lang)
+     page.evaluate('settings.setTheme("midnight")');page.wait_for_timeout(250);page.set_viewport_size({'width':390,'height':844});inspect(page,page.locator('body'),lang)
+     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2'),(name,lang)
+     assert not errs,(name,lang,errs)
+     if name=='users' and lang=='fa':
+      page.set_viewport_size({'width':1600,'height':900});page.evaluate('settings.setTheme("classic")');page.wait_for_timeout(300);btn=page.locator('[data-guide-key="regTrendChart"]');btn.hover();page.screenshot(path=str(r/'qa-artifacts/chart-guide-fa.png'));page.mouse.move(0,0);btn.focus();assert page.locator('.matra-chart-guide-tip').is_visible();page.keyboard.press('Escape');assert page.locator('.matra-chart-guide-tip').count()==0
+    finally:c.close()
+   for role,uid in [('researcher','u-01'),('supervisor','u-04'),('admin',admin)]:
+    path='/guide-analytics-'+role+'-'+lang;fixtures[path]=fixture(f'<div id="matraActivityAnalytics" data-role="{role}"></div>',uid,chart+['js/features/activity-dashboard.js'],lang=lang);c,page,errs=get(path)
+    try:
+     page.wait_for_selector('.matra-chart-help');page.set_viewport_size({'width':1280,'height':900});inspect(page,page.locator('body'),lang)
+     for tab in page.locator('[data-report-tab]').all():
+      if not tab.is_visible():continue
+      section=tab.get_attribute('data-report-tab');tab.click();inspect(page,page.locator(f'[data-section="{section}"]'),lang)
+     assert not errs,(role,lang,errs)
+    finally:c.close()
+  return {'guide_language_pairs':len(checked),'hover_checks':count,'keys':sorted({k for k,l in checked})}
+ check('v143 chart guides: adjacent, specific, bilingual and responsive',chart_guides_v143)
 
  b.close()
 print(results)

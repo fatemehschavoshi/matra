@@ -304,7 +304,7 @@ function drawSparkline(canvasId, values, color) {
     var canvas = document.getElementById(canvasId);
     if (!canvas || typeof Chart === 'undefined') return;
     var prior = Chart.getChart(canvas); if(prior)prior.destroy();
-    const card=canvas.closest('.stat-card');if(card)canvas.setAttribute('title',window.i18n.getLang()==='en'?'Cumulative dates of records in the current group':'تجمع تاریخ رکوردهای گروه فعلی');
+    const card=canvas.closest('.stat-card');if(card)window.sasChartExtras?.placeGuide(card.querySelector('.stat-label'),canvasId);
     canvas.removeAttribute('aria-hidden');canvas.setAttribute('role','img');canvas.setAttribute('aria-label', values.map(v=>fn(v)).join(', '));
     var ctx = canvas.getContext('2d');
     var gradient = ctx.createLinearGradient(0, 0, 0, 36);
