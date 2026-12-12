@@ -3,7 +3,7 @@
  * prompt §7 "Animated ApexCharts"):
  *   - smooth curves (tension 0.4) and gradient area fills;
  *   - rounded-top bar charts;
- *   - rich dark tooltip with bilingual numbers (ApexCharts look);
+ *   - theme-aware tooltip with bilingual numbers (ApexCharts look);
  *   - animated drawing 800-1200ms with easeOutQuart;
  *   - interactive legend (point style, bottom);
  *   - zoom/pan via the local chartjs-plugin-zoom (registered by pages),
@@ -26,15 +26,15 @@
         return global.i18n && global.i18n.formatNumber ? global.i18n.formatNumber(n) : String(n);
     }
 
-    /* ---------- ApexCharts-style dark tooltip ---------- */
+    /* ---------- Theme-aware chart tooltip ---------- */
     function tooltip(extra) {
         var T = theme();
         var base = {
             enabled: false, external: externalTooltip,
-            backgroundColor: 'rgba(20, 26, 33, 0.95)',
-            titleColor: '#FFFFFF',
-            bodyColor: '#E8EDF5',
-            borderColor: T ? T.primary : '#635BFF',
+            backgroundColor: T?.tooltipBg || '#FFFFFF',
+            titleColor: T?.tooltipText || '#29343D',
+            bodyColor: T?.tooltipText || '#29343D',
+            borderColor: T?.tooltipBorder || '#C6CFDC',
             borderWidth: 1,
             padding: 12,
             cornerRadius: 10,

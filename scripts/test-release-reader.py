@@ -72,7 +72,7 @@ with sync_playwright() as p:
  def rc4():
   c,page,errs=get('/fixture-reader')
   try:
-   page.wait_for_function('document.querySelector("#readerTimerReset")?.disabled===false',timeout=15000);assert page.locator('[data-reader-release="1.4.3"]').count()==1;assert page.locator('#readerTimerReset').is_visible();assert page.locator('.reader-body').evaluate('e=>!e.classList.contains("panel-closed")');assert page.locator('#readerControls .rc5-reader-tools').count()==1
+   page.wait_for_function('document.querySelector("#readerTimerReset")?.disabled===false',timeout=15000);assert page.locator('[data-reader-release="1.4.4"]').count()==1;assert page.locator('#readerTimerReset').is_visible();assert page.locator('.reader-body').evaluate('e=>!e.classList.contains("panel-closed")');assert page.locator('#readerControls .rc5-reader-tools').count()==1
    page.locator('.rc4-more > summary').click();page.get_by_label('Page layout').select_option('single');page.locator('.rc4-more > summary').click()
    page.locator('#pdfCanvas').scroll_into_view_if_needed()
    page.wait_for_timeout(300)

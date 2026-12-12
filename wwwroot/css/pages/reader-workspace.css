@@ -65,7 +65,7 @@ html[dir=ltr] .reader-root .reader-panel { direction:ltr; }
 .reader-text-actions input[type=color] { width:32px; height:30px; padding:2px; border:1px solid var(--border-color); border-radius:5px; background:var(--bg-card); }
 .reader-text-size { min-width:38px; text-align:center; font-size:12px; direction:ltr; }
 .reader-root .reader-session-status { font-size:11px!important; color:var(--text-secondary); max-width:120px; overflow:hidden; text-overflow:ellipsis; }
-.reader-timer-help { position:fixed; z-index:1080; inset-inline-end:12px; top:58px; width:min(310px,calc(100vw - 24px)); padding:14px; border:1px solid var(--border-strong); border-radius:10px; background:var(--bg-card); color:var(--text-primary); box-shadow:var(--shadow-card); font-size:13px; }
+.reader-timer-help { position:fixed; z-index:1080; inset-inline-end:12px; top:58px; width:min(310px,calc(100vw - 24px)); padding:14px; border:1px solid var(--tooltip-border); border-radius:10px; background:var(--tooltip-bg); color:var(--tooltip-text); box-shadow:var(--shadow-card); font-size:13px; }
 .reader-timer-help p { margin:0 0 10px; line-height:1.65; }
 .reader-timer-help label { display:flex; gap:8px; align-items:center; margin:8px 0; }
 .reader-timer-help[hidden] { display:none; }

@@ -1,0 +1,632 @@
+{
+  "scope": "Chromium component test, actual CSS and chart scripts; not Razor HTTP",
+  "theme_language_pairs": 16,
+  "surfaces_per_pair": 5,
+  "checks": [
+    {
+      "theme": "classic",
+      "language": "fa",
+      "guide": {
+        "background": "rgb(255, 255, 255)",
+        "text": "rgb(41, 52, 61)",
+        "luminance": 1,
+        "contrast": 12.705216937271969,
+        "descriptionContrast": 5.610662025393877
+      },
+      "node": {
+        "background": "rgb(255, 255, 255)",
+        "text": "rgb(41, 52, 61)",
+        "luminance": 1,
+        "contrast": 12.705216937271969,
+        "descriptionContrast": null
+      },
+      "data": {
+        "background": "rgb(255, 255, 255)",
+        "text": "rgb(41, 52, 61)",
+        "luminance": 1,
+        "contrast": 12.705216937271969,
+        "descriptionContrast": 12.705216937271969
+      },
+      "timer": {
+        "background": "rgb(255, 255, 255)",
+        "text": "rgb(41, 52, 61)",
+        "luminance": 1,
+        "contrast": 12.705216937271969,
+        "descriptionContrast": null
+      },
+      "bootstrap": {
+        "background": "rgb(255, 255, 255)",
+        "text": "rgb(41, 52, 61)",
+        "luminance": 1,
+        "contrast": 12.705216937271969,
+        "descriptionContrast": null
+      }
+    },
+    {
+      "theme": "classic",
+      "language": "en",
+      "guide": {
+        "background": "rgb(255, 255, 255)",
+        "text": "rgb(41, 52, 61)",
+        "luminance": 1,
+        "contrast": 12.705216937271969,
+        "descriptionContrast": 5.610662025393877
+      },
+      "node": {
+        "background": "rgb(255, 255, 255)",
+        "text": "rgb(41, 52, 61)",
+        "luminance": 1,
+        "contrast": 12.705216937271969,
+        "descriptionContrast": null
+      },
+      "data": {
+        "background": "rgb(255, 255, 255)",
+        "text": "rgb(41, 52, 61)",
+        "luminance": 1,
+        "contrast": 12.705216937271969,
+        "descriptionContrast": 12.705216937271969
+      },
+      "timer": {
+        "background": "rgb(255, 255, 255)",
+        "text": "rgb(41, 52, 61)",
+        "luminance": 1,
+        "contrast": 12.705216937271969,
+        "descriptionContrast": null
+      },
+      "bootstrap": {
+        "background": "rgb(255, 255, 255)",
+        "text": "rgb(41, 52, 61)",
+        "luminance": 1,
+        "contrast": 12.705216937271969,
+        "descriptionContrast": null
+      }
+    },
+    {
+      "theme": "lavender",
+      "language": "fa",
+      "guide": {
+        "background": "rgb(253, 252, 255)",
+        "text": "rgb(44, 39, 64)",
+        "luminance": 0.9772345386937654,
+        "contrast": 13.96329697077356,
+        "descriptionContrast": 7.848368774815408
+      },
+      "node": {
+        "background": "rgb(253, 252, 255)",
+        "text": "rgb(44, 39, 64)",
+        "luminance": 0.9772345386937654,
+        "contrast": 13.96329697077356,
+        "descriptionContrast": null
+      },
+      "data": {
+        "background": "rgb(253, 252, 255)",
+        "text": "rgb(44, 39, 64)",
+        "luminance": 0.9772345386937654,
+        "contrast": 13.96329697077356,
+        "descriptionContrast": 13.96329697077356
+      },
+      "timer": {
+        "background": "rgb(253, 252, 255)",
+        "text": "rgb(44, 39, 64)",
+        "luminance": 0.9772345386937654,
+        "contrast": 13.96329697077356,
+        "descriptionContrast": null
+      },
+      "bootstrap": {
+        "background": "rgb(253, 252, 255)",
+        "text": "rgb(44, 39, 64)",
+        "luminance": 0.9772345386937654,
+        "contrast": 13.96329697077356,
+        "descriptionContrast": null
+      }
+    },
+    {
+      "theme": "lavender",
+      "language": "en",
+      "guide": {
+        "background": "rgb(253, 252, 255)",
+        "text": "rgb(44, 39, 64)",
+        "luminance": 0.9772345386937654,
+        "contrast": 13.96329697077356,
+        "descriptionContrast": 7.848368774815408
+      },
+      "node": {
+        "background": "rgb(253, 252, 255)",
+        "text": "rgb(44, 39, 64)",
+        "luminance": 0.9772345386937654,
+        "contrast": 13.96329697077356,
+        "descriptionContrast": null
+      },
+      "data": {
+        "background": "rgb(253, 252, 255)",
+        "text": "rgb(44, 39, 64)",
+        "luminance": 0.9772345386937654,
+        "contrast": 13.96329697077356,
+        "descriptionContrast": 13.96329697077356
+      },
+      "timer": {
+        "background": "rgb(253, 252, 255)",
+        "text": "rgb(44, 39, 64)",
+        "luminance": 0.9772345386937654,
+        "contrast": 13.96329697077356,
+        "descriptionContrast": null
+      },
+      "bootstrap": {
+        "background": "rgb(253, 252, 255)",
+        "text": "rgb(44, 39, 64)",
+        "luminance": 0.9772345386937654,
+        "contrast": 13.96329697077356,
+        "descriptionContrast": null
+      }
+    },
+    {
+      "theme": "ivory",
+      "language": "fa",
+      "guide": {
+        "background": "rgb(255, 253, 246)",
+        "text": "rgb(51, 48, 42)",
+        "luminance": 0.9816438036214661,
+        "contrast": 12.919967187496878,
+        "descriptionContrast": 7.06619812566095
+      },
+      "node": {
+        "background": "rgb(255, 253, 246)",
+        "text": "rgb(51, 48, 42)",
+        "luminance": 0.9816438036214661,
+        "contrast": 12.919967187496878,
+        "descriptionContrast": null
+      },
+      "data": {
+        "background": "rgb(255, 253, 246)",
+        "text": "rgb(51, 48, 42)",
+        "luminance": 0.9816438036214661,
+        "contrast": 12.919967187496878,
+        "descriptionContrast": 12.919967187496878
+      },
+      "timer": {
+        "background": "rgb(255, 253, 246)",
+        "text": "rgb(51, 48, 42)",
+        "luminance": 0.9816438036214661,
+        "contrast": 12.919967187496878,
+        "descriptionContrast": null
+      },
+      "bootstrap": {
+        "background": "rgb(255, 253, 246)",
+        "text": "rgb(51, 48, 42)",
+        "luminance": 0.9816438036214661,
+        "contrast": 12.919967187496878,
+        "descriptionContrast": null
+      }
+    },
+    {
+      "theme": "ivory",
+      "language": "en",
+      "guide": {
+        "background": "rgb(255, 253, 246)",
+        "text": "rgb(51, 48, 42)",
+        "luminance": 0.9816438036214661,
+        "contrast": 12.919967187496878,
+        "descriptionContrast": 7.06619812566095
+      },
+      "node": {
+        "background": "rgb(255, 253, 246)",
+        "text": "rgb(51, 48, 42)",
+        "luminance": 0.9816438036214661,
+        "contrast": 12.919967187496878,
+        "descriptionContrast": null
+      },
+      "data": {
+        "background": "rgb(255, 253, 246)",
+        "text": "rgb(51, 48, 42)",
+        "luminance": 0.9816438036214661,
+        "contrast": 12.919967187496878,
+        "descriptionContrast": 12.919967187496878
+      },
+      "timer": {
+        "background": "rgb(255, 253, 246)",
+        "text": "rgb(51, 48, 42)",
+        "luminance": 0.9816438036214661,
+        "contrast": 12.919967187496878,
+        "descriptionContrast": null
+      },
+      "bootstrap": {
+        "background": "rgb(255, 253, 246)",
+        "text": "rgb(51, 48, 42)",
+        "luminance": 0.9816438036214661,
+        "contrast": 12.919967187496878,
+        "descriptionContrast": null
+      }
+    },
+    {
+      "theme": "midnight",
+      "language": "fa",
+      "guide": {
+        "background": "rgb(36, 46, 58)",
+        "text": "rgb(241, 244, 248)",
+        "luminance": 0.026345465071319275,
+        "contrast": 12.466942236954473,
+        "descriptionContrast": 6.518444852604738
+      },
+      "node": {
+        "background": "rgb(36, 46, 58)",
+        "text": "rgb(241, 244, 248)",
+        "luminance": 0.026345465071319275,
+        "contrast": 12.466942236954473,
+        "descriptionContrast": null
+      },
+      "data": {
+        "background": "rgb(36, 46, 58)",
+        "text": "rgb(241, 244, 248)",
+        "luminance": 0.026345465071319275,
+        "contrast": 12.466942236954473,
+        "descriptionContrast": 12.466942236954473
+      },
+      "timer": {
+        "background": "rgb(36, 46, 58)",
+        "text": "rgb(241, 244, 248)",
+        "luminance": 0.026345465071319275,
+        "contrast": 12.466942236954473,
+        "descriptionContrast": null
+      },
+      "bootstrap": {
+        "background": "rgb(36, 46, 58)",
+        "text": "rgb(241, 244, 248)",
+        "luminance": 0.026345465071319275,
+        "contrast": 12.466942236954473,
+        "descriptionContrast": null
+      }
+    },
+    {
+      "theme": "midnight",
+      "language": "en",
+      "guide": {
+        "background": "rgb(36, 46, 58)",
+        "text": "rgb(241, 244, 248)",
+        "luminance": 0.026345465071319275,
+        "contrast": 12.466942236954473,
+        "descriptionContrast": 6.518444852604738
+      },
+      "node": {
+        "background": "rgb(36, 46, 58)",
+        "text": "rgb(241, 244, 248)",
+        "luminance": 0.026345465071319275,
+        "contrast": 12.466942236954473,
+        "descriptionContrast": null
+      },
+      "data": {
+        "background": "rgb(36, 46, 58)",
+        "text": "rgb(241, 244, 248)",
+        "luminance": 0.026345465071319275,
+        "contrast": 12.466942236954473,
+        "descriptionContrast": 12.466942236954473
+      },
+      "timer": {
+        "background": "rgb(36, 46, 58)",
+        "text": "rgb(241, 244, 248)",
+        "luminance": 0.026345465071319275,
+        "contrast": 12.466942236954473,
+        "descriptionContrast": null
+      },
+      "bootstrap": {
+        "background": "rgb(36, 46, 58)",
+        "text": "rgb(241, 244, 248)",
+        "luminance": 0.026345465071319275,
+        "contrast": 12.466942236954473,
+        "descriptionContrast": null
+      }
+    },
+    {
+      "theme": "graphite",
+      "language": "fa",
+      "guide": {
+        "background": "rgb(38, 42, 49)",
+        "text": "rgb(237, 238, 240)",
+        "luminance": 0.02289748806755124,
+        "contrast": 12.40713078504823,
+        "descriptionContrast": 6.23992479249879
+      },
+      "node": {
+        "background": "rgb(38, 42, 49)",
+        "text": "rgb(237, 238, 240)",
+        "luminance": 0.02289748806755124,
+        "contrast": 12.40713078504823,
+        "descriptionContrast": null
+      },
+      "data": {
+        "background": "rgb(38, 42, 49)",
+        "text": "rgb(237, 238, 240)",
+        "luminance": 0.02289748806755124,
+        "contrast": 12.40713078504823,
+        "descriptionContrast": 12.40713078504823
+      },
+      "timer": {
+        "background": "rgb(38, 42, 49)",
+        "text": "rgb(237, 238, 240)",
+        "luminance": 0.02289748806755124,
+        "contrast": 12.40713078504823,
+        "descriptionContrast": null
+      },
+      "bootstrap": {
+        "background": "rgb(38, 42, 49)",
+        "text": "rgb(237, 238, 240)",
+        "luminance": 0.02289748806755124,
+        "contrast": 12.40713078504823,
+        "descriptionContrast": null
+      }
+    },
+    {
+      "theme": "graphite",
+      "language": "en",
+      "guide": {
+        "background": "rgb(38, 42, 49)",
+        "text": "rgb(237, 238, 240)",
+        "luminance": 0.02289748806755124,
+        "contrast": 12.40713078504823,
+        "descriptionContrast": 6.23992479249879
+      },
+      "node": {
+        "background": "rgb(38, 42, 49)",
+        "text": "rgb(237, 238, 240)",
+        "luminance": 0.02289748806755124,
+        "contrast": 12.40713078504823,
+        "descriptionContrast": null
+      },
+      "data": {
+        "background": "rgb(38, 42, 49)",
+        "text": "rgb(237, 238, 240)",
+        "luminance": 0.02289748806755124,
+        "contrast": 12.40713078504823,
+        "descriptionContrast": 12.40713078504823
+      },
+      "timer": {
+        "background": "rgb(38, 42, 49)",
+        "text": "rgb(237, 238, 240)",
+        "luminance": 0.02289748806755124,
+        "contrast": 12.40713078504823,
+        "descriptionContrast": null
+      },
+      "bootstrap": {
+        "background": "rgb(38, 42, 49)",
+        "text": "rgb(237, 238, 240)",
+        "luminance": 0.02289748806755124,
+        "contrast": 12.40713078504823,
+        "descriptionContrast": null
+      }
+    },
+    {
+      "theme": "ocean",
+      "language": "fa",
+      "guide": {
+        "background": "rgb(27, 55, 66)",
+        "text": "rgb(232, 242, 245)",
+        "luminance": 0.03358735850991555,
+        "contrast": 11.036673523302156,
+        "descriptionContrast": 6.442311226340481
+      },
+      "node": {
+        "background": "rgb(27, 55, 66)",
+        "text": "rgb(232, 242, 245)",
+        "luminance": 0.03358735850991555,
+        "contrast": 11.036673523302156,
+        "descriptionContrast": null
+      },
+      "data": {
+        "background": "rgb(27, 55, 66)",
+        "text": "rgb(232, 242, 245)",
+        "luminance": 0.03358735850991555,
+        "contrast": 11.036673523302156,
+        "descriptionContrast": 11.036673523302156
+      },
+      "timer": {
+        "background": "rgb(27, 55, 66)",
+        "text": "rgb(232, 242, 245)",
+        "luminance": 0.03358735850991555,
+        "contrast": 11.036673523302156,
+        "descriptionContrast": null
+      },
+      "bootstrap": {
+        "background": "rgb(27, 55, 66)",
+        "text": "rgb(232, 242, 245)",
+        "luminance": 0.03358735850991555,
+        "contrast": 11.036673523302156,
+        "descriptionContrast": null
+      }
+    },
+    {
+      "theme": "ocean",
+      "language": "en",
+      "guide": {
+        "background": "rgb(27, 55, 66)",
+        "text": "rgb(232, 242, 245)",
+        "luminance": 0.03358735850991555,
+        "contrast": 11.036673523302156,
+        "descriptionContrast": 6.442311226340481
+      },
+      "node": {
+        "background": "rgb(27, 55, 66)",
+        "text": "rgb(232, 242, 245)",
+        "luminance": 0.03358735850991555,
+        "contrast": 11.036673523302156,
+        "descriptionContrast": null
+      },
+      "data": {
+        "background": "rgb(27, 55, 66)",
+        "text": "rgb(232, 242, 245)",
+        "luminance": 0.03358735850991555,
+        "contrast": 11.036673523302156,
+        "descriptionContrast": 11.036673523302156
+      },
+      "timer": {
+        "background": "rgb(27, 55, 66)",
+        "text": "rgb(232, 242, 245)",
+        "luminance": 0.03358735850991555,
+        "contrast": 11.036673523302156,
+        "descriptionContrast": null
+      },
+      "bootstrap": {
+        "background": "rgb(27, 55, 66)",
+        "text": "rgb(232, 242, 245)",
+        "luminance": 0.03358735850991555,
+        "contrast": 11.036673523302156,
+        "descriptionContrast": null
+      }
+    },
+    {
+      "theme": "violet",
+      "language": "fa",
+      "guide": {
+        "background": "rgb(41, 34, 56)",
+        "text": "rgb(239, 237, 245)",
+        "luminance": 0.019009955109066754,
+        "contrast": 13.115740765012614,
+        "descriptionContrast": 6.818838545176929
+      },
+      "node": {
+        "background": "rgb(41, 34, 56)",
+        "text": "rgb(239, 237, 245)",
+        "luminance": 0.019009955109066754,
+        "contrast": 13.115740765012614,
+        "descriptionContrast": null
+      },
+      "data": {
+        "background": "rgb(41, 34, 56)",
+        "text": "rgb(239, 237, 245)",
+        "luminance": 0.019009955109066754,
+        "contrast": 13.115740765012614,
+        "descriptionContrast": 13.115740765012614
+      },
+      "timer": {
+        "background": "rgb(41, 34, 56)",
+        "text": "rgb(239, 237, 245)",
+        "luminance": 0.019009955109066754,
+        "contrast": 13.115740765012614,
+        "descriptionContrast": null
+      },
+      "bootstrap": {
+        "background": "rgb(41, 34, 56)",
+        "text": "rgb(239, 237, 245)",
+        "luminance": 0.019009955109066754,
+        "contrast": 13.115740765012614,
+        "descriptionContrast": null
+      }
+    },
+    {
+      "theme": "violet",
+      "language": "en",
+      "guide": {
+        "background": "rgb(41, 34, 56)",
+        "text": "rgb(239, 237, 245)",
+        "luminance": 0.019009955109066754,
+        "contrast": 13.115740765012614,
+        "descriptionContrast": 6.818838545176929
+      },
+      "node": {
+        "background": "rgb(41, 34, 56)",
+        "text": "rgb(239, 237, 245)",
+        "luminance": 0.019009955109066754,
+        "contrast": 13.115740765012614,
+        "descriptionContrast": null
+      },
+      "data": {
+        "background": "rgb(41, 34, 56)",
+        "text": "rgb(239, 237, 245)",
+        "luminance": 0.019009955109066754,
+        "contrast": 13.115740765012614,
+        "descriptionContrast": 13.115740765012614
+      },
+      "timer": {
+        "background": "rgb(41, 34, 56)",
+        "text": "rgb(239, 237, 245)",
+        "luminance": 0.019009955109066754,
+        "contrast": 13.115740765012614,
+        "descriptionContrast": null
+      },
+      "bootstrap": {
+        "background": "rgb(41, 34, 56)",
+        "text": "rgb(239, 237, 245)",
+        "luminance": 0.019009955109066754,
+        "contrast": 13.115740765012614,
+        "descriptionContrast": null
+      }
+    },
+    {
+      "theme": "amoled",
+      "language": "fa",
+      "guide": {
+        "background": "rgb(20, 20, 20)",
+        "text": "rgb(242, 242, 242)",
+        "luminance": 0.006995410187265386,
+        "contrast": 16.456116638169725,
+        "descriptionContrast": 7.747509427493949
+      },
+      "node": {
+        "background": "rgb(20, 20, 20)",
+        "text": "rgb(242, 242, 242)",
+        "luminance": 0.006995410187265386,
+        "contrast": 16.456116638169725,
+        "descriptionContrast": null
+      },
+      "data": {
+        "background": "rgb(20, 20, 20)",
+        "text": "rgb(242, 242, 242)",
+        "luminance": 0.006995410187265386,
+        "contrast": 16.456116638169725,
+        "descriptionContrast": 16.456116638169725
+      },
+      "timer": {
+        "background": "rgb(20, 20, 20)",
+        "text": "rgb(242, 242, 242)",
+        "luminance": 0.006995410187265386,
+        "contrast": 16.456116638169725,
+        "descriptionContrast": null
+      },
+      "bootstrap": {
+        "background": "rgb(20, 20, 20)",
+        "text": "rgb(242, 242, 242)",
+        "luminance": 0.006995410187265386,
+        "contrast": 16.456116638169725,
+        "descriptionContrast": null
+      }
+    },
+    {
+      "theme": "amoled",
+      "language": "en",
+      "guide": {
+        "background": "rgb(20, 20, 20)",
+        "text": "rgb(242, 242, 242)",
+        "luminance": 0.006995410187265386,
+        "contrast": 16.456116638169725,
+        "descriptionContrast": 7.747509427493949
+      },
+      "node": {
+        "background": "rgb(20, 20, 20)",
+        "text": "rgb(242, 242, 242)",
+        "luminance": 0.006995410187265386,
+        "contrast": 16.456116638169725,
+        "descriptionContrast": null
+      },
+      "data": {
+        "background": "rgb(20, 20, 20)",
+        "text": "rgb(242, 242, 242)",
+        "luminance": 0.006995410187265386,
+        "contrast": 16.456116638169725,
+        "descriptionContrast": 16.456116638169725
+      },
+      "timer": {
+        "background": "rgb(20, 20, 20)",
+        "text": "rgb(242, 242, 242)",
+        "luminance": 0.006995410187265386,
+        "contrast": 16.456116638169725,
+        "descriptionContrast": null
+      },
+      "bootstrap": {
+        "background": "rgb(20, 20, 20)",
+        "text": "rgb(242, 242, 242)",
+        "luminance": 0.006995410187265386,
+        "contrast": 16.456116638169725,
+        "descriptionContrast": null
+      }
+    }
+  ],
+  "live_theme_change": "pass"
+}

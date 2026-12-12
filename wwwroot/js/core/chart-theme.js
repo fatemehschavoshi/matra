@@ -43,7 +43,10 @@
             tick: cssVar('--text-secondary', '#526B7A'),
             legend: cssVar('--text-secondary', '#526B7A'),
             grid: hexToRgba(cssVar('--border-color', '#DFE5EF'), 0.65),
-            tooltipBg: 'rgba(20, 26, 33, 0.92)',
+            tooltipBg: cssVar('--bg-elevated', '#FFFFFF'),
+            tooltipText: cssVar('--text-primary', '#29343D'),
+            tooltipMuted: cssVar('--text-secondary', '#526B7A'),
+            tooltipBorder: cssVar('--border-strong', '#C6CFDC'),
             pointBorder: cssVar('--bg-card', '#FFFFFF'),
             borderColor: cssVar('--bg-card', '#FFFFFF')
         };

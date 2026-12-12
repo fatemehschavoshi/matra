@@ -142,7 +142,7 @@ body[data-authenticated="false"] .sas-auth-only,body[data-authenticated="true"] 
 
 @media(max-width:991.98px){html[dir=rtl] .app-sidebar{left:auto!important;right:0!important;transform:translateX(100%)}html[dir=ltr] .app-sidebar{right:auto!important;left:0!important;transform:translateX(-100%)}html .app-sidebar.show{transform:translateX(0)!important}}
 /* Fixed-8: compact analytical widgets, no decorative animation on workspace cards. */
-#matra-chart-tooltip{position:fixed;z-index:2000;pointer-events:none;background:#222936;color:#fff;border-radius:9px;padding:9px 12px;box-shadow:0 6px 18px #0003;font-size:.8rem;max-width:calc(100vw - 16px);overflow-wrap:anywhere}
+#matra-chart-tooltip{position:fixed;z-index:2000;pointer-events:none;background:var(--tooltip-bg);color:var(--tooltip-text);border:1px solid var(--tooltip-border);border-radius:9px;padding:9px 12px;box-shadow:var(--tooltip-shadow);font-size:.8rem;max-width:calc(100vw - 16px);overflow-wrap:anywhere}
 #matra-chart-tooltip[hidden]{display:none}
 .stat-card::before,.kpi-card::before,.app-card:not(.sas-hover)::before{opacity:0!important}
 .stat-card:hover,.kpi-card:hover,.chart-card:hover,.app-card:not(.sas-hover):hover{transform:none!important;box-shadow:var(--shadow-sm)!important}
@@ -288,3 +288,7 @@ a:not(.btn):not(.nav-link):not(.dropdown-item):not(.brandmark):not(.quick-card):
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; scroll-behavior:auto!important; } }
 
 
+
+/* Bootstrap tooltips share the same floating surface tokens. */
+.tooltip {--bs-tooltip-bg:var(--tooltip-bg);--bs-tooltip-color:var(--tooltip-text);--bs-tooltip-opacity:1;}
+.tooltip .tooltip-inner {border:1px solid var(--tooltip-border);box-shadow:var(--tooltip-shadow);}

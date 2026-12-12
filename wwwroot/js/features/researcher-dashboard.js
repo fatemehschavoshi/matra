@@ -213,7 +213,11 @@ function chartFont() {
 
 function tooltipOpts() {
     return {
-        backgroundColor: 'rgba(20, 26, 33, 0.92)',
+        backgroundColor: window.sasCharts?.theme().tooltipBg || '#FFFFFF',
+        titleColor: window.sasCharts?.theme().tooltipText || '#29343D',
+        bodyColor: window.sasCharts?.theme().tooltipText || '#29343D',
+        borderColor: window.sasCharts?.theme().tooltipBorder || '#C6CFDC',
+        borderWidth: 1,
         padding: 12,
         cornerRadius: 8,
         titleFont: { family: chartFont(), size: 12 },

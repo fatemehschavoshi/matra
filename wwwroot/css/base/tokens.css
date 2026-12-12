@@ -92,6 +92,13 @@
     --border-strong: #C6CFDC;
     --border-focus: var(--brand-primary);
 
+    /* Floating help follows the active theme, not an inverted palette. */
+    --tooltip-bg: var(--bg-elevated);
+    --tooltip-text: var(--text-primary);
+    --tooltip-muted: var(--text-secondary);
+    --tooltip-border: var(--border-strong);
+    --tooltip-shadow: var(--shadow-pop);
+
     --gray-100: #F6F7F9;
     --gray-200: #EFF4FA;
     --gray-300: #DFE5EF;
