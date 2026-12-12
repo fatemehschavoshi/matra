@@ -1,0 +1,19 @@
+{
+  "sources": [
+    {
+      "name": "Phase1_402103216_ّFatemehSadatChavoshi(20261212-094930).pdf",
+      "sha256": "9627ca17ccde08b3e5c844fac758462742d6617e7b85bed15217dd1dc7bf4ef2"
+    },
+    {
+      "name": "فاز دوم پروژه(3).pdf",
+      "sha256": "b7537b493a9402d867bbcb4d3683195db98105af4f13520b1801ce2bbda051f2"
+    }
+  ],
+  "phase1_matrix_counts": {
+    "FR": 39,
+    "BR": 45,
+    "UC": 30,
+    "SC": 10
+  },
+  "source_check": "FR 01–39, BR 01–45, UC 01–30 per range in phase-one page section, SC 01–10; identifiers present in matrix; not proof of complete behavior."
+}

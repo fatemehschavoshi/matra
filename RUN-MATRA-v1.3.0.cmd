@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-echo MATRA Phase 2 - v1.2.0 Release Candidate
+echo MATRA Phase 2 - v1.3.0 Delivery build
  echo Project directory: %CD%
 where dotnet >nul 2>nul
 if errorlevel 1 (

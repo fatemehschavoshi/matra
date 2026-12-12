@@ -8,6 +8,23 @@
  */
 window.SAS_TRANSLATIONS = {
     fa: {
+        "sup.overview.0": "پنل استاد",
+        "sup.overview.1": "نمای سریع ارزیابی‌ها و مجوزهای بررسی",
+        "sup.overview.2": "برای هر مجوز می‌توانید خلاصه، وضعیت مطالعه و بازخوردهای ثبت‌شده را سریع‌تر ببینید.",
+        "sup.overview.3": "مجوزهای فعال",
+        "sup.overview.4": "قابل مشاهده برای خلاصه",
+        "sup.overview.5": "قابل مشاهده برای وضعیت",
+        "sup.overview.6": "آخرین بازخورد ثبت‌شده",
+        "sup.overview.7": "ترکیب مجوزها",
+        "sup.overview.8": "بازخوردهای اخیر",
+        "sup.overview.9": "خلاصه‌ها و پرونده‌های آماده بررسی",
+        "sup.overview.10": "در حال بارگذاری...",
+        "sup.summary_only": "فقط خلاصه",
+        "sup.status_only": "فقط وضعیت",
+        "sup.both": "هر دو مجوز",
+        "sup.no_pending": "خلاصه‌ای در انتظار بررسی نیست.",
+        "reviews.no_feedback": "هنوز بازخوردی ثبت نشده است.",
+
         "rc3.reading_trend": "زمان فعال مطالعه",
         "rc3.reading_trend_sub": "دقیقه مطالعه در ۳۰ روز اخیر",
 
@@ -1377,6 +1394,23 @@ window.SAS_TRANSLATIONS = {
     },
 
     en: {
+        "sup.overview.0": "Supervisor workspace",
+        "sup.overview.1": "Review workspace overview",
+        "sup.overview.2": "Find authorized summaries, study status and recorded feedback in one place.",
+        "sup.overview.3": "Active review grants",
+        "sup.overview.4": "Summary access",
+        "sup.overview.5": "Study status access",
+        "sup.overview.6": "Latest feedback date",
+        "sup.overview.7": "Permission breakdown",
+        "sup.overview.8": "Recent feedback",
+        "sup.overview.9": "Summaries awaiting review",
+        "sup.overview.10": "Loading…",
+        "sup.summary_only": "Summary only",
+        "sup.status_only": "Status only",
+        "sup.both": "Both permissions",
+        "sup.no_pending": "No summaries awaiting review.",
+        "reviews.no_feedback": "No feedback recorded yet.",
+
         "rc3.reading_trend": "Active reading time",
         "rc3.reading_trend_sub": "Minutes of reading over the last 30 days",
 

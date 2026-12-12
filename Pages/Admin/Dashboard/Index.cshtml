@@ -12,7 +12,7 @@
 }
 @* Requirement: FR-39, UC-28 to UC-30 (bilingual, theme-aware charts) *@
 
-<div class="container-fluid">
+<div class="container-fluid role-shell role-shell--admin admin-dashboard-page">
     <div class="page-header">
         <div>
             <h1 class="page-title" data-i18n="page.admin_dashboard">داشبورد مدیریت سامانه</h1>
@@ -21,8 +21,8 @@
     </div>
 
     <!-- KPI Cards -->
-    <div class="kpi-grid mb-4">
-        <div class="kpi-card kpi-card-primary fade-up-1">
+    <div class="kpi-grid kpi-grid--uneven kpi-grid--admin mb-4">
+        <div class="kpi-card kpi-card-primary kpi-span-4 kpi-hero fade-up-1">
             <div class="kpi-top">
                 <div>
                     <p class="kpi-label text-secondary" data-i18n="admin_stat.active_users">کل کاربران فعال</p>
@@ -31,7 +31,7 @@
                 <div class="kpi-icon"><i class="bi bi-people"></i></div>
             </div>
         </div>
-        <div class="kpi-card kpi-secondary fade-up-2">
+        <div class="kpi-card kpi-secondary kpi-span-3 fade-up-2">
             <div class="kpi-top">
                 <div>
                     <p class="kpi-label text-secondary" data-i18n="admin_stat.total_articles">مقالات ثبت‌شده</p>
@@ -40,7 +40,7 @@
                 <div class="kpi-icon"><i class="bi bi-journal-text"></i></div>
             </div>
         </div>
-        <div class="kpi-card kpi-secondary-study fade-up-3">
+        <div class="kpi-card kpi-secondary-study kpi-span-2 fade-up-3">
             <div class="kpi-top">
                 <div>
                     <p class="kpi-label text-secondary" data-i18n="admin_stat.total_studies">مطالعات معتبر</p>
@@ -49,7 +49,7 @@
                 <div class="kpi-icon"><i class="bi bi-book-half"></i></div>
             </div>
         </div>
-        <div class="kpi-card kpi-success fade-up-4">
+        <div class="kpi-card kpi-success kpi-span-3 kpi-card--progress fade-up-4">
             <div class="kpi-top">
                 <div>
                     <p class="kpi-label text-secondary" data-i18n="admin_stat.completion_rate">درصد تکمیل مطالعه</p>

@@ -1,4 +1,4 @@
-# MATRA — Phase 2 v1.2.0 Release Candidate
+# MATRA — Phase 2 v1.3.0 — Delivery build
 
 سامانه مطالعه، خلاصه‌نویسی و ارزیابی مقالات علمی — درس طراحی وب
 
@@ -8,14 +8,14 @@
 ## اجرا
 
 1. .NET SDK 10 را نصب کنید و سرور نسخه قبلی را متوقف کنید.
-2. فایل `RUN-MATRA-v1.2.0.cmd` را از پوشه استخراج‌شده اجرا کنید؛ یا `dotnet build -c Debug -warnaserror` و `dotnet run --launch-profile http`.
-3. `http://localhost:5000` را باز کنید. نشان v1.2.0 در Reader و Ctrl+F5 برای تشخیص نسخه جدید. داده‌های مرورگر را پاک نکنید.
+2. فایل `RUN-MATRA-v1.3.0.cmd` را از پوشه استخراج‌شده اجرا کنید؛ یا `dotnet build -c Debug -warnaserror` و `dotnet run --launch-profile http`.
+3. `http://localhost:5000` را باز کنید. نشان v1.3.0 در Reader و Ctrl+F5 برای تشخیص نسخه جدید. داده‌های مرورگر را پاک نکنید.
 
 ## محدوده و منابع
 
-فاز دوم: رابط Razor Pages، HTML/CSS/JavaScript/Bootstrap/PDF.js و داده آزمایشی JSON. حفاظت واقعی داده و فایل کاربر، Identity و SQL Server متعلق به مراحل بعدی هستند. تولید PDF نشانه‌گذاری‌شده افزونه اختیاری خارج از محدوده فاز اول است و برای تحویل رسمی نیازمند تأیید استاد است؛ اصل PDF تغییر نمی‌کند.
+فاز دوم: رابط Razor Pages، HTML/CSS/JavaScript/Bootstrap/PDF.js و داده آزمایشی JSON. حفاظت واقعی داده و فایل کاربر، Identity و SQL Server متعلق به مراحل بعدی هستند. تولید PDF نشانه‌گذاری‌شده افزونه اختیاری خارج از محدوده فاز اول است و طبق اعلام دانشجو، استاد اجازه استفاده از این افزونه را داده است؛ اصل PDF تغییر نمی‌کند.
 
-- [گزارش اصلاحات و آزمون نسخه 1.2.0](docs/V120-QA-FA.md)
+- [گزارش اصلاحات و آزمون نسخه 1.3.0](docs/V130-QA-FA.md)
 - [نگاشت صفحات به FR/UC](docs/REQUIREMENTS-MAPPING.md)
 - [ماتریس پذیرش ۱۲۴ شناسه](docs/ACCEPTANCE-MATRIX.csv)
 - [قرارداد JSON ثابت](docs/RC3-CONTRACT-FA.md)

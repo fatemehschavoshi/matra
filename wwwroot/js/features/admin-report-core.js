@@ -75,12 +75,13 @@ const SasReport = (() => {
 
     // ---------- shared UI scaffolding ----------
     function kpiCard(id, labelKey, fb, variant, icon) {
-        return '<div class="col-6 col-md-4 col-xl-3">' +
-            '<div class="app-card p-3 h-100 kpi-' + variant + '">' +
+        const priority = /^(aTotal|aRange|kTotal|kActive|sTotal|sRate|cCreated|cActive)$/.test(id);
+        return '<div class="col-6 col-md-4 ' + (priority ? 'col-xl-4' : 'col-xl-2') + '">' +
+            '<div class="app-card report-kpi p-3 h-100 kpi-' + variant + (priority ? ' report-kpi-primary' : '') + '">' +
             '<div class="d-flex justify-content-between align-items-start">' +
             '<div><p class="kpi-label text-secondary small mb-1" data-i18n="' + labelKey + '">' + esc(tr(labelKey, fb)) + '</p>' +
             '<h4 class="fw-bold mb-0" id="' + id + '">0</h4></div>' +
-            '<i class="bi ' + icon + ' fs-4 opacity-50"></i></div></div></div>';
+            '<i class="bi ' + icon + ' report-kpi-icon"></i></div></div></div>';
     }
 
     function renderTable(containerId, columns, rows, page, pageSize) {

@@ -486,7 +486,7 @@ function renderRecentFeedback(data,uid){
  const list=document.getElementById('recentFeedbackList');if(!list)return;
  const ids=new Set(data.userStudies.filter(s=>s.userId===uid).map(s=>s.id));
  const grants=new Map(data.studyReviewGrants.filter(g=>ids.has(g.userStudyId)).map(g=>[g.id,g]));
- const feedback=data.summaryFeedbacks.filter(f=>!f.isRetracted&&grants.has(f.studyReviewGrantId)).sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt)).slice(0,5);
+ const feedback=data.summaryFeedbacks.filter(f=>!f.isRetracted&&grants.has(f.studyReviewGrantId)).sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt)).slice(0,8);
  list.replaceChildren();const en=window.i18n.getLang()==='en';
  if(!feedback.length){const li=document.createElement('li');li.className='text-secondary py-3';li.textContent=en?'No feedback received yet.':'هنوز بازخوردی دریافت نشده است.';list.append(li);return;}
  for(const f of feedback){const grant=grants.get(f.studyReviewGrantId),revision=data.summaryRevisions.find(r=>r.id===f.summaryRevisionId),study=data.userStudies.find(s=>s.id===grant.userStudyId);const li=document.createElement('li');li.className='timeline-item';const a=document.createElement('a');a.className='recent-title text-decoration-none';a.href=window.sasRoute('studyDetails',study.id);a.textContent=data.articles.find(x=>x.id===study.articleId)?.title|| (en?'Study':'مطالعه');const meta=document.createElement('p');meta.className='timeline-meta';meta.textContent=[data.users.find(u=>u.id===grant.supervisorUserId)?.displayName,revision?(en?'Revision ':'نسخه ')+fn(revision.versionNo):'',window.i18n.formatDate(f.createdAt)].filter(Boolean).join(' · ');li.append(a,meta);list.append(li);}

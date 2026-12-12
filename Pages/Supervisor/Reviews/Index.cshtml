@@ -16,14 +16,75 @@
    Search + permission filter; the "مشاهده" action opens P-27
    (/supervisor/reviews/{grantId}) where feedback is submitted (FR-30..32). *@
 
-<div class="container-fluid">
+<div class="container-fluid role-shell role-shell--supervisor supervisor-dashboard-page">
     <div class="page-header">
         <div>
             <h1 class="page-title" data-i18n="page.supervisor_reviews">بررسی‌های استاد</h1>
             <p class="page-subtitle" data-i18n="reviews.subtitle">مجوزهای دریافتی از پژوهشگران برای مشاهده خلاصه یا وضعیت مطالعه.</p>
         </div>
     </div>
+    <section class="supervisor-overview-grid mb-4">
+        <article class="app-card supervisor-hero-card accent-warning">
+            <div class="supervisor-hero-head">
+                <div>
+                    <span class="badge badge-soft-warning badge-pill mb-2" data-i18n="sup.overview.0">پنل استاد</span>
+                    <h2 class="card-title mb-2" data-i18n="sup.overview.1">نمای سریع ارزیابی‌ها و مجوزهای بررسی</h2>
+                    <p class="text-secondary mb-0" data-i18n="sup.overview.2">برای هر مجوز می‌توانید خلاصه، وضعیت مطالعه و بازخوردهای ثبت‌شده را سریع‌تر ببینید.</p>
+                </div>
+                <div class="supervisor-hero-icon" aria-hidden="true"><i class="bi bi-mortarboard-fill"></i></div>
+            </div>
+            <div class="supervisor-hero-metrics">
+                <div class="supervisor-metric">
+                    <span data-i18n="sup.overview.3">مجوزهای فعال</span>
+                    <strong id="supActiveGrantsHero">—</strong>
+                </div>
+                <div class="supervisor-metric">
+                    <span data-i18n="sup.overview.4">قابل مشاهده برای خلاصه</span>
+                    <strong id="supSummaryEligibleHero">—</strong>
+                </div>
+                <div class="supervisor-metric">
+                    <span data-i18n="sup.overview.5">قابل مشاهده برای وضعیت</span>
+                    <strong id="supStatusEligibleHero">—</strong>
+                </div>
+            </div>
+            <div class="supervisor-hero-foot">
+                <span class="text-secondary" data-i18n="sup.overview.6">آخرین بازخورد ثبت‌شده</span>
+                <strong id="supLastFeedbackDate">—</strong>
+            </div>
+        </article>
+        <article class="app-card supervisor-side-card accent-info">
+            <div class="app-card-header">
+                <h3 class="card-title mb-0" data-i18n="sup.overview.7">ترکیب مجوزها</h3>
+            </div>
+            <div id="permissionMixList" class="supervisor-permission-mix">
+                <p class="text-secondary mb-0" data-i18n="sup.overview.10">در حال بارگذاری...</p>
+            </div>
+        </article>
+    </section>
 
+    <section class="dashboard-story-grid supervisor-story-grid mb-4">
+        <div class="recent-list fade-up">
+            <div class="recent-list-header">
+                <h3 class="card-title mb-0" data-i18n="sup.overview.8">بازخوردهای اخیر</h3>
+                <span class="badge badge-soft-primary badge-pill" id="supFeedbackBadge">0</span>
+            </div>
+            <ul class="timeline mb-0" id="supervisorFeedbackList">
+                <li class="timeline-item">
+                    <p class="timeline-title mb-1" data-i18n="sup.overview.10">در حال بارگذاری...</p>
+                    <p class="timeline-meta mb-0">—</p>
+                </li>
+            </ul>
+        </div>
+        <div class="activity-card fade-up-2">
+            <div class="activity-header">
+                <h3 class="card-title mb-0" data-i18n="sup.overview.9">خلاصه‌ها و پرونده‌های آماده بررسی</h3>
+                <i class="bi bi-journal-richtext text-brand-warning"></i>
+            </div>
+            <div id="supervisorReadyList" class="supervisor-ready-list">
+                <p class="text-secondary mb-0" data-i18n="sup.overview.10">در حال بارگذاری...</p>
+            </div>
+        </div>
+    </section>
     <!-- Search + permission filter -->
     <div class="app-card p-4 mb-4">
         <div class="row g-3 align-items-center">
@@ -71,6 +132,7 @@
             </table>
         </div>
     </div>
+
 <details class="matra-advanced-panel" id="advancedAnalytics" open>
     <summary><i class="bi bi-bar-chart-line" aria-hidden="true"></i><span data-i18n="dashboard.advanced_analytics">تحلیل پیشرفته فعالیت‌ها</span><i class="bi bi-chevron-down matra-disclosure-chevron" aria-hidden="true"></i></summary>
     <div class="matra-advanced-content"><section id="matraActivityAnalytics" class="matra-analysis mt-4" data-role="supervisor" aria-label="Activity analytics"></section></div>
@@ -82,92 +144,5 @@
     <script src="~/js/core/chart-theme.js"></script>
     <script src="~/js/core/chart-extras.js"></script>
     <script src="~/js/features/activity-dashboard.js" asp-append-version="true"></script>
-    <script>
-        // FR-29 — supervisor reviews list (P-26); details & feedback live in P-27
-        document.addEventListener('DOMContentLoaded', async () => {
-            if (!window.db) return;
-            await window.db.init();
-            var userId = window.db.getCurrentUserId();
-            var t = window.i18n ? window.i18n.t.bind(window.i18n) : function (k, fb) { return fb || k; };
-            var fn = window.i18n && window.i18n.formatNumber ? window.i18n.formatNumber.bind(window.i18n) : function (n) { return String(n); };
-            var state = { search: '', filter: 'all' };
-
-            function esc(s) {
-                return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-            }
-
-            // Gate: only supervisors see this page
-            var user = window.db.getCurrentUser();
-            if (!user || !user.roles || user.roles.indexOf('Supervisor') < 0) {
-                document.getElementById('grantsBody').innerHTML =
-                    '<tr><td colspan="5" class="text-center py-5 text-danger">' + esc(t('error.forbidden', 'دسترسی غیرمجاز.')) + '</td></tr>';
-                return;
-            }
-
-            function renderGrants() {
-                var grants = window.db.getReviewGrantsForSupervisor(userId);
-                const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
-                const grantIds=new Set(grants.filter(g=>g.canViewSummary).map(g=>g.id));
-                const feedback=window.db.data.summaryFeedbacks.filter(f=>grantIds.has(f.studyReviewGrantId)&&!f.isRetracted);
-                const scores=feedback.filter(f=>Number.isInteger(f.score)&&f.score>=1&&f.score<=5);
-                set('supStudents',fn(new Set(grants.map(g=>g.studentId).filter(Boolean)).size));set('supReviews',fn(grants.length));set('supFeedback',fn(feedback.length));set('supAverage',scores.length?fn(Math.round(scores.reduce((n,f)=>n+f.score,0)/scores.length*10)/10):'—');
-
-                if (state.search) {
-                    var q = state.search.toLowerCase();
-                    grants = grants.filter(function (g) {
-                        return ((g.studentName || '') + ' ' + ((g.article && g.article.title) || '')).toLowerCase().indexOf(q) >= 0;
-                    });
-                }
-                if (state.filter === 'summary') grants = grants.filter(function (g) { return g.canViewSummary; });
-                if (state.filter === 'status') grants = grants.filter(function (g) { return g.canViewStatus; });
-
-                document.getElementById('reviewsCount').textContent =
-                    fn(grants.length) + ' ' + t('reviews.count_unit', 'مجوز');
-
-                var body = document.getElementById('grantsBody');
-                body.innerHTML = '';
-                if (grants.length === 0) {
-                    body.innerHTML = '<tr><td colspan="5" class="text-center py-5 text-secondary">' + esc(t('reviews.no_grants', 'مجوز بررسی فعالی وجود ندارد.')) + '</td></tr>';
-                    return;
-                }
-                grants.forEach(function (g) {
-                    var study = g.study;
-                    var statusBadge = study && g.canViewStatus ? ('<span class="badge status-badge-' + study.status + '">' + esc(t('study.status.' + study.status, study.status)) + '</span>') : '—';
-
-                    // Permission type badges (P-26 spec: مشاهده خلاصه / وضعیت / هر دو)
-                    var permBadges = '';
-                    if (g.canViewSummary) permBadges += '<span class="badge status-badge-success me-1">' + esc(t('review.perm_summary', 'مشاهده خلاصه')) + '</span>';
-                    if (g.canViewStatus) permBadges += '<span class="badge status-badge-info">' + esc(t('review.perm_status', 'مشاهده وضعیت')) + '</span>';
-
-                    var tr = document.createElement('tr');
-                    tr.innerHTML =
-                        '<td>' + window.sasAvatarMarkup(g.studentId) + esc(g.studentName || '—') + '</td>' +
-                        '<td>' + esc((g.article && g.article.title) || '—') + '</td>' +
-                        '<td>' + statusBadge + '</td>' +
-                        '<td>' + permBadges + '</td>' +
-                        '<td><a class="btn btn-sm btn-primary" href="/supervisor/reviews/' + g.id + '">' +
-                            '<i class="bi bi-eye me-1"></i>' + esc(t('reviews.view_details', 'جزئیات بررسی')) + '</a></td>';
-                    body.appendChild(tr);
-                });
-            }
-
-            var searchInput = document.getElementById('reviewsSearch');
-            var debounce = null;
-            if (searchInput) {
-                searchInput.addEventListener('input', function () {
-                    clearTimeout(debounce);
-                    var val = searchInput.value;
-                    debounce = setTimeout(function () { state.search = val.trim(); renderGrants(); }, 150);
-                });
-            }
-            document.getElementById('reviewsFilter').addEventListener('change', function (e) {
-                state.filter = e.target.value;
-                renderGrants();
-            });
-
-            renderGrants();
-            if (window.i18n) window.i18n.onLangChange(renderGrants);
-        });
-    </script>
+    <script src="~/js/features/supervisor-dashboard.js" asp-append-version="true"></script>
 }
