@@ -217,20 +217,7 @@ The layout adapts to desktop, tablet, and mobile browsers. Navigation, forms, di
 
 The current architecture combines server-rendered page structure with client-side domain behavior. Razor Pages provide the page shells and account-related handlers, while JavaScript modules manage interactive research operations using JSON and browser storage.
 
-```mermaid
-flowchart TD
-    U[Browser / User] --> R[Razor Pages and shared layouts]
-    R --> A[Local demo accounts and session checks]
-    A --> D[Seed accounts and local App_Data]
-    R --> J[JavaScript feature modules]
-    J --> M[Mock domain service]
-    M --> S[JSON seed dataset and browser state]
-    J --> P[PDF.js Reader modules]
-    P --> F[Browser file provider and annotations]
-    J --> L[Reading activity ledger]
-    M --> C[Reports and Chart.js analytics]
-    L --> C
-```
+![MATRA v1.4.4 frontend architecture showing Razor Pages, demo accounts, JavaScript modules, browser data, PDF Reader and analytics](docs/system-architecture.png)
 
 The diagram describes the current demonstration, not the planned production backend. ASP.NET Core Identity, Entity Framework Core, SQL Server, protected file endpoints, and full application APIs belong to subsequent development.
 
