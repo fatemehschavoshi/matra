@@ -19,7 +19,7 @@
     {
       "test": "Compact full-height layout, eight themes and zoom anchor",
       "passed": true,
-      "detail": "{'toolbarHeight': 92, 'workspaceHeight': 808, 'contrast': [['classic', 12.71], ['lavender', 14.27], ['ivory', 13.03], ['midnight', 7.63], ['graphite', 13.91], ['ocean', 13.12], ['violet', 14.59], ['amoled', 17.68]], 'zoomBefore': {'page': 4, 'y': 0.3576338262861904}, 'zoomAfter': {'page': 4, 'y': 0.35793546359761963}}"
+      "detail": "{'toolbarHeight': 92, 'workspaceHeight': 808, 'contrast': [['classic', 12.71], ['lavender', 14.27], ['ivory', 13.03], ['midnight', 6.28], ['graphite', 13.91], ['ocean', 13.12], ['violet', 14.59], ['amoled', 17.68]], 'zoomBefore': {'page': 4, 'y': 0.3576338262861904}, 'zoomAfter': {'page': 4, 'y': 0.35793546359761963}}"
     },
     {
       "test": "Persian RTL mobile and reset visibility",
@@ -73,8 +73,8 @@
     },
     {
       "test": "v120 long single-line text and independent font size with PDF export",
-      "passed": false,
-      "detail": "{'font': 2.94342, 'text': 'A long research annotation with small font that fits on one single line. Evidence and methodology. Evidence and methodology. Evidence and methodology.', 'height': 5, 'width': 549, 'scrollHeight': 11}"
+      "passed": true,
+      "detail": "{'font': 2.94342, 'text': 'A long research annotation with small font that fits on one single line. Evidence and methodology. Evidence and methodology. Evidence and methodology.', 'height': 5, 'width': 549, 'scrollHeight': 5}"
     },
     {
       "test": "v120 category Edit and role guards",
@@ -100,6 +100,31 @@
       "test": "v120 supplemental supervisor review dashboard",
       "passed": true,
       "detail": "48 authorized grants, summary filter and mobile"
+    },
+    {
+      "test": "v140 calendar year heatmap and day drilldown",
+      "passed": true,
+      "detail": "365 dates, day drilldown"
+    },
+    {
+      "test": "v140 text handle and persistent single-line mode",
+      "passed": true,
+      "detail": "{'widthBefore': 518.609375, 'widthAfter': 452.609375}"
+    },
+    {
+      "test": "v141 final dashboard interaction",
+      "passed": true,
+      "detail": "compact import, hover guide without resizing, personal graph, full-width chart, mobile"
+    },
+    {
+      "test": "v141 admin aggregate graph",
+      "passed": true,
+      "detail": "{'aggregateCounts': [53, 5, 3, 0, 56], 'privateUserNames': False}"
+    },
+    {
+      "test": "v141 auth role colors",
+      "passed": true,
+      "detail": "three role colors across eight themes; home Razor tag present"
     }
   ]
 }

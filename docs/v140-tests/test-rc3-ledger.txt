@@ -1,6 +1,0 @@
-PASS RC2 migration preserves old daily duration without duplicating session totals
-PASS end of session and last page stored
-PASS personal export and repeat restore are idempotent
-PASS foreign account and invalid data cannot restore
-PASS user-scoped backup can recover after local reset
-===== 5 passed, 0 failed =====

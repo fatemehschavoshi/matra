@@ -227,3 +227,8 @@
     .auth-visual .auth-feature-list { display: none; }
     .auth-form-side { padding: var(--space-8) var(--space-6); }
 }
+
+/* Shared recovery route for the chrome-free authentication layout. */
+.auth-home-link{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;color:var(--ui-primary);font-weight:650;font-size:.9rem;margin-bottom:16px;text-decoration:none;min-height:32px;}
+.auth-home-link:is(:hover,:focus-visible){text-decoration:underline;color:var(--ui-primary);}
+@media(max-width:575px){.auth-home-link{min-height:44px;}}

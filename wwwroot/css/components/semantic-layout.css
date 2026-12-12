@@ -442,8 +442,11 @@ html[data-bs-theme] .matra-analysis-kpi {background:var(--analysis-fill);color:v
 .matra-analysis-kpi:first-child .matra-kpi-number {font-size:clamp(1.9rem,2.5vw,2.6rem);}
 .matra-analysis-head {flex-wrap:wrap;align-items:flex-start;}
 .matra-analysis-head>div:first-child {flex:1;min-width:12rem;}
-.matra-chart-help {max-width:40ch;font-size:.82rem;color:var(--text-secondary);}
-.matra-chart-help summary {cursor:pointer;color:var(--text-primary);font-weight:600;}
+/* Compact, non-disruptive chart help with a floating tooltip. */
+.matra-chart-help {display:inline-grid;place-items:center;flex:none;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--text-secondary);font-size:1.05rem;cursor:help;}
+.matra-chart-help:is(:hover,:focus-visible){background:var(--bg-muted);color:var(--text-primary);}
+.matra-context-tip{position:fixed;z-index:2000;max-width:min(320px,calc(100vw - 16px));padding:10px 12px;border-radius:9px;background:#253144;color:#fff;box-shadow:0 6px 20px #0003;font-size:.83rem;line-height:1.6;pointer-events:none;overflow-wrap:anywhere;}
+[data-bs-theme=dark] .matra-context-tip{background:#e9edf8;color:#20283b;}
 .matra-annual-scroll {overflow-x:auto;padding:8px 2px;}
 .matra-annual-heatmap {display:grid;grid-template-rows:repeat(7,14px);grid-auto-flow:column;grid-auto-columns:14px;gap:3px;width:max-content;direction:ltr;}
 .matra-annual-heatmap .matra-heat-cell {min-width:0;min-height:0;width:14px;height:14px;padding:0;border-radius:3px;line-height:1;font-size:0;}
@@ -461,4 +464,20 @@ html[data-bs-theme] .matra-analysis-kpi {background:var(--analysis-fill);color:v
 .matra-analysis-kpi .matra-positive{color:var(--text-primary);font-weight:800}.matra-analysis-kpi .matra-negative{color:var(--text-primary);font-weight:800}
 @media(min-width:1200px){.matra-advanced-content .matra-analysis-kpis{grid-template-columns:repeat(12,minmax(0,1fr))}.matra-advanced-content .matra-analysis-kpis>.matra-analysis-kpi{grid-column:span 2}.matra-advanced-content .matra-analysis-kpis>.matra-analysis-kpi:first-child{grid-column:span 5}.matra-advanced-content .matra-analysis-kpis>.matra-analysis-kpi:nth-child(2){grid-column:span 3}.matra-advanced-content .matra-analysis-kpis:has(>.matra-analysis-kpi:nth-child(3):last-child)>.matra-analysis-kpi:nth-child(3){grid-column:span 4}.matra-report-section[data-section=overview] .matra-analysis-grid{grid-template-columns:repeat(12,minmax(0,1fr))}.matra-report-section[data-section=overview] .matra-analysis-grid>.matra-analysis-card:nth-child(n){grid-column:span 6}.matra-report-section[data-section=overview] .matra-analysis-grid>.matra-analysis-card:first-child{grid-column:span 7}.matra-report-section[data-section=overview] .matra-analysis-grid>.matra-analysis-card:nth-child(2){grid-column:span 5}.matra-report-section[data-section=overview] .matra-analysis-grid>.matra-analysis-card:only-child{grid-column:1/-1}}
 
-.matra-network-graph{display:block;width:100%;max-height:220px;margin:8px auto 16px;}
+.matra-network-graph{display:block;width:100%;max-width:620px;max-height:350px;margin:8px auto 16px;overflow:visible;}
+.matra-network-node{cursor:pointer;outline:none;}
+.matra-network-dot{stroke:var(--bg-card);stroke-width:2;}
+.matra-network-node:is(:hover,:focus-visible) .matra-network-dot{stroke:var(--text-primary);stroke-width:3;}
+.matra-network-count{font-size:14px;font-weight:800;fill:#172231;pointer-events:none;}
+.matra-network-edge{stroke:var(--ui-teal);opacity:.65;}
+.matra-network-center{fill:var(--brand-primary);stroke:var(--bg-card);stroke-width:3;}
+.matra-network-center-label{font-size:15px;font-weight:700;fill:#fff;pointer-events:none;}
+.matra-network-card{min-width:0;}
+.matra-network-aggregate{padding:10px 0;border-bottom:1px solid var(--border-color);}
+.matra-reading-actions{margin:0 0 14px;align-items:center;}
+.matra-reading-actions .btn{flex:0 0 auto;min-height:34px;max-width:100%;white-space:normal;}
+/* The graph and time series need independent full-width rows, not squeezed columns. */
+.matra-report-section:is([data-section=sharing],[data-section=feedback]) .matra-analysis-grid:has(.matra-network-card)>.matra-analysis-card{grid-column:1/-1;}
+.matra-report-section[data-section=reading] .matra-analysis-grid>.matra-analysis-card:first-child{grid-column:1/-1;}
+.matra-report-section:is([data-section=reading],[data-section=sharing],[data-section=feedback]) .matra-analysis-plot{height:clamp(240px,30vw,350px);}
+@media(max-width:575px){.matra-chart-help{width:44px;height:44px;}.matra-network-graph{max-height:250px;}.matra-analysis-head>div:first-child{min-width:0;}}

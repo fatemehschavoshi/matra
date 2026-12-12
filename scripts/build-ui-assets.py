@@ -1,4 +1,0 @@
-"""Build the single canonical stylesheet from source modules."""
-from pathlib import Path
-import runpy
-runpy.run_path(str(Path(__file__).with_name("build-css.py")),run_name="__main__")

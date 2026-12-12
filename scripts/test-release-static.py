@@ -2,6 +2,7 @@
 import argparse, hashlib, json, re, subprocess, tempfile, zipfile
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
+(root/'qa-artifacts').mkdir(exist_ok=True)
 parser=argparse.ArgumentParser();parser.add_argument('--baseline',type=Path);args=parser.parse_args()
 files=list((root/'Pages').rglob('*.cshtml')); rows=[]; missing=[]; js_errors=[]; checked_inline=0; skipped_inline=[]
 for path in sorted(files):
@@ -34,6 +35,6 @@ if args.baseline:
             else:changed.append(rel)
     changed += [str(p.relative_to(root)) for p in (root/'wwwroot/data').rglob('*.json') if str(p.relative_to(root)) not in unchanged+changed]
 result={'scope':'Static source audit only, no HTTP or Razor rendering','razor_files':len(files),'routable_pages':len(rows),'pages':rows,'missing_literal_assets':missing,'javascript_files_checked':len(js),'inline_scripts_checked':checked_inline,'inline_scripts_skipped_for_razor':skipped_inline,'javascript_syntax_errors':js_errors,'unchanged_data_json':unchanged,'changed_data_json':changed}
-(root/'docs/v140-tests/static-audit.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
+(root/'qa-artifacts/static-audit.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
 print({k:(len(v) if isinstance(v,list) else v) for k,v in result.items()}); print('Missing:',missing,'Errors:',js_errors,'Changed:',changed)
 assert not missing and not js_errors and set(changed)<= {"wwwroot/data/reading-ledger.json"}

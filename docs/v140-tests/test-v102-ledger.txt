@@ -1,1 +1,0 @@
-PASS: discard only current session across dates, preserves other users/articles/legacy and older sessions

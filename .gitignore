@@ -30,3 +30,6 @@ __pycache__/
 
 # Runtime account data (never publish)
 App_Data/
+
+# Generated QA screenshots and transient output
+qa-artifacts/

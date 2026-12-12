@@ -1,5 +1,0 @@
-PASS authorized seed bytes
-PASS admin denied before fetch
-PASS mismatched file denied
-PASS revocation during fetch denied
-4 passed, 0 failed

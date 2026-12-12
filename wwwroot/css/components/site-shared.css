@@ -93,7 +93,14 @@ body:has(.app-shell), body:has(.reader-root) { padding-bottom:0 !important; }
 .demo-choice { display:flex;align-items:center;gap:12px;justify-content:flex-start;border:1px solid var(--border-color);padding:11px 14px; }
 .demo-student {background:var(--pastel-primary);color:#4534b8;} .demo-supervisor {background:var(--pastel-secondary);color:#126e6a;} .demo-admin {background:var(--pastel-accent);color:#963653;}
 .demo-choice:hover {filter:brightness(.96);border-color:currentColor;}
-[data-bs-theme=dark] .demo-choice {background:var(--bg-card);color:var(--text-primary);}
+/* Demo role colors remain distinguishable in both theme families. */
+[data-bs-theme=dark] .demo-student {background:#393060;color:#e0d7ff;border-color:#65558e;}
+[data-bs-theme=dark] .demo-supervisor {background:#18484d;color:#a7eee8;border-color:#39747a;}
+[data-bs-theme=dark] .demo-admin {background:#503048;color:#ffc3dc;border-color:#895775;}
+.demo-choice:hover,.demo-choice:focus-visible {color:inherit;border-color:currentColor;filter:brightness(1.08);}
+[data-bs-theme=dark] .demo-student:is(:hover,:focus-visible){color:#e0d7ff;}
+[data-bs-theme=dark] .demo-supervisor:is(:hover,:focus-visible){color:#a7eee8;}
+[data-bs-theme=dark] .demo-admin:is(:hover,:focus-visible){color:#ffc3dc;}
 .kpi-grid > .stat-card-secondary {background:#a7f7f5;color:#123b42;} .kpi-grid > .stat-card-accent {background:#fff0c7;color:#55451c;} .kpi-grid > .stat-card-success {background:#def5e6;color:#205637;}
 
 .kpi-grid .stat-card .stat-label {color:inherit;opacity:.83;}

@@ -71,6 +71,11 @@
         const card=canvas.closest('.chart-card,.app-card,.matra-analysis-card');if(!card)return;
         let header=card.querySelector('.chart-card-header,.matra-analysis-head,.sas-chart-actions');
         if(!header){header=document.createElement('div');header.className='sas-chart-actions';canvas.parentElement.before(header);}
+        if (!header.querySelector('.matra-chart-help')) {
+            const title = card.querySelector('.chart-card-title,h3,h4,h5')?.textContent.trim();
+            const note = header.querySelector('small,p')?.textContent.trim();
+            if(title) header.append(guide([title,note].filter(Boolean).join(' — ')));
+        }
         if(header.querySelector('[data-chart-export="'+canvas.id+'"]'))return;
         const b=document.createElement('button');b.type='button';b.className='btn btn-sm btn-outline-secondary sas-chart-download';b.dataset.chartExport=canvas.id;b.textContent=global.i18n?.getLang()==='en'?'Save chart':'ذخیره نمودار';
         b.onclick=()=>{const current=global.Chart.getChart(canvas);if(!current)return;const a=document.createElement('a');a.download='matra-'+(canvas.id||'chart')+'.png';a.href=current.toBase64Image();a.click();};header.append(b);
@@ -212,7 +217,49 @@
         }
     }
 
+    // Accessible contextual help: no expanding card or layout shift.
+    let guideCounter = 0;
+    function hoverHint(target, message) {
+        const id = 'matra-context-tip-' + (++guideCounter);
+        let tip = null;
+        const hide = () => { if (tip) tip.remove(); tip = null; target.removeAttribute('aria-describedby'); };
+        const show = () => {
+            if (tip || !target.isConnected) return;
+            tip = document.createElement('div'); tip.id = id; tip.className = 'matra-context-tip';
+            tip.setAttribute('role', 'tooltip'); tip.textContent = message;
+            document.body.append(tip); target.setAttribute('aria-describedby', id);
+            const box = target.getBoundingClientRect(), width = tip.offsetWidth, height = tip.offsetHeight;
+            tip.style.left = Math.max(8, Math.min(innerWidth - width - 8, box.left + box.width / 2 - width / 2)) + 'px';
+            tip.style.top = Math.max(8, box.top >= height + 10 ? box.top - height - 8 : Math.min(innerHeight - height - 8, box.bottom + 8)) + 'px';
+        };
+        target.addEventListener('pointerenter', show); target.addEventListener('pointerleave', hide);
+        target.addEventListener('focus', show); target.addEventListener('blur', hide);
+        target.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+        // Touch devices can focus the control; tapping elsewhere dismisses it.
+        target.addEventListener('click', () => { if (matchMedia('(hover: none)').matches) show(); });
+        return target;
+    }
+    function guide(message) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'matra-chart-help';
+        b.setAttribute('aria-label', global.i18n?.getLang() === 'en' ? 'Chart information: ' + message : 'راهنمای نمودار: ' + message);
+        const icon = document.createElement('i'); icon.className = 'bi bi-info-circle'; icon.setAttribute('aria-hidden','true'); b.append(icon);
+        return hoverHint(b, message);
+    }
+    // Remove a detached tooltip when a chart/tab is replaced or the page scrolls.
+    const clearHints = () => document.querySelectorAll('.matra-context-tip').forEach(t => {
+        const owner = document.querySelector('[aria-describedby="'+t.id+'"]');
+        if (owner) { owner.dispatchEvent(new Event('pointerleave')); } else t.remove();
+    });
+    global.addEventListener('scroll', clearHints, true); global.addEventListener('resize', clearHints);
+    document.addEventListener('click', e => { if (!e.target.closest('.matra-chart-help,.matra-network-node')) clearHints(); });
+    new MutationObserver(() => document.querySelectorAll('.matra-context-tip').forEach(t => {
+        const owner = document.querySelector('[aria-describedby="'+t.id+'"]');
+        if (!owner) t.remove(); else if (owner.closest('[hidden]')) owner.dispatchEvent(new Event('pointerleave'));
+    })).observe(document.body, {childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+
     global.sasChartExtras = {
+        guide: guide,
+        hoverHint: hoverHint,
         theme: theme,
         font: font,
         tooltip: tooltip,
