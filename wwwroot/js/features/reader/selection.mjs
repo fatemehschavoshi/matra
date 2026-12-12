@@ -99,28 +99,113 @@ export function bindSelectionTools() {
             tip.append(b);
         }
         tip.addEventListener('pointerdown', e => e.preventDefault());
-        container.addEventListener('pointerdown', e => { if (e.target.closest('.pdf-text-layer') && ['select', 'highlight', 'underline', 'strike', 'comment'].includes(readerState.tool)) {
+        // FR-36 / FR-38: explicit annotation mode supports finger and pen drags.
+        // Native mobile selection is asynchronous and pointerup alone is insufficient.
+        const markTools = ['highlight', 'underline', 'strike', 'comment'];
+        let touchRange = null;
+        function caretAt(x, y, layer) {
+            const caret = document.caretPositionFromPoint?.(x, y);
+            const r = caret ? null : document.caretRangeFromPoint?.(x, y);
+            const node = caret?.offsetNode || r?.startContainer;
+            const offset = caret?.offset ?? r?.startOffset;
+            if (node?.nodeType === Node.TEXT_NODE && layer.contains(node)) return { node, offset };
+            // Some engines return the layer rather than its transparent PDF.js span.
+            // Resolve the nearest actual glyph boundary on this same page.
+            let best = null, distance = Infinity;
+            for (const span of layer.querySelectorAll('span')) {
+                if (span.firstChild?.nodeType !== Node.TEXT_NODE || !span.firstChild.length) continue;
+                const b = span.getBoundingClientRect();
+                if (!b.width || !b.height) continue;
+                const dx = Math.max(b.left - x, 0, x - b.right), dy = Math.max(b.top - y, 0, y - b.bottom);
+                const d = Math.hypot(dx, dy * 2);
+                if (d < distance) { distance = d; best = span; }
+            }
+            if (!best || distance > 28) return null;
+            const n = best.firstChild, glyph = document.createRange();
+            let closest = 0, gap = Infinity;
+            for (let i = 0; i <= n.length; i++) {
+                glyph.setStart(n, i); glyph.collapse(true);
+                const b = glyph.getBoundingClientRect();
+                const d = Math.hypot(b.left - x, Math.max(b.top - y, 0, y - b.bottom) * 2);
+                if (d < gap) { gap = d; closest = i; }
+            }
+            return { node: n, offset: closest };
+        }
+        function updateTouchRange(e) {
+            const g = touchRange;
+            if (!g || g.id !== e.pointerId) return;
+            if (Math.hypot(e.clientX - g.x, e.clientY - g.y) > 5) g.moved = true;
+            if (!g.moved) return;
+            const end = caretAt(e.clientX, e.clientY, g.layer);
+            if (!end) return;
+            const sel = window.getSelection();
+            if (!sel) return;
+            if (sel.setBaseAndExtent) sel.setBaseAndExtent(g.start.node, g.start.offset, end.node, end.offset);
+            else {
+                const a = document.createRange(), b = document.createRange();
+                a.setStart(g.start.node, g.start.offset); a.collapse(true);
+                b.setStart(end.node, end.offset); b.collapse(true);
+                const range = document.createRange(), forward = a.compareBoundaryPoints(Range.START_TO_START, b) <= 0;
+                const first = forward ? g.start : end, last = forward ? end : g.start;
+                range.setStart(first.node, first.offset); range.setEnd(last.node, last.offset);
+                sel.removeAllRanges(); sel.addRange(range);
+            }
+        }
+        function finishSelection(a, tool) {
+            if (a && ['highlight', 'underline', 'strike'].includes(tool)) {
+                if (addMark(a, selectedStyle(tool))) clearSelection();
+            } else if (a && tool === 'comment') {
+                openAnchoredComment(a); clearSelection();
+            } else if (a) {
+                readerState.selectionAnchor = a;
+                const r = window.getSelection().getRangeAt(0).getBoundingClientRect();
+                showTip(r.left, r.top);
+            }
+        }
+        container.addEventListener('pointerdown', e => {
+            const layer = e.target.closest('.pdf-text-layer');
+            if (!layer || !['select', ...markTools].includes(readerState.tool) || !allowed() || !readerState.readyForActions) return;
+            if (e.pointerType !== 'mouse') {
+                if (!markTools.includes(readerState.tool) || !e.isPrimary) return; // Select keeps native scrolling/long-press.
+                const start = caretAt(e.clientX, e.clientY, layer);
+                if (!start) return;
+                e.preventDefault(); clearSelection();
+                touchRange = { id: e.pointerId, layer, start, x: e.clientX, y: e.clientY, tool: readerState.tool, moved: false };
+                container.setPointerCapture(e.pointerId);
+            }
             readerState.pointerSelecting = true;
             tip.style.display = 'none';
-        } });
-        document.addEventListener('pointerup', () => { if (!readerState.pointerSelecting)
-            return; readerState.pointerSelecting = false; const a = captureSelection(); if (a && ['highlight', 'underline', 'strike'].includes(readerState.tool)) {
-            if (addMark(a, selectedStyle()))
-                clearSelection();
+        });
+        container.addEventListener('pointermove', e => {
+            if (touchRange?.id !== e.pointerId) return;
+            e.preventDefault(); updateTouchRange(e);
+        });
+        document.addEventListener('pointerup', e => {
+            if (touchRange) {
+                if (touchRange.id !== e.pointerId) return;
+                updateTouchRange(e);
+                const g = touchRange; touchRange = null; readerState.pointerSelecting = false;
+                const a = g.moved ? captureSelection() : null;
+                if (allowed() && g.tool === readerState.tool && a) finishSelection(a, g.tool);
+                else clearSelection();
+                return;
+            }
+            if (!readerState.pointerSelecting) return;
+            readerState.pointerSelecting = false;
+            finishSelection(captureSelection(), readerState.tool);
+        });
+        function cancelSelection(e) {
+            if (touchRange && touchRange.id !== e.pointerId) return;
+            if (touchRange) { touchRange = null; clearSelection(); }
+            readerState.pointerSelecting = false;
         }
-        else if (a && readerState.tool === 'comment') {
-            openAnchoredComment(a);
-            clearSelection();
-        }
-        else if (a) {
-            readerState.selectionAnchor = a;
-            const r = window.getSelection().getRangeAt(0).getBoundingClientRect();
-            showTip(r.left, r.top);
-        } });
-        document.addEventListener('selectionchange', () => { if (readerState.pointerSelecting)
-            return; readerState.selectionAnchor = allowed() && readerState.readyForActions ? captureSelection() : null; if (!readerState.selectionAnchor) {
-            tip.style.display = 'none';
-            return;
-        } const r = window.getSelection().getRangeAt(0).getBoundingClientRect(); showTip(r.left, r.top); });
+        document.addEventListener('pointercancel', cancelSelection);
+        container.addEventListener('lostpointercapture', e => { if (touchRange) cancelSelection(e); });
+        document.addEventListener('selectionchange', () => {
+            if (readerState.pointerSelecting) return;
+            readerState.selectionAnchor = allowed() && readerState.readyForActions ? captureSelection() : null;
+            if (!readerState.selectionAnchor) { tip.style.display = 'none'; return; }
+            const r = window.getSelection().getRangeAt(0).getBoundingClientRect(); showTip(r.left, r.top);
+        });
         container.addEventListener('scroll', () => { tip.style.display = 'none'; }, { passive: true });
     }

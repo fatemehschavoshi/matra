@@ -37,3 +37,6 @@
 - `python scripts/test-release-reader.py`: اجرای ماژول‌های واقعی در Chromium با import map و Blob URL در محیط آفلاین. تنها مسیر importها برای Fixture تغییر می‌کند، نه منطق ماژول‌ها.
 - `python scripts/test-release-static.py --baseline PATH_TO_PREVIOUS_ZIP`: بررسی مسیرها، Syntax و حفظ داده‌ها.
 - اجرای واقعی Razor و PDF.js worker روی Windows/.NET نیازمند اجرای محلی است.
+
+### Touch annotation interaction (v1.4.4)
+`selection.mjs` uses pointer capture for explicit text-marking gestures on touch/pen, resolves caret positions within the current PDF text layer and passes the same normalized anchors to existing annotation/comment services. Select mode keeps native browser scrolling/selection. `toolbar.mjs` exposes a touch-only current-tool status and Done / scroll control; `reader-workspace.css` scopes touch-action rules to the active annotation mode. See `docs/qa/touch-reader-fix.md` for test scope and limitations.

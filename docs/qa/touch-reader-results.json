@@ -1,0 +1,10 @@
+{
+  "scope": "Chromium offline fixture with actual markup and inlined local assets; mock storage and data transport; not full Razor/HTTP",
+  "tests": [
+    {
+      "test": "Touch annotation interactions on mobile and tablet",
+      "passed": true,
+      "detail": "[{'width': 390, 'height': 844, 'lang': 'en', 'highlight': True, 'comment': True, 'ink': True, 'text': True, 'cancel': True, 'select': True}, {'width': 768, 'height': 1024, 'lang': 'fa', 'highlight': True, 'comment': True, 'ink': True, 'text': True, 'cancel': True, 'select': True}, {'width': 1024, 'height': 768, 'lang': 'en', 'highlight': True, 'comment': True, 'ink': True, 'text': True, 'cancel': True, 'select': True}]"
+    }
+  ]
+}

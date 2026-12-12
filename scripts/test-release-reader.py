@@ -48,8 +48,8 @@ with sync_playwright() as p:
  import shutil
  executable=shutil.which('chromium') or shutil.which('chromium-browser')
  b=p.chromium.launch(**({'executable_path':executable} if executable else {}),args=['--no-sandbox','--disable-dev-shm-usage'])
- def get(path):
-  c=b.new_context(accept_downloads=True); page=c.new_page(); errors=[];page.on('pageerror',lambda e:(errors.append(str(e)),print('PAGE ERROR',str(e),flush=True)))
+ def get(path, **context_options):
+  c=b.new_context(accept_downloads=True, **context_options); page=c.new_page(); errors=[];page.on('pageerror',lambda e:(errors.append(str(e)),print('PAGE ERROR',str(e),flush=True)))
   # Offline fixture: no browser network navigation; in-memory stubs for browser storage and HTTP data.
   html=fixtures[path]
   boot="<script>"+"""function mem(){const m=new Map();return {getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k),clear:()=>m.clear()}};Object.defineProperty(window,'localStorage',{value:mem()});Object.defineProperty(window,'sessionStorage',{value:mem()});"""+"const SEED="+json.dumps(data,ensure_ascii=False)+";const PDFS="+json.dumps({p.name:base64.b64encode(p.read_bytes()).decode() for p in (www/'samples').glob('*.pdf')})+";const SAMPLE_JSON="+json.dumps({p.stem:json.loads(p.read_text()) for p in (www/'data/sample-files').glob('*.json')})+";window.fetch=async u=>{u=String(u);if(u.includes('/data/sample-files/')){const a=SAMPLE_JSON[u.split('/').pop().split('.')[0]];return new Response(JSON.stringify(a),{status:a?200:404,headers:{'Content-Type':'application/json'}});}if(u.includes('/samples/')){return new Response(null,{status:204});}return new Response(JSON.stringify(u.includes('registered-users')?SEED.users:u.includes('seed-file-ids')?SEED.storedFiles.map(f=>f.id):SEED),{status:200,headers:{'Content-Type':'application/json'}});};</script>"
@@ -68,6 +68,46 @@ with sync_playwright() as p:
    html=html.replace('</head>',loader+'</head>',1)
   page.set_content(html,wait_until='domcontentloaded');
   return c,page,errors
+
+ def touch_annotations():
+  outcomes=[]
+  for width,height,lang in [(390,844,'en'),(768,1024,'fa'),(1024,768,'en')]:
+   c,page,errs=get('/fixture-reader'+('-fa' if lang=='fa' else ''),viewport={'width':width,'height':height},has_touch=True,is_mobile=True,device_scale_factor=1)
+   try:
+    page.evaluate("""()=>{const m=document.createElement('meta');m.name='viewport';m.content='width=device-width, initial-scale=1';document.head.append(m)}""")
+    page.wait_for_function('document.querySelector("#readerTimerReset")?.disabled===false',timeout=15000)
+    if page.locator('#readerPanel').is_visible():page.locator('#panelCloseBtn').tap()
+    page.locator('#fitWidth').tap();page.wait_for_timeout(800)
+    assert page.evaluate('innerWidth')==width
+    cdp=c.new_cdp_session(page)
+    def tool(name):
+     if not page.locator('[data-tool='+name+']').is_visible():page.locator('.reader-mobile-controls button').nth(0).tap()
+     page.locator('[data-tool='+name+']').tap();page.wait_for_timeout(250)
+     assert page.locator('#pdfContainer').get_attribute('data-mark-tool')==name
+    def drag(x,y,xx,yy,cancel=False):
+     def send(t,points):cdp.send('Input.dispatchTouchEvent',{'type':t,'touchPoints':points})
+     send('touchStart',[{'x':x,'y':y,'id':1}]);page.wait_for_timeout(30)
+     for j in range(1,9):send('touchMove',[{'x':x+(xx-x)*j/8,'y':y+(yy-y)*j/8,'id':1}]);page.wait_for_timeout(15)
+     send('touchCancel' if cancel else 'touchEnd',[]);page.wait_for_timeout(250)
+    def line():
+     return page.evaluate("""()=>{const c=document.querySelector('#pdfContainer').getBoundingClientRect();const s=[...document.querySelectorAll('#pdfTextLayer span')].find(s=>{const b=s.getBoundingClientRect();return s.textContent.trim().length>25&&b.top>c.top+12&&b.bottom<c.bottom-20&&b.left>=0&&b.right<=innerWidth;});if(!s)throw Error('no visible text');const b=s.getBoundingClientRect();return {x:b.left+2,y:b.top+b.height/2,xx:b.right-2,text:s.textContent};}""")
+    def count(t):return page.evaluate('(t)=>db.data.pdfAnnotations.filter(a=>!a.isDeleted&&(a.anchorJson?.style?.tool===t||a.type===t)).length',t)
+    tool('highlight');assert page.locator('#readerTouchMode').is_visible();assert page.locator('#pdfTextLayer').evaluate('e=>getComputedStyle(e).touchAction')=='none'
+    a=line();before=count('highlight');drag(a['x'],a['y'],a['xx'],a['y']);assert count('highlight')==before+1, (width,a,page.evaluate('getSelection().toString()'))
+    assert page.evaluate('db.data.pdfAnnotations.filter(a=>a.anchorJson?.style?.tool==="highlight").at(-1).anchorJson.selectedText.length')>10
+    a=line();before=count('highlight');drag(a['x'],a['y'],a['xx'],a['y'],True);assert count('highlight')==before
+    tool('comment');a=line();before=count('CommentAnchor');drag(a['xx'],a['y'],a['x'],a['y'])
+    if page.locator('.sas-permission-dialog[open]').is_visible():
+     page.wait_for_timeout(600);page.locator('.sas-permission-dialog .btn-primary').tap()
+    page.locator('.rc102-editor textarea').wait_for(state='visible',timeout=5000);page.locator('.rc102-editor textarea').fill('Touch review '+str(width));page.locator('.rc102-editor [type=submit]').tap();assert count('CommentAnchor')==before+1
+    tool('ink');a=line();before=count('ink');drag(a['x']+5,a['y']+28,a['x']+65,a['y']+43);assert count('ink')==before+1
+    tool('text');a=line();page.touchscreen.tap(a['x']+20,a['y']+65);page.locator('.rc102-editor textarea').wait_for(state='visible');page.locator('.rc102-editor textarea').fill('Touch text');page.locator('.rc102-editor [type=submit]').tap();assert count('text')>=1
+    page.locator('#readerTouchMode button').tap();assert page.locator('#pdfContainer').get_attribute('data-mark-tool')=='select';assert page.locator('#readerTouchMode').is_hidden();assert page.locator('#pdfTextLayer').evaluate('e=>getComputedStyle(e).touchAction')=='auto'
+    assert not errs,errs
+    print('TOUCH PASS',width,height,lang,flush=True);outcomes.append({'width':width,'height':height,'lang':lang,'highlight':True,'comment':True,'ink':True,'text':True,'cancel':True,'select':True})
+   finally:c.close()
+  return outcomes
+ check('Touch annotation interactions on mobile and tablet',touch_annotations)
 
  def rc4():
   c,page,errs=get('/fixture-reader')

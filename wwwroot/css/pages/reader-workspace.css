@@ -153,3 +153,21 @@ html[dir=ltr] .reader-root .reader-panel { direction:ltr; }
  .reader-text-resize {position:fixed;width:12px;height:18px;border:2px solid #6554d9;background:#fff;border-radius:3px;transform:translate(-50%,-50%);cursor:ew-resize;touch-action:none;pointer-events:auto;z-index:1071;}
 @media(pointer:coarse){.reader-text-resize{width:24px;height:30px}}
 .reader-text-actions [aria-pressed=true]{outline:2px solid var(--ui-primary);}
+
+/* FR-36 / FR-38: direct touch annotation; Select mode retains native pan/zoom. */
+.reader-touch-mode { display:none; }
+.reader-touch-mode[hidden] { display:none !important; }
+@media (any-pointer:coarse) {
+  .reader-root .reader-canvas-wrap:is([data-mark-tool=highlight],[data-mark-tool=underline],[data-mark-tool=strike],[data-mark-tool=comment]) .pdf-text-layer,
+  .reader-root .reader-canvas-wrap:is([data-mark-tool=highlight],[data-mark-tool=underline],[data-mark-tool=strike],[data-mark-tool=comment]) .pdf-text-layer span { touch-action:none; -webkit-touch-callout:none; }
+  .reader-touch-mode:not([hidden]) { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:3px 8px; font-size:.75rem; color:var(--text-primary); background:var(--bg-card); border-block-start:1px solid var(--border-color); }
+  .reader-touch-mode .btn { flex:none; min-height:44px; padding:4px 8px; }
+  body:has(.reader-root[data-reader-release]) .rc4-selection-menu .btn { min-height:44px; min-width:44px; }
+  .rc4-selection-menu .rc4-quick-palette .rc4-swatch { width:36px!important; height:36px!important; min-height:36px!important; }
+  .rc4-selection-menu .rc4-quick-palette { flex-wrap:wrap; max-width:100%; }
+  .rc102-editor textarea { font-size:16px; }
+}
+@media (any-pointer:coarse) {
+  .reader-root button, .reader-root summary, .reader-touch-mode button,
+  .sas-permission-dialog button, .rc102-editor button, .rc4-selection-menu button { touch-action:manipulation; }
+}

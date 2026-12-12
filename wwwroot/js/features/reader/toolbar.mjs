@@ -19,7 +19,7 @@ export function styleKey(t) { return t === 'marker' ? 'highlight' : t === 'selec
 export function selectedStyle(t = readerState.tool) { return { tool: t, ...styles[styleKey(t)] }; }
 
 export function setTool(t) { if (t !== 'select' && t !== 'text')
-        clearTextSelection(); readerState.tool = t; stage.dataset.markTool = t; container.dataset.markTool = t; const st = styles[styleKey(t)]; readerState.inkColor = st.color; readerState.inkOpacity = st.opacity; readerState.inkWidth = st.width; syncSettings(); readerState.toolBar?.querySelectorAll('[data-tool]').forEach(b => { b.classList.toggle('active', b.dataset.tool === t || (t === 'marker' && b.dataset.tool === 'highlight')); b.setAttribute('aria-pressed', String(b.dataset.tool === t || (t === 'marker' && b.dataset.tool === 'highlight'))); }); }
+        clearTextSelection(); readerState.tool = t; stage.dataset.markTool = t; container.dataset.markTool = t; const st = styles[styleKey(t)]; readerState.inkColor = st.color; readerState.inkOpacity = st.opacity; readerState.inkWidth = st.width; syncSettings(); readerState.toolBar?.querySelectorAll('[data-tool]').forEach(b => { b.classList.toggle('active', b.dataset.tool === t || (t === 'marker' && b.dataset.tool === 'highlight')); b.setAttribute('aria-pressed', String(b.dataset.tool === t || (t === 'marker' && b.dataset.tool === 'highlight'))); }); const status = document.getElementById('readerTouchMode'); if (status) { status.hidden = t === 'select'; const label = readerState.toolBar?.querySelector(`[data-tool="${t === 'marker' ? 'highlight' : t}"]`)?.getAttribute('aria-label') || t; status.querySelector('span').textContent = `${label} · ${['highlight','underline','strike','comment'].includes(t) ? bi('انگشت را روی متن بکشید', 'Drag across text') : t === 'text' ? bi('محل متن را لمس کنید', 'Tap to add text') : bi('روی صفحه بکشید', 'Drag on page')}`; } }
 
 export function syncSettings() { if (!readerState.toolBar)
         return; for (const d of readerState.toolBar.querySelectorAll('[data-settings]')) {
@@ -222,12 +222,17 @@ export function buildReaderTools() {
         compact.append(mobileEdit, mobileSearch, mobilePanel, mobileFile);
         readerState.toolBar.append(editGroup, nav, actions, compact);
         (document.getElementById('readerControls') || document.querySelector('.reader-toolbar')).append(readerState.toolBar);
+        const touchMode = document.createElement('div');
+        touchMode.id = 'readerTouchMode'; touchMode.className = 'reader-touch-mode'; touchMode.hidden = true;
+        const touchLabel = document.createElement('span'); touchLabel.setAttribute('role','status');
+        touchMode.append(touchLabel, makeButton(bi('پایان ابزار / اسکرول','Done / scroll'), 'check2', () => { clearSelection(); setTool('select'); }));
+        readerState.toolBar.after(touchMode);
         setTool('select');
         // Selection menu mirrors Edge; preserve the actual range when clicking a toolbar button.
         readerState.toolBar.addEventListener('click', e => { if (innerWidth <= 1024 && e.target.closest('button[data-tool]')) { readerState.toolBar.dataset.mobileGroup = ''; mobileEdit.setAttribute('aria-expanded','false'); mobileFile.setAttribute('aria-expanded','false'); } });
         readerState.toolBar.addEventListener('pointerdown', e => { if (e.target.closest('button[data-tool]'))
             e.preventDefault(); });
-        container.addEventListener('contextmenu', e => { const a = captureSelection(); if (!allowed())
+        container.addEventListener('contextmenu', e => { if (readerState.pointerSelecting && readerState.tool !== 'select' && (e.pointerType === 'touch' || e.pointerType === 'pen')) { e.preventDefault(); return; } const a = captureSelection(); if (!allowed())
             return; if (a) {
             e.preventDefault();
             readerState.selectionAnchor = a;
